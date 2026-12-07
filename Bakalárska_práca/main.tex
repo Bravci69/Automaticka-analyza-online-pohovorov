@@ -1,0 +1,112 @@
+\include{constants}
+\documentclass[12pt,a4paper,oneside,openright,slovak]{article}
+\renewcommand{\contentsname}{Obsah}
+\include{packages}
+\bibliography{references}
+
+% Page design
+\pagestyle{fancy}
+\lhead{\nouppercase{\leftmark}}
+\chead{}
+\rhead{}
+\lfoot{}
+\cfoot{\thepage}
+\rfoot{}
+ 
+\begin{document}
+\pagenumbering{roman}
+\include{templates/title}
+\include{templates/assignment}
+\include{templates/declaration}
+\include{templates/acknowledgment}
+\include{templates/annotation}
+
+\setlength{\cftbeforesecskip}{3pt}
+
+% Table of contents
+\tableofcontents
+
+
+\begin{refsegment}
+
+\thispagestyle{empty}
+
+\pagestyle{fancy}
+\titleformat{\section}{\Large\bfseries}{\thesection}{1em}{}
+\clearpage
+\pagenumbering{arabic}
+\clearpage
+\input{chapters/01_Technical_Abstract}
+\clearpage
+\input{chapters/02_Lay_Summary}
+\clearpage
+\input{chapters/03_Introduction}
+\clearpage
+\input{chapters/04_00_Problem_Statement_and_Solution}
+
+\clearpage
+\input{chapters/05_Conclusions}
+% After your Conclusions chapter but before the end of the document
+\clearpage
+% Bibliography
+\addcontentsline{toc}{section}{Referencie}
+\printbibliography[title=Referencie,segment=\therefsegment]
+
+\clearpage
+\input{chapters/07_Scientific_part}
+
+% List of Figures
+% \addcontentsline{toc}{section}{List of Figures}
+% \listoffigures
+
+\clearpage
+
+\appendix
+\captionsetup[figure]{list=no}
+\captionsetup[table]{list=no}
+
+\begin{titlepage}
+    \centering
+    \vspace*{\fill}
+    {\Huge\bfseries Prílohy\par}
+    \vspace*{\fill}
+\end{titlepage}
+
+% Start Appendix A
+\clearpage
+\renewcommand{\thepage}{A-\arabic{page}}
+\setcounter{page}{1}
+\section{Prílohy}
+V nasledujúcich prílohách sú zhrnuté doplňujúce materiály k riešeniu bakalárskeho projektu:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Príloha B -- Plán práce:} Harmonogram riešenia od počiatočného výskumu cez zimný semester (BP~I) až po plánované aktivity pre letný semester (BP~II) vrátane zhodnotenia priebežného plnenia.
+    \item \textbf{Príloha C -- Technická dokumentácia:} Prehľad softvérovej architektúry, kľúčových modulov, relačnej databázovej schémy SQLite a hlavných API rozhraní implementovaného prototypu.
+    \item \textbf{Príloha D -- Obsah digitálneho média:} Štruktúra odovzdaných zdrojových kódov, dokumentácie a spúšťacích skriptov priložených k práci a spravovaných na platforme GitHub.
+\end{itemize}
+
+
+
+% Start Appendix B
+\clearpage
+\renewcommand{\thepage}{B-\arabic{page}}
+\setcounter{page}{1}
+\input{attachments/appendix_B_Work_plan}
+
+% Start Appendix C
+\clearpage
+\renewcommand{\thepage}{C-\arabic{page}}
+\setcounter{page}{1}
+\input{attachments/appendix_C_technical_documentation}
+
+
+
+
+
+% Start Appendix D
+\clearpage
+\renewcommand{\thepage}{D-\arabic{page}}
+\setcounter{page}{1}
+\input{attachments/attachment_D_digital_explain}
+
+\end{refsegment}
+\end{document}

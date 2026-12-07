@@ -26,6 +26,23 @@ dist/
 output.log
 scratch/
 
+# LaTeX intermediate build files (keep .tex, .bib, .bst, .pdf)
+*.aux
+*.bbl
+*.blg
+*.lof
+*.lot
+*.out
+*.toc
+*.run.xml
+*-blx.bib
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.nav
+*.snm
+*.vrb
+
 # Server recordings (runtime interview media)
 kod/nova_implementacia/server/recording/*
 !kod/nova_implementacia/server/recording/.gitkeep

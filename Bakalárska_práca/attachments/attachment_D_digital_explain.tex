@@ -1,0 +1,40 @@
+\clearpage
+\section{Obsah digitálneho média}
+% Force page numbering format with multiple approaches
+\renewcommand{\thepage}{D-\arabic{page}}
+\setcounter{page}{1}
+\makeatletter
+\def\ps@specialappendix{%
+  \def\@oddhead{}%
+  \def\@evenhead{}%
+  \def\@oddfoot{\hfil D-\arabic{page}\hfil}%
+  \def\@evenfoot{\hfil D-\arabic{page}\hfil}%
+}
+\makeatother
+\pagestyle{specialappendix}
+\thispagestyle{specialappendix}
+
+Evidenčné číslo práce v AIS: \FIITevidenceNumber.
+
+Priložené digitálne médium (a verejný GitHub repozitár projektu na adrese \url{https://github.com/Bravci69/Automaticka-analyza-online-pohovorov}) obsahuje kompletné zdrojové kódy, konfiguračné predlohy, spúšťacie skripty a zdrojové texty práce v nasledujúcej adresárovej štruktúre:
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{@{}p{0.47\textwidth}X@{}}
+\toprule
+\textbf{Priečinok / Súbor} & \textbf{Účel a obsah} \\
+\midrule
+\path{README.md}, \path{zdroje.txt} & Prehľad projektu, inštalačný postup a zoznam zdrojov. \\
+\path{SPUSTIT_LOKALNE.bat} & Rýchly koreňový spúšťač lokálneho prostredia pre Windows. \\
+\path{kod/nova_implementacia/server/} & HTTPS server Node.js, webové rozhranie (\path{index.html}, \path{admin.html}, \path{meeting.html}, \path{interview_detail.html}), moduly nahrávania, e-mailový klient, štýly a logo assety. \\
+\path{kod/nova_implementacia/database/} & SQLite schéma (\path{schema.sql}), dátová vrstva (\path{db.js}), e-mailové a \path{.ics} šablóny a integračné testy (\path{test_db_and_api.js}). \\
+\path{kod/nova_implementacia/klient/} & Desktopový Electron klient v jazyku TypeScript. \\
+\path{kod/stara_implementacia/} & Pôvodný offline Python prototyp (spracovanie audia, slovníková analýza reči, experimentálna detekcia emócií, grafické rozhranie Tkinter). \\
+\path{kod/spustenie_lokalne/} & Inštalačné, spúšťacie a testovacie dávkové skripty (\path{.bat}). \\
+\texttt{Bakalárska\_práca/} & Zdrojové LaTeX súbory záverečnej práce a vedeckého článku. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+\thispagestyle{specialappendix}

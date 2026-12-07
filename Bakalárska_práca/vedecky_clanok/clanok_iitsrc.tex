@@ -1,0 +1,148 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[slovak]{babel}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xurl}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+
+\renewcommand{\abstractname}{Abstrakt}
+\renewcommand{\IEEEkeywordsname}{Kľúčové slová}
+
+\begin{document}
+
+\title{Interpretovateľná multimodálna podpora hodnotenia online výberových pohovorov v súlade s EU AI Act a GDPR}
+
+\author{\IEEEauthorblockN{Jakub Chmura}
+\IEEEauthorblockA{\textit{Ústav informatiky, informačných systémov a softvérového inžinierstva}\\
+\textit{Fakulta informatiky a informačných technológií, STU v Bratislave}\\
+Bratislava, Slovenská republika\\
+https://github.com/Bravci69/Automaticka-analyza-online-pohovorov}
+}
+
+\maketitle
+
+\begin{abstract}
+Online videopohovory sa stali kľúčovým nástrojom počiatočného výberu uchádzačov, no v porovnaní s osobnými pohovormi znižujú vnímanú sociálnu prítomnosť a skresľujú neverbálnu komunikáciu, pričom hodnotitelia zostávajú vystavení únave a kognitívnym skresleniam. Súčasné systémy umelej inteligencie na hodnotenie pohovorov často fungujú ako nepriehľadné čierne skrinky alebo sa spoliehajú na odvodzovanie emócií z tváre a hlasu, čo od februára 2025 priamo koliduje so zákazom podľa článku 5 ods. 1 písm. f) nariadenia EU AI Act a prísnymi pravidlami GDPR pre biometrické údaje. Tento článok analyzuje psychologické východiská neverbálnych signálov v pohovoroch, porovnáva existujúce multimodálne prístupy a predstavuje návrh aj implementované jadro architektúry pre transparentnú podporu hodnotenia v slovenskom jazyku. Riešenie nahrádza pôvodný offline Python prototyp (detekcia emócií cez DeepFace a cloudový prepis reči) zabezpečenou HTTPS platformou (Node.js, SQLite, WebRTC, Electron) s klientskou 478-bodovou analýzou pozornosti MediaPipe FaceMesh bez klasifikácie emócií, riadeným záznamom a pripravenou asynchrónnou vetvou pre lokálny prepis reči (faster-whisper) a rubrikové hodnotenie odpovedí pomocou veľkých jazykových modelov.
+\end{abstract}
+
+\begin{IEEEkeywords}
+online pohovor, multimodálna analýza, sledovanie pohľadu, spracovanie reči, interpretovateľná umelá inteligencia, EU AI Act, GDPR
+\end{IEEEkeywords}
+
+\section*{Laický abstrakt}
+Pracovné pohovory cez internet šetria čas firmám aj uchádzačom, ale cez webkameru sa horšie posudzuje pozornosť či istota prejavu a personalisti po viacerých rozhovoroch ľahko podliehajú únave alebo prvému dojmu. Mnohé automatické nástroje sa snažili hodnotiť kandidátov tak, že im počítač vyčítal emócie z tváre alebo hlasu. Nové európske zákony však takúto prax pri prijímaní do zamestnania zakazujú, pretože ide o citlivé zásahy do súkromia a nespoľahlivé závery. V našom systéme sme preto od hodnotenia emócií upustili. Vytvorená webová aplikácia a desktopový klient umožňujú viesť online pohovor, priamo v prehliadači upozornia uchádzača na zakrytie tváre či dlhšie odklonenie pohľadu a pohovor bezpečne nahrajú pre kontrolu personalistom. Článok taktiež navrhuje, ako záznam lokálne prepísať v slovenčine a pomôť hodnotiteľovi porovnať odpovede s vopred danými kritériami bez toho, aby rozhodoval automat.
+
+\section{Úvod}
+Výberový pohovor zostáva ústredným mechanizmom posudzovania uchádzačov o zamestnanie, pričom presun prvých kôl do videokonferenčného prostredia priniesol úsporu cestovných nákladov na úkor kvality interpersonálneho prenosu \cite{levashina2014,blacksmith2016}. Videokamera obmedzuje prenos jemných zmien postoja, gestikulácie a očného kontaktu \cite{basch2021,basch2025}, kým ľudský hodnotiteľ pri väčšom počte kandidátov podlieha únave, efektu prvého dojmu \cite{ambady1992} a nekonzistentnému váženiu kritérií \cite{campion1997,fan2026phoenixnest}.
+
+Automatizované multimodálne systémy dokážu kvantifikovať akustické, vizuálne a lingvistické signály \cite{hoque2013mach,naim2018}, no v európskej praxi narážajú na absenciu vysvetliteľnosti \cite{kassab2026multimodal,fan2026phoenixnest}, nízku presnosť prepisu spontánnej neplynulej reči \cite{akinrintoyo2025whisperd} a striktnú reguláciu. Nariadenie (EÚ) 2024/1689 (EU~AI~Act) \cite{euaiact2024} s účinnosťou od 2.~februára 2025 zakazuje rozpoznávanie emócií z biometrických znakov na pracovisku vrátane náboru \cite{ec2025prohibited} a nariadenie GDPR \cite{gdpr2016} chráni hlas, mimiku a tvár ako osobné či biometrické údaje. Cieľom článku je syntetizovať tieto poznatky do architektúry rešpektujúcej súkromie a zdokumentovať implementovaný prototyp spolu s cieľovým návrhom lokálnej hlasovej a rubrikovej vrstvy.
+
+\section{Súčasný stav a východiská}
+\subsection{Psychologický význam neverbálnych signálov}
+Meta-analýza 63~štúdií ($N = 4\,868$) autorov Martín-Raugh a kol.\ \cite{martinraugh2022} ukazuje, že implicitné úsudky hodnotiteľov (Systém~1) najsilnejšie korelujú s profesionálnym vzhľadom ($\rho = 0{,}62$), očným kontaktom ($\rho = 0{,}45$) a pohybmi hlavy či gestikuláciou ($\rho = 0{,}43$). DeGroot a Motowidlo \cite{degroot1999} potvrdili vplyv hlasovej dynamiky, kým meta-analýzy sebaprezentácie \cite{barrick2009,peck2017} poukázali na skreslenie hodnotení taktikami uchádzača. Vo videopohovoroch navyše vzniká paradox očného kontaktu \cite{basch2021,basch2025}: pohľad do kamery bráni sledovaniu reakcií hodnotiteľa na monitore a odklony pohľadu do strán znižujú vnímanú prijateľnosť. Zatiaľ čo Ekmanov systém FACS \cite{ekman1978} kóduje mimiku cez akčné jednotky, pre technickú podporu videohovoru postačuje geometrická kontrola záberu a pomeru strán oka EAR \cite{soukupova2016}.
+
+\subsection{Prehľad multimodálnych metód a trhu}
+Priekopnícke práce MIT~MACH \cite{hoque2013mach}, Nguyen a kol.\ \cite{nguyen2014hireme} a Naim a kol.\ \cite{naim2018} preukázali silu multimodálnej fúzie ($r > 0{,}65$, $AUC = 0{,}81$) s najväčším prínosom prozódie hlasu, zatiaľ čo prínos dynamiky gest a mimiky potvrdili štúdie hodnotenia prejavu \cite{dimitriadou2023lecture,kassab2024personality}. Novšie práce (Tabuľka~\ref{tab:ieee-sota}) sa zameriavajú na časové zarovnanie signálov \cite{bibars2026tami}, detekciu výplňových slov a neplynulostí \cite{akinrintoyo2025whisperd,zhu2022podcastfillers,zhao2023filler}, kontrastívnu fúziu \cite{qi2025multilingual} a rubrikovú vysvetliteľnosť cez LLM \cite{fan2026phoenixnest,kassab2026multimodal,gong2023coascore}. Zároveň odhaľujú kultúrne i neurodivergentné skreslenia \cite{li2026vrreview} a problematické metódy ako mapovanie tvaru tváre na osobnosť HEXACO na malej vzorke \cite{gupta2025hexaco}. Na komerčnom trhu preto platformy ako HireVue stiahli analýzu tváre \cite{raghavan2020} a asistenčné systémy (BrightHire, Metaview, Sapia.ai) sa sústreďujú na prepis a štruktúrované podklady.
+
+\begin{table}[htbp]
+\caption{Porovnanie vybraných vedeckých prác v oblasti analýzy rozhovorov}
+\label{tab:ieee-sota}
+\centering
+\scriptsize
+\begin{tabularx}{\columnwidth}{p{1.9cm} p{2.3cm} X}
+\toprule
+\textbf{Štúdia} & \textbf{Hlavný prínos} & \textbf{Kľúčové obmedzenie} \\
+\midrule
+Naim \cite{naim2018} & Fúzia tváre, jazyka a prozódie ($AUC = 0{,}81$) & Anglický jazyk, študentské dáta. \\
+WhisperD \cite{akinrintoyo2025whisperd} & Zníženie WER ($0{,}24$) a FIR ($0{,}70$) & Štandardný Whisper ignoruje ,,uh/um''. \\
+IVAS \cite{inam2026ivas} & 22-vrstvová CNN FER ($86\,\%$) + \texttt{dlib} + Llama~3.2 & Emócie z tváre sú v nábore EÚ zakázané. \\
+Kassab \cite{kassab2026multimodal} & Ante-hoc XAI + Big Five ($\delta = 0{,}91$) & Malá vzorka ($N = 59$). \\
+TAMI \cite{bibars2026tami} & Časové zarovnanie ($\Delta \ge 0{,}1$ AUROC) & Výpadky kamery nesmú byť nulované. \\
+PhoenixNest \cite{fan2026phoenixnest} & Rubrikový RL video graf ($91{,}50\,\%$ acc.) & Citlivé na chyby ASR pri prízvuku. \\
+Li \& Yu \cite{li2026vrreview} & Systematický PRISMA prehľad (2015--2025) & Skreslenia LLM a nízke SUS u autistov. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Regulácia EU AI Act a GDPR}
+Podľa článku~5 ods.~1 písm.~f) nariadenia EU~AI~Act \cite{euaiact2024} a usmernení EK C(2025)~884 \cite{ec2025prohibited} je odvodzovanie emócií z biometrických znakov (tvár, hlas) počas pracovného výberu zakázané (výnimka platí len pre výskum pred uvedením na trh podľa čl.~2). Náborové AI systémy patria medzi vysokorizikové podľa Prílohy~III bodu~4 písm.~a) a vyžadujú ľudský dohľad (čl.~14). Zároveň videozáznam, hlas a geometrické šablóny podliehajú ochrane osobných a biometrických údajov podľa čl.~4 ods.~14, čl.~9, čl.~22 (zákaz plne automatizovaného rozhodovania) a čl.~35 (DPIA) nariadenia GDPR \cite{gdpr2016,edpb2019video,hunkenschroer2022}.
+
+\section{Metódy a navrhnutá architektúra}
+\subsection{Prechod z pôvodného Python MVP na novú platformu}
+Prvý prototyp (\texttt{stara\_implementacia}) spracovával offline videá v jazyku Python extrakciou \texttt{.wav} cez \texttt{MoviePy}, segmentovaným prepisom \texttt{sk-SK} cez Google SpeechRecognition, slovníkovou analýzou výplňových slov (\texttt{.voxlens}) a rozpoznávaním emócií cez \texttt{DeepFace}. Pre ostré nasadenie však vykazoval závislosť od externého cloudového ASR a legislatívnu nezlučiteľnosť modulu FER s čl.~5 EU~AI~Act.
+
+Nová architektúra (\texttt{nova\_implementacia}, Obr.~\ref{fig:ieee-arch}) presúva vizuálnu analýzu na koncové zariadenie bez klasifikácie emócií a zachováva riadenie pohovoru pod kontrolou personalistu.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+    node distance=0.6cm and 0.55cm,
+    box/.style={rectangle, rounded corners=3pt, draw=black!80, fill=white, text width=3.9cm, minimum height=0.85cm, align=center, font=\scriptsize},
+    client/.style={rectangle, rounded corners=3pt, draw=violet!70!black, fill=violet!6, text width=3.9cm, minimum height=0.85cm, align=center, font=\scriptsize},
+    target/.style={rectangle, rounded corners=3pt, draw=teal!65!black, dashed, fill=teal!5, text width=3.9cm, minimum height=0.85cm, align=center, font=\scriptsize},
+    arr/.style={-{Stealth[length=2mm]}, thick, draw=black!75}
+]
+    \node[box, text width=12.8cm, minimum height=0.65cm, fill=gray!10] (in) {\textbf{Vstup:} Šifrovaný WebRTC video a audio tok uchádzača (prehliadač / Electron)};
+    \node[box, below=0.65cm of in] (srv) {\textbf{Server (Node.js + SQLite):}\\Riadený štart a nahrávanie \texttt{.webm}};
+    \node[client, left=0.55cm of srv] (cv) {\textbf{Klient (RAM):} MediaPipe FaceMesh\\Rámovanie, EAR očí, yaw/pitch/dúhovka};
+    \node[target, right=0.55cm of srv] (nlp) {\textbf{Plánovaná lokálna AI vetva:}\\VAD + \texttt{faster-whisper} + LLM rubrika};
+    \node[box, text width=12.8cm, minimum height=0.7cm, below=0.65cm of srv, fill=blue!5] (out) {\textbf{Podpora pre HR (\texttt{/interview/:id}):} Dôkazový záznam, prehliadač, časové citácie a poznámky (rozhoduje človek)};
+    \draw[arr] (cv.north |- in.south) -- (cv.north);
+    \draw[arr] (in.south) -- (srv.north);
+    \draw[arr] (nlp.north |- in.south) -- (nlp.north);
+    \draw[arr] (srv.east) -- (nlp.west);
+    \draw[arr] (cv.south) -- (cv.south |- out.north);
+    \draw[arr] (srv.south) -- (out.north);
+    \draw[arr] (nlp.south) -- (nlp.south |- out.north);
+\end{tikzpicture}
+\caption{Funkčná architektúra multimodálnej podpory online pohovorov s ochranou súkromia (prerušovane: cieľová ASR/LLM nadstavba).}
+\label{fig:ieee-arch}
+\end{figure*}
+
+\subsection{Obrazová analýza a cieľová audio-sémantická vrstva}
+Modul \texttt{eye\_tracking.js} spracúva v prehliadači 478~bodov siete MediaPipe FaceMesh \cite{lugaresi2019mediapipe} v operačnej pamäti RAM bez ukladania biometrických vektorov. Vyhodnocuje rámovanie 36~bodov tvárového oválu, viditeľnosť očí prostredníctvom metriky $\text{EAR}$ \cite{soukupova2016} ($\text{EAR} < 0{,}15$ s ignorovaním krátkych žmurknutí pod $900$~ms) a orientáciu hlavy (\textit{yaw}, \textit{pitch}) spolu s dúhovkami ($468, 473$) s hysterézou $2\,000$~ms pre lokálny HUD feedback uchádzačovi.
+
+Pre nadväzujúcu etapu je na dátovú tabuľku \texttt{interview\_analyza} navrhnutý asynchrónny pracovný reťazec: extrakcia zvuku z nahratého \texttt{.webm} súboru cez FFmpeg, detekcia hlasovej aktivity VAD \cite{zhu2022podcastfillers}, lokálny prepis slovenčiny modelom \texttt{faster-whisper} \cite{radford2023whisper,akinrintoyo2025whisperd} s dôrazom na výplňové slová a časovo zarovnané sémantické vyhodnotenie voči rubrike otázok cez LLM s citovaním konkrétnych časových úsekov \cite{bibars2026tami,fan2026phoenixnest}.
+
+\section{Implementovaný prototyp a overenie}
+Aktuálne implementovaná platforma pozostáva z HTTPS servera v Node.js, relačnej databázy SQLite v režime WAL (7~tabuliek vrátane \texttt{audit\_logs} a \texttt{interview\_analyza}), autorizácie s hašovaním \texttt{scrypt}, modulu e-mailových pozvánok (\texttt{.ics}), integrácie Jitsi WebRTC s automatickým načítaním identity účastníkov, riadeného nahrávania pohovorov, chránenej podstránky detailu \texttt{/interview/:id} a desktopového Electron emulátora (\texttt{klient}).
+
+Konzistencia jadra systému bola overená 17-krokovou automatizovanou integračnou sadou \texttt{test\_db\_and\_api.js} (bez zlyhaní v oblasti správy rolí, šifrovania hesiel, kalendárov, stavového automatu nahrávania, auditných logov a prehrávania záznamu). Prehľad overených technických parametrov prináša Tabuľka~\ref{tab:ieee-metrics}. Keďže lokálne ASR a LLM vyhodnocovanie odpovedí predstavuje plánovanú ďalšiu etapu, tento článok zámerne neuvádza žiadne syntetické výsledky presnosti odpovedí; v nadväzujúcom experimentálnom vyhodnotení sa zmeria WER prepisu slovenčiny, $F_1$ skóre detekcie neplynulostí a použiteľnosť (SUS) pre personalistov.
+
+\begin{table}[htbp]
+\caption{Technické parametre overené na implementovanom prototype}
+\label{tab:ieee-metrics}
+\centering
+\scriptsize
+\begin{tabularx}{\columnwidth}{p{2.5cm} p{2.3cm} X}
+\toprule
+\textbf{Komponent} & \textbf{Parameter} & \textbf{Účel a spracovanie} \\
+\midrule
+MediaPipe FaceMesh & 478 bodov (klient) & Kontrola záberu a pohľadu v RAM bez ukladania šablón. \\
+Filter žmurknutia & $\text{EAR}<0{,}15$, $<900$~ms & Oddelenie prirodzeného žmurknutia od zakrytia očí. \\
+Hysteréza pohľadu & $2\,000$~ms prah & Stabilizácia varovania pri krátkom zamyslení. \\
+Integračné testy & 17 testovacích sekcií & Verifikácia DB, rolí, nahrávania a detailu pohovoru. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Diskusia a obmedzenia}
+Vyradením detekcie emócií z tváre z ostrého náborového toku sa architektúra vyvarovala priameho konfliktu s článkom~5 ods.~1 písm.~f) nariadenia EU~AI~Act \cite{euaiact2024,ec2025prohibited}, zatiaľ čo zachovanie úlohy človeka v rozhodovaní rešpektuje článok~14 AI~Act a článok~22 GDPR \cite{gdpr2016}. Zostávajúcimi obmedzeniami sú závislosť kamerovej geometrie od svetelných podmienok v domácnosti, náchylnosť ASR na neplynulú slovenskú reč a prízvuky \cite{akinrintoyo2025whisperd,fan2026phoenixnest} a nutnosť predchádzať skresleniu LLM voči neurodivergentným uchádzačom \cite{li2026vrreview,hunkenschroer2022}. Pre prípadné podnikové nasadenie bude nevyhnutné doplniť formálne DPIA (čl.~35 GDPR) a politiku retencie nahrávok.
+
+\section{Doplnkový materiál a údaje}
+Zdrojové kódy servera, databázy, Electron klienta a integračné testy sú dostupné na adrese \url{https://github.com/Bravci69/Automaticka-analyza-online-pohovorov}. Súkromné kľúče, databázové záznamy a videozáznamy sú z repozitára vylúčené prostredníctvom \texttt{.gitignore} v súlade so zásadami ochrany osobných údajov.
+
+\IEEEtriggeratref{30}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

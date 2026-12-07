@@ -1,0 +1,51 @@
+\subsection{Posúdenie rizík}
+
+Pred finálnym nasadením systému na automatizovanú analýzu online pohovorov bola vypracovaná základná SWOT analýza (Tabuľka~\ref{tab:swot}) a register hlavných technických, metodologických a regulačných rizík vrátane stratégií ich zmiernenia (Tabuľka~\ref{tab:risks}).
+
+\begin{table}[H]
+\centering
+\caption{SWOT analýza projektu automatickej analýzy online pohovorov}
+\label{tab:swot}
+\scriptsize
+\begin{tabularx}{\textwidth}{p{1.9cm} X X}
+\toprule
+ & \textbf{Priaznivé faktory (Interné / Externé)} & \textbf{Nepriaznivé faktory (Interné / Externé)} \\
+\midrule
+\textbf{Interné (Projekt)} &
+\textbf{Silné stránky (Strengths):}\newline
+-- Funkčná HTTPS platforma (Node.js + SQLite + WebRTC + Electron) s rolovým prístupom.\newline
+-- Klientský MediaPipe FaceMesh bez serverového zaťaženia a bez ukladania surových vektorov tváre.\newline
+-- Architektúra oddelená od zakázanej detekcie emócií pri ostrom nábore. &
+\textbf{Slabé stránky (Weaknesses):}\newline
+-- Zatiaľ neprepojený slovenský ASR (\texttt{faster-whisper}) a LLM modul v ostrom pohovore.\newline
+-- Závislosť kvality EAR a detekcie dúhovky od osvetlenia a rozlíšenia webkamery kandidáta.\newline
+-- Chýbajúce rozsiahle empirické vyhodnotenie na reálnej vzorke slovenských uchádzačov. \\
+\midrule
+\textbf{Externé (Prostredie)} &
+\textbf{Príležitosti (Opportunities):}\newline
+-- Vysoký dopyt HR po transparentnom, vysvetliteľnom a pre slovenčinu prispôsobenom riešení.\newline
+-- Lokálne on-premise modely (Whisper, otvorené LLM) riešia požiadavky na dátovú suverenitu. &
+\textbf{Hrozby (Threats):}\newline
+-- Prísne sankcie pri nesúlade s EU AI Act (čl.~5 a vysokoriziková Príloha~III) a GDPR.\newline
+-- Kultúrne a jazykové skreslenia AI, ako aj znevýhodnenie neurodivergentných uchádzačov \cite{li2026vrreview}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Identifikované riziká a stratégie ich zmiernenia}
+\label{tab:risks}
+\scriptsize
+\begin{tabularx}{\textwidth}{p{3.0cm} p{1.6cm} X}
+\toprule
+\textbf{Riziko} & \textbf{Závažnosť} & \textbf{Stratégia riešenia a zmiernenia} \\
+\midrule
+Porušenie zákazu odvodzovania emócií (čl.~5 EU AI Act \cite{euaiact2024}) & Kritická & Vypnutie modulu klasifikácie emócií (\texttt{DeepFace}) pre ostré výberové procesy; ponechanie iba technickej kontroly záberu a pozornosti s explicitným oddelením výskumného prototypu. \\
+Neoprávnené spracovanie biometrických a video údajov (GDPR \cite{gdpr2016,edpb2019video}) & Vysoká & Klientske spracovanie orientačných bodov tváre bez ukladania šablón, blokovanie priameho prístupu do priečinka \texttt{recording/}, autentifikácia relácií, auditné logy a príprava podkladov pre DPIA a retenciu dát. \\
+Zlyhávanie ASR pri slovenčine, tichom hlase alebo výplňových slovách \cite{akinrintoyo2025whisperd} & Stredná & Nahradenie online Google SpeechRecognition lokálnym modelom Whisper s VAD predspracovaním a podporou neplynulostí; manuálna kontrola cez integrovaný prehrávač záznamu. \\
+Časový posun a výpadky kamery či siete počas WebRTC hovoru \cite{bibars2026tami} & Stredná & Explicitná detekcia chýbajúcej tváre namiesto nulových hodnôt, časové značky segmentov otázka--odpoveď a lokálna 2\,000~ms hysteréza proti krátkym výpadkom. \\
+Algoritmické skreslenie a halucinácie hodnotiaceho LLM \cite{fan2026phoenixnest,li2026vrreview} & Vysoká & Rubrikové ukotvenie s povinným citovaním časových úsekov záznamu, výlučne poradná funkcia skóre a konečné rozhodnutie ponechané na HR hodnotiteľa (čl.~14 AI Act). \\
+\bottomrule
+\end{tabularx}
+\end{table}

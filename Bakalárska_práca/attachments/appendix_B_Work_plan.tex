@@ -1,0 +1,59 @@
+\section{Plán práce}
+
+\subsection*{Počiatočný výskum pred začiatkom semestra}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Obdobie} & \textbf{Aktivita} \\
+\midrule
+Jún -- August & Štúdium odbornej literatúry z oblasti počítačového videnia, spracovania reči a psychometrie pohovorov; analýza podobných riešení a spresnenie technických požiadaviek. \\
+September & Príprava základnej kostry repozitára na GitHube, návrh prvotného offline Python prototypu na extrakciu audia (\texttt{MoviePy}), prepis cez Google SpeechRecognition a detekciu tvárových emócií (\texttt{DeepFace}). \\
+\bottomrule
+\end{tabularx}
+\caption{Plán práce pred začiatkom zimného semestra}
+\label{tab:summer-plan}
+\end{table}
+
+\paragraph{Vyhodnotenie plánu práce pred začatím zimného semestra}
+Plán počiatočného výskumu bol splnený. Počas prípravného obdobia boli zhromaždené odborné vedecké publikácie a vytvorený prvotný modulárny prototyp v jazyku Python (\path{kod/stara_implementacia}), ktorý prakticky overil prácu s videozáznamom, výpočtom podielu výplňových slov a vizualizáciou štatistík. Súčasne sa však potvrdila potreba prechodu od závislosti od cloudového Google ASR a nutnosť zohľadniť zákaz klasifikácie emócií pri nábore podľa EU AI Act.
+
+\subsection*{Bakalárska práca I. -- zimný semester}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Týždeň} & \textbf{Aktivita} \\
+\midrule
+1.\ -- 3.\ týždeň & Analýza regulácií EU AI Act (Nariadenie 2024/1689) a GDPR pri spracovaní tváre a hlasu; prehodnotenie pôvodnej architektúry. \\
+4.\ -- 6.\ týždeň & Návrh novej klient-server platformy: databázová schéma SQLite (\texttt{schema.sql}), HTTPS server v Node.js, autentifikácia a pozvánkový modul (\texttt{nodemailer}, \texttt{.ics}). \\
+7.\ -- 9.\ týždeň & Integrácia videokonferenčného prenosu (Jitsi WebRTC), klientskej analýzy cez MediaPipe FaceMesh (\path{eye_tracking.js}) a desktopového Electron klienta. \\
+10.\ -- 12.\ týždeň & Implementácia riadeného nahrávania pohovorov, podstránky detailu a prehrávača záznamov (\texttt{/interview/:id}), vypracovanie integračných testov a spísanie priebežnej správy v LaTeXu. \\
+\bottomrule
+\end{tabularx}
+\caption{Plán práce pre zimný semester (BP~I)}
+\label{tab:winter-plan}
+\end{table}
+
+\paragraph{Vyhodnotenie plánu práce zimného semestra}
+Všetky plánované etapy zimného semestra boli úspešne zrealizované a nasadené tak lokálne, ako aj na demonštračný VPS server. Na základe pripomienok z konzultácie (16.~10.~2026) bola doplnená podrobná analýza podobných riešení, výber technológií, návrh funkčnej architektúry a integrovaná 17-kroková automatizovaná testovacia sada databázového a aplikačného jadra.
+
+\subsection*{Bakalárska práca II. -- letný semester (plán)}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Týždeň} & \textbf{Aktivita} \\
+\midrule
+1.\ -- 3.\ týždeň & Napojenie lokálneho slovenského ASR modelu (\texttt{faster-whisper} + VAD) na uložené záznamy v priečinku \texttt{recording/}. \\
+4.\ -- 6.\ týždeň & Implementácia sémantického modulu na generovanie 2--3 otázok k zadanej pracovnej pozícii a rubrikové porovnanie odpovedí uchádzača pomocou LLM s citovaním časových úsekov. \\
+7.\ -- 9.\ týždeň & Experimentálne vyhodnotenie presnosti detekcie výplňových slov (WER, $F_1$), spoľahlivosti sledovania pohľadu a používateľské testovanie s hodnotiteľmi (SUS). \\
+10.\ -- 12.\ týždeň & Finalizácia vedeckého článku pre konferenciu IIT.SRC, zapracovanie experimentálnych výsledkov a dokončenie záverečnej verzie bakalárskej práce. \\
+\bottomrule
+\end{tabularx}
+\caption{Plán práce pre letný semester (BP~II)}
+\label{tab:summer2-plan}
+\end{table}
+
+\paragraph{Vyhodnotenie plánu práce letného semestra}
+Aktivity letného semestra predstavujú nadväzujúcu realizačnú a experimentálnu fázu projektu. Po dokončení hlasovo-sémantickej nadstavby bude vykonané kvantitatívne meranie na testovacej vzorke nahrávok a kvalitatívne vyhodnotenie použiteľnosti systému hodnotiteľmi z praxe.

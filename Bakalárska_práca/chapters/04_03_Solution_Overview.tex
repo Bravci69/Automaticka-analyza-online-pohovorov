@@ -1,0 +1,128 @@
+\subsection{Prehľad riešenia}
+
+Návrh informačného systému reaguje na požiadavky definované v zadaní práce, na závery z konzultácie k funkčnému prípadu použitia (zápis z 16.~10.~2026: zadanie pozície personalistom, príprava 2--3 odborných otázok, následné porovnanie odpovede uchádzača s očakávanou odpoveďou a posúdenie plynulosti či odborného slovníka) a zároveň na prísne právne požiadavky európskeho práva. Výsledné riešenie preto striktne oddeľuje \textbf{aktuálne implementovanú funkčnú platformu} (zahŕňajúcu pôvodný offline Python prototyp aj novú webovú a desktopovú aplikáciu) od \textbf{navrhovanej cieľovej nadstavby} pre lokálny prepis slovenčiny a sémantické vyhodnocovanie odpovedí.
+
+\subsubsection{Od offline prototypu k súladnej webovej architektúre}
+
+Počas riešenia projektu prešla architektúra zásadnou evolúciou:
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Pôvodný offline prototyp (\texttt{stara\_implementacia}, Python):} Overil základný spracovateľský reťazec nad vopred nahraným videom (\texttt{.mp4}, \texttt{.avi}, \texttt{.mov}) --- extrakciu zvukovej stopy do \texttt{.wav} cez \texttt{MoviePy}, prepis slovenčiny (\texttt{sk-SK}) po 60-sekundových úsekoch cez \texttt{SpeechRecognition} (Google API), počítanie výplňových a vyhľadávaných slov zo slovníkov \texttt{.voxlens} pomocou regulárnych výrazov, ako aj snímkovú detekciu tváre cez OpenCV Haar kaskádu a klasifikáciu siedmich emócií pomocou \texttt{DeepFace}. Tento prototyp potvrdil funkčnosť základných konceptov, no odhalil dve kritické obmedzenia: závislosť od online cloudového ASR pri prenose citlivého zvuku a najmä priamy konflikt automatickej klasifikácie emócií (\texttt{DeepFace}) so zákazom odvodzovania emócií pri nábore podľa čl.~5 ods.~1 písm.~f) EU AI Act \cite{euaiact2024,ec2025prohibited}.
+    \item \textbf{Aktuálna online platforma (\texttt{nova\_implementacia}, Node.js + WebRTC + Electron):} Namiesto samostatného offline skriptu vznikol ucelený klient-server systém so zabezpečeným HTTPS rozhraním, rolovo riadenou HR konzolou (SUPERADMIN, HR\_ADMIN), šifrovaným videokonferenčným prepojením (Jitsi WebRTC), automatizovanými e-mailovými pozvánkami s kalendárom (\texttt{.ics}), auditným logovaním a relačnou databázou SQLite so siedmimi prepojenými tabuľkami. Priamo v prehliadači beží v reálnom čase modul \texttt{eye\_tracking.js} postavený na 478-bodovom modeli MediaPipe FaceMesh \cite{lugaresi2019mediapipe}, ktorý sleduje iba technickú ergonómiu pohovoru a pozornosť uchádzača bez odvodzovania emócií. Zaznamenávanie pohovoru do chráneného priečinka sa spúšťa riadene až po pripojení pozvaných účastníkov v stanovenom termíne alebo manuálne zo strany HR, pričom záznam aj všetky metadáta sú prístupné výlučne autorizovaným osobám cez podstránku detailu pohovoru. Platformu dopĺňa desktopový Electron emulátor (\texttt{klient}) na simuláciu izolovaného pracovného prostredia uchádzača.
+\end{enumerate}
+
+\subsubsection{Výber technológií v oblasti obrazu, zvuku a sémantiky}
+
+Pri výbere a porovnaní technológií pre súčasnú aj cieľovú fázu riešenia bol rozhodujúcim kritériom pomer presnosti, podpory slovenského jazyka, latencie a právnej súladnosti (Tabuľka~\ref{tab:tech-selection}).
+
+\begin{table}[H]
+\centering
+\caption{Výber a odôvodnenie technológií pre spracovanie obrazu, zvuku a sémantiky odpovedí}
+\label{tab:tech-selection}
+\scriptsize
+\begin{tabularx}{\textwidth}{p{2.2cm} p{2.9cm} p{2.8cm} X}
+\toprule
+\textbf{Oblasť} & \textbf{Implementované riešenie} & \textbf{Cieľová nadstavba} & \textbf{Odborné a právne zdôvodnenie výberu} \\
+\midrule
+Spracovanie obrazu a pozornosti & MediaPipe FaceMesh (478 bodov, prehliadač); pôvodne OpenCV + DeepFace & Časovo zarovnané metriky pohľadu a dynamiky hlavy bez FER \cite{bibars2026tami} & Klientske spracovanie v RAM minimalizuje prenos biometrických vektorov (GDPR \cite{gdpr2016}); odstránenie klasifikácie emócií rešpektuje zákaz čl.~5 AI Act \cite{euaiact2024}; nízka latencia cez WebGL/WASM \cite{lugaresi2019mediapipe}. \\
+Záznam a spracovanie zvuku & WebRTC (\texttt{.webm} záznam), MoviePy extrakcia (\texttt{.wav}) & Normalizácia audia cez FFmpeg + lokálne VAD \cite{zhu2022podcastfillers} & Oddelenie skutočnej reči od ticha a šumu cez VAD bráni halucináciám ASR v tichých pasážach \cite{akinrintoyo2025whisperd} a znižuje zbytočný výpočtový výkon. \\
+Transkripcia reči (ASR) & Pôvodne Google SpeechRecognition (\texttt{sk-SK}, 60~s bloky) & Lokálne nasadený \texttt{faster-whisper} s podporou disfluencií \cite{radford2023whisper,akinrintoyo2025whisperd} & Odstránenie závislosti od externej cloudovej služby; možnosť presného zachytenia výplňových slov a neplynulostí bez úniku hlasových dát mimo infraštruktúru organizácie. \\
+Sémantika a generovanie otázok & Slovníková detekcia (\texttt{.voxlens} regulárne výrazy) & Riadený LLM s rubrikou a dôkazovým citovaním \cite{fan2026phoenixnest,gong2023coascore} & Generovanie 2--3 otázok k zadanej pozícii HR, sémantické porovnanie s očakávanou odpoveďou a vysvetliteľné XAI zdôvodnenie s časovými pečiatkami pre ľudského hodnotiteľa \cite{kassab2026multimodal}. \\
+Dátová vrstva a prenos & Node.js HTTPS, SQLite WAL, SSE, WebRTC, Electron & Napojenie asynchrónneho worker modulu na \texttt{interview\_analyza} & Deterministické auditné logy (čl.~12 AI Act), oddelené úložisko záznamov, nízke prevádzkové nároky bez potreby distribuovaných klastrov. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Funkčná architektúra a tok spracovania}
+
+Na Obrázku~\ref{fig:process-hr-app} je znázornený pracovný postup medzi personalistom (HR), uchádzačom a informačným systémom od zadania pracovnej pozície až po ľudské vyhodnotenie záznamu. V implementovanom prototype sú plne funkčné kroky plánovania, personalizovaného vstupu do WebRTC miestnosti, sledovania pozornosti, riadeného nahrávania a detailnej kontroly v HR konzole; príprava otázok cez LLM a automatizovaná analýza nahrávky nadväzujú na už existujúcu tabuľku \texttt{interview\_analyza}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1.25cm and 0.85cm,
+    box/.style={rectangle, rounded corners=4pt, draw=blue!55!black, fill=blue!5, text width=2.85cm, minimum height=1.05cm, align=center, font=\scriptsize},
+    planned/.style={rectangle, rounded corners=4pt, draw=teal!60!black, dashed, fill=teal!6, text width=2.85cm, minimum height=1.05cm, align=center, font=\scriptsize},
+    actor/.style={rectangle, rounded corners=10pt, draw=black!70, fill=gray!12, text width=2.35cm, minimum height=0.9cm, align=center, font=\scriptsize\bfseries},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, draw=black!70}
+]
+    \node[actor] (hr) {HR personalista / hodnotiteľ};
+    \node[box, right=0.85cm of hr] (sched) {1. Vytvorenie pohovoru a pozície v HR konzole};
+    \node[planned, right=0.85cm of sched] (aiq) {2. Návrh 2--3 otázok a očakávanej rubriky (AI)};
+
+    \node[box, below=1.25cm of sched] (invite) {3. E-mail pozvánka, \texttt{.ics} a unikátny link};
+    \node[actor, below=1.25cm of aiq] (cand) {Uchádzač (Web / Electron klient)};
+    \node[box, below=1.25cm of hr] (room) {4. WebRTC pohovor a lokálna FaceMesh kontrola};
+
+    \node[box, below=1.1cm of room] (rec) {5. Riadené nahrávanie (\texttt{recording/})};
+    \node[planned, right=0.85cm of rec] (proc) {6. Asynchrónny ASR + LLM rozbor s dôkazmi};
+    \node[box, right=0.85cm of proc] (rev) {7. Ľudský prehľad v \texttt{/interview/:id} (čl.~14 AI Act)};
+
+    \draw[arr] (hr) -- (sched);
+    \draw[arr] (sched) -- (aiq);
+    \draw[arr] (sched) -- (invite);
+    \draw[arr] (invite) -- (cand);
+    \draw[arr] (aiq.south west) -- ++(0,-0.45) -| ([xshift=4mm]room.north);
+    \draw[arr] (hr) -- (room);
+    \draw[arr] (cand.south) -- ++(0,-0.32) -| (rec.north east);
+    \draw[arr] (room) -- (rec);
+    \draw[arr] (rec) -- (proc);
+    \draw[arr] (proc) -- (rev);
+    \draw[arr] (rev.south) -- ++(0,-0.42) -| ([xshift=-5mm]hr.west) -- (hr.west);
+\end{tikzpicture}
+\caption{Procesný tok medzi personalistom, uchádzačom a systémom (plné čiary: implementované v prototype; prerušovaný rámik: navrhnutá nadstavba zo stretnutia 16.~10.~2026).}
+\label{fig:process-hr-app}
+\end{figure}
+
+Rozdelenie modálneho spracovania medzi klientskou časťou v prehliadači, riadeným záznamom a plánovaným serverovým spracovaním audia a textu ilustruje Obrázok~\ref{fig:multimodal-arch}. Architektúra zámerne uprednostňuje \textbf{neskorú fúziu (late fusion)} časovo zarovnaných výsledkov z jednotlivých kanálov namiesto nepriehľadného spájania surových pixelov a audio vzoriek, čo je v súlade s odporúčaniami prác \cite{kassab2026multimodal,bibars2026tami,fan2026phoenixnest}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.65cm and 0.8cm,
+    block/.style={rectangle, rounded corners=3pt, draw=black!75, fill=white, text width=3.4cm, minimum height=0.85cm, align=center, font=\scriptsize},
+    client/.style={rectangle, rounded corners=3pt, draw=violet!70!black, fill=violet!6, text width=3.4cm, minimum height=0.85cm, align=center, font=\scriptsize},
+    target/.style={rectangle, rounded corners=3pt, draw=teal!65!black, dashed, fill=teal!5, text width=3.4cm, minimum height=0.85cm, align=center, font=\scriptsize},
+    arr/.style={-{Stealth[length=2mm]}, thick, draw=black!70}
+]
+    \node[block, text width=11.6cm, fill=gray!10] (input) {\textbf{Vstupné multimodálne dáta:} WebRTC video a audio tok uchádzača (súkromný prehliadač / Electron)};
+
+    \node[block, below=0.8cm of input] (rec) {\textbf{Záznamová vrstva (server)}\\Riadený štart po účasti všetkých\\Uloženie \texttt{.webm} + audio stopa};
+    \node[client, left=0.45cm of rec] (vis) {\textbf{Obrazová vetva (klient)}\\MediaPipe FaceMesh (478 bodov)\\Rámovanie tváre, EAR očí, yaw/pitch, dúhovka};
+    \node[target, right=0.45cm of rec] (aud) {\textbf{Zvuková a textová vetva}\\FFmpeg/WAV extrakcia + VAD\\\texttt{faster-whisper} ASR + výplňové slová};
+
+    \node[client, below=0.7cm of vis] (hud) {Lokálny HUD feedback uchádzačovi\\(2\,000 ms hysteréza, nulové FER)};
+    \node[target, below=0.7cm of aud] (sem) {Akustické znaky (MFCC, tempo)\\a LLM rubriková analýza odpovedí};
+
+    \node[block, text width=11.6cm, below=2.45cm of rec, fill=blue!5] (fusion) {\textbf{Interpretovateľná neskorá fúzia a XAI profil pre hodnotiteľa}\\Prepojené časové úseky otázka--odpoveď, dôkazové úryvky a štatistiky v \texttt{/interview/:id} (rozhoduje človek)};
+
+    \draw[arr] (vis.north |- input.south) -- (vis.north);
+    \draw[arr] (input.south) -- (rec.north);
+    \draw[arr] (aud.north |- input.south) -- (aud.north);
+    \draw[arr] (vis) -- (hud);
+    \draw[arr] (rec.east) -- (aud.west);
+    \draw[arr] (aud) -- (sem);
+    \draw[arr] (hud.south) -- (hud.south |- fusion.north);
+    \draw[arr] (rec.south) -- (fusion.north);
+    \draw[arr] (sem.south) -- (sem.south |- fusion.north);
+\end{tikzpicture}
+\caption{Funkčná architektúra rozdelenia spracovania obrazu, zvuku a sémantickej analýzy s interpretovateľnou neskorou fúziou.}
+\label{fig:multimodal-arch}
+\end{figure}
+
+\subsubsection{Implementované metriky pozornosti v prehliadači}
+
+V module \texttt{eye\_tracking.js} sa v každej snímke kamery z 478 orientačných bodov siete FaceMesh vyhodnocujú tri nezávislé podmienky:
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Rámovanie celej tváre:} Z 36 bodov obrysu tváre sa určuje normalizovaný ohraničujúci obdĺžnik $(x_{\min}, x_{\max}, y_{\min}, y_{\max})$, pričom systém kontroluje orezanie na okrajoch záberu ($y_{\min} < 0{,}03$, $y_{\max} > 0{,}975$, $x_{\min} < 0{,}02$, $x_{\max} > 0{,}98$) a nadmerné priblíženie či vzdialenie ($h > 0{,}88$ alebo $h < 0{,}12$).
+    \item \textbf{Viditeľnosť očí a žmurknutia:} Pre obe oči sa počíta vertikálno-horizontálny pomer strán oka podľa princípu EAR \cite{soukupova2016} (v implementácii s centrálnymi bodmi viečok a kútikov očí: $\text{EAR}_{\text{L}} = \|p_{159}-p_{145}\|/\|p_{133}-p_{33}\|$). Bežné krátke žmurknutia do $900$~ms pri $\text{EAR} < 0{,}15$ systém zámerne filtruje ako prirodzené správanie, pričom varuje až pri dlhodobom zatvorení alebo zakrytí oka ($\ge 1\,800$~ms pri jednom oku s $\text{EAR} < 0{,}10$).
+    \item \textbf{Smer pohľadu a orientácia hlavy:} Otáčanie hlavy v osi yaw a predklon/záklon v osi pitch sa odhadujú z relatívnej polohy nosa voči lícam a čelu/brade, doplnenej o normalizovanú polohu dúhoviek (body $468$ a $473$). Odvrátenie pozornosti je indikované pri prekročení prahov ($\text{yawRatio} \notin [0{,}34; 0{,}66]$, $\text{pitchRatio} \notin [0{,}36; 0{,}68]$ alebo $\text{avgIrisX} \notin [0{,}28; 0{,}72]$) s dvojsekundovým oneskorením ($2\,000$~ms), čím sa minimalizujú falošné poplachy pri krátkom zamyslení.
+\end{enumerate}
+
+\subsubsection{Interdisciplinárny dosah a ošetrenie AI Act a GDPR v návrhu}
+
+Riešenie spája technické inžinierstvo so zásadami organizačnej psychológie (podpora štruktúrovaného hodnotenia podľa rubrík namiesto dojmov Systému~1 \cite{campion1997,martinraugh2022}) a európskeho práva:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Vylúčenie zakázaného odvodzovania emócií (čl.~5 ods.~1 písm.~f) EU AI Act):} Pôvodná klasifikácia siedmich emócií cez \texttt{DeepFace} v novom produkčnom náborovom toku nebeží. Ak sa historický Python modul používa výlučne v rámci diplomového experimentu, opiera sa o výnimku pre vedecký výskum a vývoj pred uvedením na trh podľa čl.~2 ods.~6 a~8 nariadenia \cite{euaiact2024,ec2025prohibited}.
+    \item \textbf{Ľudský dohľad a zákaz plne automatizovaných verdiktov (čl.~14 AI Act, čl.~22 GDPR):} Systém uchádzačov automaticky nevyraďuje ani nedegraduje bez zásahu človeka; slúži ako dôkazový zápisník s prehrávačom a editovateľnými poznámkami hodnotiteľa.
+    \item \textbf{Minimalizácia dát a biometria (čl.~4 ods.~14, čl.~5 a čl.~9 GDPR):} Orientačné body FaceMesh sa vyhodnocujú výhradne v operačnej pamäti prehliadača bez ukladania biometrických šablón na server; nahrávky sa ukladajú iba pri splnení podmienok termínu a účasti do chráneného úložiska mimo verejného webového koreňa a všetky operácie sa zaznamenávajú v auditnom logu pre potreby DPIA (čl.~35 GDPR).
+\end{itemize}

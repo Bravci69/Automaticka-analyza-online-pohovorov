@@ -1,0 +1,17 @@
+\section{Technická dokumentácia}
+
+Táto príloha sumarizuje technickú architektúru, kľúčové súbory a rozhrania dvoch nadväzujúcich implementácií nachádzajúcich sa v priečinku \path{kod/}.
+
+\subsection*{1. Nová webová a desktopová platforma (\path{kod/nova_implementacia})}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Backend server (\path{server/server.js} a \path{server/modules/}):} Zabezpečený HTTP/HTTPS server v prostredí Node.js poskytujúci autentifikáciu (scrypt hashovanie hesiel + relácie uložené v SQLite), živé aktualizácie do HR konzoly cez Server-Sent Events (\path{/api/db/stream}), odosielanie pozvánok a pripomienok (\path{mailer.js}, \path{reminder_cron.js}), ako aj riadenie záznamov pohovorov a streamovanie médií s podporou HTTP Range (\path{recording_manager.js}, \path{recording_routes.js}).
+    \item \textbf{Databázová vrstva (\path{database/schema.sql}, \path{db.js}, \path{email_templates.js}):} Relačná databáza SQLite v režime WAL pozostáva zo 7 tabuliek: \path{vyhodnotenie} (číselník stavov pohovoru), \path{users} (používatelia s rolami \path{SUPERADMIN} a \path{HR_ADMIN}), \path{hr_admin} (štatistiky personalistov), \path{interview} (termíny, kódy miestností, pozvaní kolegovia, stav pripomienok), \path{audit_logs} (záznamy operácií), \path{interview_analyza} (pripravené prepojenie skóre pozornosti, dominantného javu, výplňových slov a cesty k záznamu) a \path{sessions}. Súčasťou priečinka je 17-krokový regresný test \path{test_db_and_api.js}.
+    \item \textbf{Klientské moduly v prehliadači (\path{server/scripts/}):} Logika HR konzoly a kalendára s vizuálnym výberom času (\path{scripts/admin/}), videokonferenčná miestnosť napojená na Jitsi Meet (\path{scripts/meeting/}) s automatickým personalizovaným prihlásením HR i kandidátov a real-time modul sledovania pozornosti (\path{eye_tracking.js}). Posledný menovaný spracúva 478 bodov MediaPipe FaceMesh priamo na strane klienta, vyhodnocuje ohraničenie celej tváre, viditeľnosť očí cez EAR ($\text{EAR} < 0{,}15$ s ignorovaním žmurknutia do $900$~ms) a odklony hlavy/dúhovky s $2\,000$~ms hysterézou.
+    \item \textbf{Podstránka detailu pohovoru (\path{interview_detail.html}, \path{scripts/interview/interview_detail.js}):} Chránené rozhranie pre HR a superadministrátorov zobrazujúce metadáta uchádzača, prehrávač nahratých záznamov (resp.\ informačný stav pred uskutočnením alebo pri chýbajúcej nahrávke), editovateľné poznámky hodnotiteľa a súvisiace auditné logy.
+    \item \textbf{Desktopový klient (\path{kod/nova_implementacia/klient/}):} Aplikácia v prostredí Electron a TypeScript (\path{src/main.ts}, \path{src/renderer.ts}, \path{src/index.html}) emulujúca izolované pracovné prostredie uchádzača počas pohovoru.
+\end{itemize}
+
+\subsection*{2. Pôvodný offline prototyp v Pythone (\path{kod/stara_implementacia})}
+
+Obsahuje samostatné modulárne skripty pre offline spracovanie už nahraných videí: extrakciu WAV audia z videa (\path{extrakcia_audio.py} cez \texttt{MoviePy}), segmentované rozpoznávanie slovenskej reči po 60-sekundových úsekoch (\path{rozpoznavanie_reci.py} cez \texttt{SpeechRecognition}), lexikálnu analýzu výplňových a kľúčových slov nad súbormi \path{.voxlens} (\path{hodnotenie_textu.py}), experimentálnu detekciu emócií z tváre (\path{zistenie_emocii.py} s knižnicami OpenCV a DeepFace) a paralelné spúšťanie s grafickým oknom v \texttt{Tkinter} (\path{graficke_rozhranie/main.py}). V novom ostrom systéme bol modul klasifikácie emócií z tváre zámerne oddelený z dôvodu súladu s čl.~5 EU AI Act.

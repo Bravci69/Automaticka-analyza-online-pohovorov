@@ -1,0 +1,9 @@
+\subsection{Udržateľnosť a vplyv na životné prostredie}
+
+Navrhnutá softvérová platforma bola koncipovaná tak, aby nevyžadovala náročnú a krehkú cloudovú infraštruktúru a zostala udržateľná aj po skončení bakalárskeho projektu:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Nízka komplexnosť závislostí a databázová prenositeľnosť:} Backend je napísaný v čistom jazyku JavaScript (Node.js s natívnou podporou \texttt{node:sqlite}) bez ťažkých externých ORM či mikroservisných orchestrácií. Celá relačná databáza sa ukladá do jedného súboru SQLite v režime WAL, čo výrazne zjednodušuje zálohovanie, migráciu medzi lokálnym prostredím a VPS serverom aj archiváciu bez potreby spravovať samostatný databázový server.
+    \item \textbf{Rozšíriteľnosť modulov AI bez opätovného trénovania modelov:} Oddelenie prezentačnej, záznamovej a analytickej vrstvy cez tabuľku \texttt{interview\_analyza} umožňuje vymieňať alebo dopĺňať modely ASR či LLM (napr.\ prechod z menšej verzie Whisper na presnejšiu verziu pre slovenčinu alebo zmenu promptov rubriky) bez zásahu do videokonferenčného jadra a bez finančne aj energeticky nákladného trénovania neurónových sietí od nuly \cite{fan2026phoenixnest,kassab2026multimodal}.
+    \item \textbf{Energetická efektívnosť a environmentálny dopad:} Kľúčovým ekologickým aj prevádzkovým prínosom architektúry je presunutie real-time počítačového videnia (MediaPipe FaceMesh) na koncové zariadenie uchádzača v prehliadači, zatiaľ čo server počas hovoru iba pasívne zapisuje komprimovaný mediálny tok. V porovnaní s riešeniami, ktoré nepretržite streamujú neskomprimované snímky na serverové GPU klastre alebo volajú rozsiahle multimodálne modely v každej sekunde hovoru, navrhnutý asynchrónny prístup minimalizuje sieťovú prevádzku aj spotrebu energie dátových centier --- hlbková analýza zvuku a textu sa spúšťa jednorazovo až nad finálnou odpoveďou či záznamom.
+\end{itemize}
