@@ -99,9 +99,10 @@ async function initInterviewDetail() {
 function renderUserBadge(user) {
     const el = document.getElementById('detailUserBadge');
     if (!el || !user) return;
+    const isSuper = user.ures_tag === 'SUPERADMIN';
     el.innerHTML = `
         <div class="auth-user-pill">
-            <span class="badge-role-tag">${escapeHtml(user.ures_tag)}</span>
+            <span class="badge-role-tag ${isSuper ? 'accent' : ''}">${escapeHtml(user.ures_tag)}</span>
             <span style="font-weight: 600;">${escapeHtml(user.meno)} ${escapeHtml(user.priezvisko)}</span>
         </div>
     `;
@@ -135,7 +136,6 @@ function renderInterviewDetail(data) {
 
     document.title = `${interview.meno_respondenta} · ${interview.titul_pozicia || 'Pohovor'} | Detail`;
 
-    // 1. Hero sekcia
     document.getElementById('detailIdBadge').textContent = `ID #${interview.id}`;
     document.getElementById('detailRoomBadge').textContent = interview.room_id;
     document.getElementById('detailJobTitle').textContent = interview.titul_pozicia || 'Online pohovor';
@@ -145,7 +145,7 @@ function renderInterviewDetail(data) {
     emailEl.textContent = interview.mail_respondenta;
     emailEl.href = `mailto:${interview.mail_respondenta}`;
 
-    document.getElementById('detailDatumBadge').textContent = `📅 ${interview.datum}`;
+    document.getElementById('detailDatumBadge').textContent = interview.datum;
 
     const statusBadge = document.getElementById('detailStatusBadge');
     statusBadge.textContent = interview.vyhodnotenie_nazov || interview.vyhodnotenie;
@@ -159,13 +159,8 @@ function renderInterviewDetail(data) {
         </option>
     `).join('');
 
-    // 2. Sekcia nahrávky
     renderRecordingSection(interview, recordings);
-
-    // 3. Informácie o uchádzačovi a pohovore
     renderInfoSection(interview, analysis);
-
-    // 4. Multimodálna analýza & Audit logy
     renderAnalysisSection(analysis, recordings);
     renderAuditLogs(auditLogs);
 }
@@ -176,8 +171,8 @@ function renderRecordingSection(interview, recordings) {
     const subtitle = document.getElementById('recordingSectionSubtitle');
 
     if (recordings?.folderPath && folderBadge) {
-        folderBadge.style.display = 'inline-block';
-        folderBadge.textContent = `📁 ${recordings.folderPath}`;
+        folderBadge.style.display = 'inline-flex';
+        folderBadge.textContent = recordings.folderPath;
     }
 
     const renderSig = JSON.stringify({
@@ -212,22 +207,27 @@ function renderRecordingSection(interview, recordings) {
                             <div class="recording-item-header">
                                 <div>
                                     <span class="recording-role-badge ${escapeHtml(file.roleTag)}">${formatRoleLabel(file.roleTag)}</span>
-                                    <div style="font-weight: 700; color: #fff; font-size: 0.95rem; margin-top: 6px;">
+                                    <div class="recording-participant-name">
                                         ${escapeHtml(file.participantName || file.fileName)}
                                     </div>
-                                    ${file.participantEmail ? `<div style="font-size: 0.78rem; color: var(--text-muted);">${escapeHtml(file.participantEmail)}</div>` : ''}
+                                    ${file.participantEmail ? `<div class="recording-participant-email">${escapeHtml(file.participantEmail)}</div>` : ''}
                                 </div>
-                                <a href="${downloadUrl}" class="btn-secondary" style="text-decoration: none; padding: 6px 10px; font-size: 0.78rem;">
-                                    ⬇ Stiahnuť
+                                <a href="${downloadUrl}" class="btn-secondary" style="padding: 6px 10px; font-size: 0.78rem;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                        <polyline points="7 10 12 15 17 10"/>
+                                        <line x1="12" y1="15" x2="12" y2="3"/>
+                                    </svg>
+                                    <span>Stiahnuť</span>
                                 </a>
                             </div>
 
                             ${playerHtml}
 
                             <div class="recording-item-footer">
-                                <span>📦 Veľkosť: <strong>${formatBytes(file.size)}</strong></span>
-                                <span>⏱️ Dĺžka: <strong>${formatDuration(file.durationSeconds)}</strong></span>
-                                <span>⚙️ Spôsob: <strong>${triggerLabel}</strong></span>
+                                <span class="recording-meta-chip">Veľkosť: <strong>${formatBytes(file.size)}</strong></span>
+                                <span class="recording-meta-chip">Dĺžka: <strong>${formatDuration(file.durationSeconds)}</strong></span>
+                                <span class="recording-meta-chip">Spôsob: <strong>${triggerLabel}</strong></span>
                             </div>
                         </div>
                     `;
@@ -241,7 +241,12 @@ function renderRecordingSection(interview, recordings) {
         if (subtitle) subtitle.textContent = `Naplánovaný termín: ${interview.datum}`;
         container.innerHTML = `
             <div class="recording-empty-banner pending">
-                <div class="recording-empty-icon">⏳</div>
+                <div class="recording-empty-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                </div>
                 <h3>Pohovor ešte neprebehol</h3>
                 <p>
                     Termín pohovoru je naplánovaný na <strong>${escapeHtml(interview.datum)}</strong>.
@@ -259,7 +264,12 @@ function renderRecordingSection(interview, recordings) {
 
     container.innerHTML = `
         <div class="recording-empty-banner missing">
-            <div class="recording-empty-icon">🎞️</div>
+            <div class="recording-empty-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/>
+                    <rect x="2" y="6" width="14" height="12" rx="2"/>
+                </svg>
+            </div>
             <h3>Nahrávka nebola spravená</h3>
             <p>${cancelNote}</p>
         </div>
@@ -269,8 +279,8 @@ function renderRecordingSection(interview, recordings) {
 function renderInfoSection(interview, analysis) {
     const grid = document.getElementById('detailInfoGrid');
     const reminderText = interview.reminder_sent
-        ? `✅ Odoslaná${interview.reminder_sent_at ? ' (' + escapeHtml(interview.reminder_sent_at) + ')' : ''}`
-        : '⏳ Čaká na odoslanie (1 deň vopred)';
+        ? `<span class="inline-feedback-text success">Odoslaná${interview.reminder_sent_at ? ' (' + escapeHtml(interview.reminder_sent_at) + ')' : ''}</span>`
+        : '<span style="color: var(--text-muted);">Čaká na odoslanie (1 deň vopred)</span>';
 
     grid.innerHTML = `
         <div class="detail-info-item">
@@ -279,11 +289,11 @@ function renderInfoSection(interview, analysis) {
         </div>
         <div class="detail-info-item">
             <div class="detail-info-label">E-mail uchádzača</div>
-            <div class="detail-info-val"><a href="mailto:${escapeHtml(interview.mail_respondenta)}" style="color: #38bdf8; text-decoration: none;">${escapeHtml(interview.mail_respondenta)}</a></div>
+            <div class="detail-info-val"><a href="mailto:${escapeHtml(interview.mail_respondenta)}" style="text-decoration: none;">${escapeHtml(interview.mail_respondenta)}</a></div>
         </div>
         <div class="detail-info-item">
             <div class="detail-info-label">Dátum a čas pohovoru</div>
-            <div class="detail-info-val" style="color: #c4b5fd; font-family: 'JetBrains Mono', monospace;">${escapeHtml(interview.datum)}</div>
+            <div class="detail-info-val accent-mono">${escapeHtml(interview.datum)}</div>
         </div>
         <div class="detail-info-item">
             <div class="detail-info-label">Priradený HR personalista</div>
@@ -299,7 +309,7 @@ function renderInfoSection(interview, analysis) {
         </div>
         <div class="detail-info-item">
             <div class="detail-info-label">Vytvorené v systéme</div>
-            <div class="detail-info-val">${escapeHtml(interview.created_at || 'neuvedené')}</div>
+            <div class="detail-info-val mono">${escapeHtml(interview.created_at || 'neuvedené')}</div>
         </div>
     `;
 
@@ -320,11 +330,11 @@ function renderAnalysisSection(analysis, recordings) {
     metricsEl.innerHTML = `
         <div class="detail-metric-box">
             <div class="detail-metric-label">Skóre pozornosti</div>
-            <div class="detail-metric-value" style="color: #34d399;">${score} %</div>
+            <div class="detail-metric-value accent">${score} %</div>
         </div>
         <div class="detail-metric-box">
-            <div class="detail-metric-label">Dominantná emócia</div>
-            <div class="detail-metric-value" style="font-size: 1.05rem; color: #c4b5fd;">${escapeHtml(emotion)}</div>
+            <div class="detail-metric-label">Dominantný jav / poznámka</div>
+            <div class="detail-metric-value" style="font-size: 1rem;">${escapeHtml(emotion)}</div>
         </div>
         <div class="detail-metric-box">
             <div class="detail-metric-label">Výplňové slová</div>
@@ -336,7 +346,7 @@ function renderAnalysisSection(analysis, recordings) {
         </div>
         <div class="detail-info-item full-width">
             <div class="detail-info-label">Cesta k nahrávke v úložisku</div>
-            <div class="detail-info-val" style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">${escapeHtml(pathText)}</div>
+            <div class="detail-info-val mono">${escapeHtml(pathText)}</div>
         </div>
     `;
 }
@@ -351,15 +361,14 @@ function renderAuditLogs(logs) {
     listEl.innerHTML = logs.map(log => `
         <div class="detail-audit-row">
             <div class="detail-audit-top">
-                <span class="code-pill" style="font-size: 0.7rem;">${escapeHtml(log.akcia)}</span>
-                <span style="color: var(--text-dim); font-size: 0.72rem; font-family: 'JetBrains Mono', monospace;">${escapeHtml(log.cas)} · ${escapeHtml(log.autor)}</span>
+                <span class="code-pill" style="font-size: 0.72rem;">${escapeHtml(log.akcia)}</span>
+                <span class="detail-audit-meta">${escapeHtml(log.cas)} · ${escapeHtml(log.autor)}</span>
             </div>
-            <div style="color: var(--text-muted);">${escapeHtml(log.detaily)}</div>
+            <div class="detail-audit-desc">${escapeHtml(log.detaily)}</div>
         </div>
     `).join('');
 }
 
-// Akcie priamo z podstránky detailu
 function joinInterviewAsStaff() {
     if (!detailData?.interview?.room_id) return;
     const url = `${window.location.origin}/meeting/${encodeURIComponent(detailData.interview.room_id)}?autojoin=1`;
@@ -423,7 +432,7 @@ async function saveDetailNotes() {
             return;
         }
         if (hint) {
-            hint.textContent = '✓ Poznámky uložené';
+            hint.textContent = 'Poznámky uložené';
             setTimeout(() => { hint.textContent = ''; }, 2500);
         }
         await loadInterviewDetail();

@@ -32,22 +32,22 @@ function renderCamError(isSecureIssue, errMsg) {
 
     placeholder.style.display = 'flex';
     placeholder.innerHTML = `
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--status-danger)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <line x1="2" y1="2" x2="22" y2="22"/>
             <path d="M10.41 10.41a2 2 0 1 0 2.83 2.83"/>
             <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/>
             <rect x="2" y="6" width="14" height="12" rx="2"/>
         </svg>
-        <span style="font-weight:600; color:#f8fafc; margin-top:6px;">Kamera nebola spustená</span>
+        <span class="cam-err-title">Kamera nebola spustená</span>
         ${isHttp ? `
-            <span style="font-size:0.75rem; color:#94a3b8; text-align:center; max-width:240px; margin-top:4px;">
+            <span class="cam-err-desc">
                 Prehliadač vyžaduje HTTPS na prístup ku kamere.
             </span>
-            <a href="${httpsUrl}" style="margin-top:10px; display:inline-flex; align-items:center; gap:6px; background:#4f46e5; color:#fff; text-decoration:none; padding:6px 14px; border-radius:8px; font-size:0.78rem; font-weight:600;">
+            <a href="${httpsUrl}" class="cam-err-https-btn">
                 Prejsť na HTTPS
             </a>
         ` : `
-            <span style="font-size:0.75rem; color:#ef4444; text-align:center; max-width:240px; margin-top:4px;">
+            <span class="cam-err-msg">
                 ${errMsg || 'Povoľte prosím prístup ku kamere v nastaveniach prehliadača.'}
             </span>
         `}
@@ -99,7 +99,7 @@ async function initLobby() {
                 await navigator.clipboard.writeText(cleanShareUrl);
                 const lbl = document.getElementById('roomNameLabel');
                 const orig = lbl.textContent;
-                lbl.textContent = '✓ Odkaz skopírovaný!';
+                lbl.textContent = 'Odkaz skopírovaný';
                 setTimeout(() => lbl.textContent = orig, 2000);
             } catch (e) { }
         };
@@ -113,7 +113,7 @@ async function initLobby() {
             try {
                 await navigator.clipboard.writeText(cleanShareUrl);
                 const orig = headerChip.textContent;
-                headerChip.textContent = '✓ Odkaz skopírovaný!';
+                headerChip.textContent = 'Odkaz skopírovaný';
                 setTimeout(() => headerChip.textContent = orig, 2000);
             } catch (e) { }
         };
@@ -279,7 +279,7 @@ async function enterRoom() {
     if (!name) {
         const el = document.getElementById('candidateName');
         el.focus();
-        el.style.borderColor = 'var(--accent-red)';
+        el.style.borderColor = 'var(--status-danger)';
         setTimeout(() => el.style.borderColor = '', 1500);
         return;
     }
@@ -367,7 +367,7 @@ function startJitsi(userName, userEmail = '') {
             ],
             SHOW_JITSI_WATERMARK: false,
             SHOW_WATERMARK_FOR_GUESTS: false,
-            DEFAULT_BACKGROUND: '#08060c',
+            DEFAULT_BACKGROUND: '#0b0b0e',
             DISABLE_JOIN_LEAVE_NOTIFICATIONS: true,
             // Zákaz zoomovania a orezávania obrazu ('both' -> 'nocrop')
             VIDEO_LAYOUT_FIT: 'nocrop',
@@ -405,8 +405,8 @@ function startJitsi(userName, userEmail = '') {
     } catch (err) {
         console.error('Jitsi error:', err);
         document.getElementById('stageLoader').innerHTML = `
-                    <p style="color: var(--accent-red); font-size: 0.95rem;">Chyba pripojenia videohovoru</p>
-                    <button onclick="window.location.reload()" style="padding: 8px 16px; background: var(--primary); color: white; border: none; border-radius: 6px; cursor: pointer; margin-top: 10px;">Skúsiť znova</button>
+                    <p class="stage-error-text">Chyba pripojenia videohovoru</p>
+                    <button type="button" onclick="window.location.reload()" class="btn-primary">Skúsiť znova</button>
                 `;
     }
 }

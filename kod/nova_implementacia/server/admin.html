@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HR Databázová Konzola · Správa pohovorov | FIIT STU</title>
-    <meta name="theme-color" content="#7c3aed">
+    <title>HR Konzola · Analýza Pohovorov | FIIT STU</title>
+    <meta name="theme-color" content="#F6F6F9">
     <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
     <link rel="icon" href="/favicon.ico" sizes="any">
@@ -13,716 +13,750 @@
     <link rel="manifest" href="/assets/site.webmanifest">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="/scripts/theme.js"></script>
     <link rel="stylesheet" href="/styles/base.css">
     <link rel="stylesheet" href="/styles/admin.css">
 </head>
 
 <body class="page-admin">
-    <!-- Navigácia -->
-    <header>
-        <div class="nav-inner">
+    <!-- Mobilná horná lišta -->
+    <header class="app-header mobile-admin-bar">
+        <div class="mobile-bar-inner">
+            <button type="button" class="btn-icon" onclick="toggleMobileSidebar()" aria-label="Otvoriť navigáciu">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="3" x2="21" y1="6" y2="6"/>
+                    <line x1="3" x2="21" y1="12" y2="12"/>
+                    <line x1="3" x2="21" y1="18" y2="18"/>
+                </svg>
+            </button>
             <a href="/" class="brand-group">
                 <div class="brand-logo">
-                    <img src="/assets/logo.svg" alt="Analýza Pohovorov logo" class="brand-logo-img" width="38" height="38">
+                    <img src="/assets/logo.svg" alt="Analýza Pohovorov logo" class="brand-logo-img" width="32" height="32">
                 </div>
-                <div class="brand-text">
-                    <span class="brand-title">Analýza Pohovorov</span>
-                    <span class="brand-meta">FIIT STU · HR Databázová Konzola</span>
-                </div>
+                <span class="brand-title">HR Konzola</span>
             </a>
-
-            <div class="nav-actions">
-                <div class="live-indicator" id="liveIndicator" title="Real-time Server-Sent Events spojenie">
-                    <div class="live-dot" id="liveDot"></div>
-                    <span id="liveText">Živá synchronizácia: Pripojené</span>
-                </div>
-
-                <div id="authContainer">
-                    <!-- Sem sa dynamicky vloží informácia o prihlásenom používateľovi -->
-                </div>
-            </div>
+            <button type="button" class="theme-toggle-btn" data-theme-toggle onclick="toggleTheme()">
+                <span data-theme-icon></span>
+            </button>
         </div>
     </header>
 
-    <main class="admin-main">
-        <!-- Hlavička stránky -->
-        <div class="page-header">
-            <div>
-                <h1 id="pageHeaderTitle">Správa pohovorov a administrácia</h1>
-                <p id="pageHeaderDesc">Real-time prístup k SQLite databáze, registrácia kandidátov a správa HR rolí.</p>
-            </div>
-            <div style="display: flex; gap: 10px;">
-                <button class="btn-secondary" id="btnEmailSmtpConfig" onclick="openEmailConfigModal()" title="Nastavenia odosielania e-mailov a Google Hesla aplikácie">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #38bdf8;">
-                        <rect width="20" height="16" x="2" y="4" rx="2"/>
-                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleMobileSidebar(false)"></div>
+
+    <div class="admin-shell">
+        <!-- Ľavý bočný panel (Sidebar navigácia) -->
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="sidebar-top">
+                <a href="/" class="brand-group">
+                    <div class="brand-logo">
+                        <img src="/assets/logo.svg" alt="Analýza Pohovorov logo" class="brand-logo-img" width="36" height="36">
+                    </div>
+                    <div class="brand-text">
+                        <span class="brand-title">Analýza Pohovorov</span>
+                        <span class="brand-meta">FIIT STU · HR Portál</span>
+                    </div>
+                </a>
+                <button type="button" class="btn-icon sidebar-close-btn" onclick="toggleMobileSidebar(false)" aria-label="Zavrieť navigáciu">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" x2="6" y1="6" y2="18"/>
+                        <line x1="6" x2="18" y1="6" y2="18"/>
                     </svg>
-                    E-mail SMTP
-                </button>
-                <button class="btn-secondary" id="btnRefreshDb" onclick="forceSync()" title="Manuálne obnoviť všetky dáta z databázy">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-                        <path d="M3 3v5h5"/>
-                        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
-                        <path d="M16 21h5v-5"/>
-                    </svg>
-                    Obnoviť DB
-                </button>
-                <button class="btn-secondary" id="btnExportDbJson" onclick="exportDbJson()" title="Stiahnuť aktuálny JSON dump databázy">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                        <polyline points="7 10 12 15 17 10"/>
-                        <line x1="12" y1="15" x2="12" y2="3"/>
-                    </svg>
-                    Export JSON
                 </button>
             </div>
-        </div>
 
-        <!-- Štatistické KPI Karty -->
-        <div class="stats-grid">
-            <div class="stat-card" id="cardStat1">
-                <div class="stat-icon" style="background: rgba(139, 92, 246, 0.15); color: #a78bfa;">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-                        <circle cx="9" cy="7" r="4"/>
-                        <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
-                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                    </svg>
-                </div>
-                <div class="stat-content">
-                    <span class="stat-value" id="statUsers">0</span>
-                    <span class="stat-label" id="statLabelUsers">Používatelia</span>
-                </div>
-            </div>
-
-            <div class="stat-card" id="cardStat2">
-                <div class="stat-icon" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect width="20" height="14" x="2" y="7" rx="2" ry="2"/>
-                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
-                    </svg>
-                </div>
-                <div class="stat-content">
-                    <span class="stat-value" id="statHr">0</span>
-                    <span class="stat-label" id="statLabelHr">HR Administrátori</span>
-                </div>
-            </div>
-
-            <div class="stat-card">
-                <div class="stat-icon" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24;">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
-                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-                        <line x1="12" y1="19" x2="12" y2="22"/>
-                    </svg>
-                </div>
-                <div class="stat-content">
-                    <span class="stat-value" id="statInterviews">0</span>
-                    <span class="stat-label" id="statLabelInterviews">Pohovory celkovo</span>
-                </div>
-            </div>
-
-            <div class="stat-card">
-                <div class="stat-icon" style="background: rgba(16, 185, 129, 0.15); color: #34d399;">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="20 6 9 17 4 12"/>
-                    </svg>
-                </div>
-                <div class="stat-content">
-                    <span class="stat-value" id="statPostupili">0</span>
-                    <span class="stat-label">Postúpili</span>
-                </div>
-            </div>
-
-            <div class="stat-card">
-                <div class="stat-icon" style="background: rgba(239, 68, 68, 0.15); color: #f87171;">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="18" y1="6" x2="6" y2="18"/>
-                        <line x1="6" y1="6" x2="18" y2="18"/>
-                    </svg>
-                </div>
-                <div class="stat-content">
-                    <span class="stat-value" id="statNepostupili">0</span>
-                    <span class="stat-label">Nepostúpili</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- 1. KARTA: Vytvoriť nové pohovorové sedenie (interview) -->
-        <div class="card" id="createInterviewCard">
-            <div class="card-header-row">
-                <div class="card-title-group">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #a78bfa;">
-                        <circle cx="12" cy="12" r="10"/>
-                        <line x1="12" y1="8" x2="12" y2="16"/>
-                        <line x1="8" y1="12" x2="16" y2="12"/>
-                    </svg>
-                    <h2>1. Vytvorenie nového pohovoru (Kandidát & Meeting)</h2>
-                </div>
-                <span class="badge-role-tag">Automatická pozvánka na e-mail</span>
-            </div>
-
-            <form id="createInterviewForm" onsubmit="event.preventDefault(); createInterview();">
-                <div class="form-grid-3">
-                    <div class="field-group">
-                        <label class="field-label" for="intTitle">Názov pozície</label>
-                        <input type="text" id="intTitle" class="input-text" placeholder="napr. Senior Python / AI Engineer" required />
-                    </div>
-
-                    <div class="field-group">
-                        <label class="field-label" for="intRespondentName">Meno respondenta (uchádzača)</label>
-                        <input type="text" id="intRespondentName" class="input-text" placeholder="napr. Bc. Martin Kováč" required />
-                    </div>
-
-                    <div class="field-group">
-                        <label class="field-label" for="intRespondentEmail">E-mail respondenta</label>
-                        <input type="email" id="intRespondentEmail" class="input-text" placeholder="martin.kovac@example.com" required />
-                    </div>
-
-                    <div class="field-group" id="fieldGroupHr">
-                        <label class="field-label" for="intHrSelect">Priradený HR personalista</label>
-                        <!-- Pre SUPERADMINA: možnosť zvoliť ľubovoľného HR -->
-                        <select id="intHrSelect" class="select-input">
-                            <!-- Dynamicky naplnené z tabuľky users -->
-                        </select>
-                        <!-- Pre HR_ADMINA: zaistené nemenné pole s jeho vlastným menom -->
-                        <div id="hrLockedDisplay" class="hr-locked-box" style="display: none;">
-                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-                                <div style="display: flex; align-items: center; gap: 8px;">
-                                    <span style="font-size: 1rem;">🔒</span>
-                                    <span id="hrLockedName" style="font-weight: 700; color: #fff;"></span>
-                                </div>
-                                <span class="badge-role-tag" style="background: rgba(139, 92, 246, 0.2); color: #a78bfa;">Automaticky nastavené</span>
-                            </div>
-                            <span class="input-hint" style="margin-top: 6px; display: block;">
-                                Ako HR personalista máte tento pohovor automaticky priradený pod seba. Iba SUPERADMIN má právo preobsadzovať HR.
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="field-group">
-                        <label class="field-label" for="intDate">Dátum a presný čas konania (24-hodinový formát)</label>
-                        <div style="display: flex; gap: 8px; align-items: stretch;">
-                            <input type="date" id="intDate" class="input-text" style="flex: 1; min-width: 132px;" required />
-                            <button type="button" class="time-clock-trigger" id="intTimeTrigger" onclick="openClockTimePicker('create')" title="Vybrať čas pomocou hodín (24h)">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #a78bfa; flex-shrink: 0;">
-                                    <circle cx="12" cy="12" r="10"/>
-                                    <polyline points="12 6 12 12 16 14"/>
-                                </svg>
-                                <span id="intTimeDisplay">10:00</span>
-                            </button>
-                        </div>
-                        <input type="hidden" id="intTimeHour" value="10" />
-                        <input type="hidden" id="intTimeMinute" value="00" />
-                        <input type="hidden" id="intDatum" />
-                        <span class="input-hint">Kliknite na hodiny pre výber času (00:00 – 23:59). Termín nemôže byť v minulosti.</span>
-                    </div>
-
-                    <div class="field-group">
-                        <label class="field-label" for="intVyhodnotenie">Počiatočné vyhodnotenie</label>
-                        <select id="intVyhodnotenie" class="select-input">
-                            <option value="neprebehlo" selected>neprebehlo (Neprebehlo)</option>
-                            <option value="rozpracovane">rozpracovane (Rozpracované)</option>
-                            <option value="postupil">postupil (Postúpil)</option>
-                            <option value="nepostupil">nepostupil (Nepostúpil)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-grid-3" style="margin-bottom: 20px;">
-                    <div class="field-group" style="grid-column: span 2;">
-                        <label class="field-label" for="intDalsieMaily">
-                            Ďalší účastníci / Team Leader (e-maily oddelené čiarkou, voliteľné)
-                        </label>
-                        <input type="text" id="intDalsieMaily" class="input-text" placeholder="napr. teamleader@firma.sk, kolega@firma.sk" />
-                        <span class="input-hint">Pozvaní zamestnanci automaticky dostanú pozvánku s odkazom a kalendárom (.ics), aby sa mohli pripojiť a počúvať.</span>
-                    </div>
-
-                    <div class="field-group">
-                        <label class="field-label" for="intCustomRoom">Kód miestnosti (voliteľné)</label>
-                        <input type="text" id="intCustomRoom" class="input-text" placeholder="nechajte prázdne pre automatický" />
-                        <span class="input-hint">Ponechajte prázdne pre automatický bp-xxxx-xxxx-xxxx</span>
-                    </div>
-
-                    <div class="field-group" style="grid-column: span 3;">
-                        <label class="field-label" for="intPoznamky">Poznámky k pohovoru (voliteľné)</label>
-                        <input type="text" id="intPoznamky" class="input-text" placeholder="napr. Zamerať sa na otázky k architektúre systémov a reakčnému času." />
-                    </div>
-                </div>
-
-                <button type="submit" class="btn-primary">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M5 12h14"/>
-                        <path d="m12 5 7 7-7 7"/>
-                    </svg>
-                    Uložiť pohovor do DB a automaticky odoslať pozvánku
-                </button>
-            </form>
-
-            <div class="result-panel" id="resultPanel">
-                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
-                    <span style="font-weight: 700; color: #c4b5fd; display: flex; align-items: center; gap: 8px;">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #10b981;">
-                            <polyline points="20 6 9 17 4 12"/>
+            <div class="sidebar-group">
+                <span class="sidebar-group-label">Agenda</span>
+                <nav class="sidebar-nav" aria-label="Hlavná navigácia">
+                    <button type="button" class="sidebar-link active" id="navItemCalendar" onclick="switchAdminSection('calendar')">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+                            <line x1="16" y1="2" x2="16" y2="6"/>
+                            <line x1="8" y1="2" x2="8" y2="6"/>
+                            <line x1="3" y1="10" x2="21" y2="10"/>
                         </svg>
-                        Pohovor úspešne zapísaný do databázy!
-                    </span>
-                    <span style="font-size: 0.76rem; color: var(--text-dim);" id="resultMeta"></span>
-                </div>
+                        <span>Kalendár a pohovory</span>
+                    </button>
 
-                <!-- Oznámenie o automaticky odoslanej pozvánke -->
-                <div id="invitationAlertBox" style="margin-top: 14px; padding: 12px 14px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #34d399;">
+                    <button type="button" class="sidebar-link" id="navItemCreate" onclick="switchAdminSection('create')">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 8v8"/>
+                            <path d="M8 12h8"/>
+                        </svg>
+                        <span>Naplánovať pohovor</span>
+                    </button>
+
+                    <button type="button" class="sidebar-link" id="navItemUsers" onclick="switchAdminSection('users')" style="display: none;">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                        <span>Používatelia a roly</span>
+                    </button>
+
+                    <button type="button" class="sidebar-link" id="navItemDatabase" onclick="switchAdminSection('database')" style="display: none;">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+                            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+                        </svg>
+                        <span>Databáza a audit</span>
+                    </button>
+                </nav>
+            </div>
+
+            <div class="sidebar-group" id="sidebarAdminTools" style="display: none;">
+                <span class="sidebar-group-label">Správa systému</span>
+                <div class="sidebar-tools-list">
+                    <button type="button" class="sidebar-tool-btn" id="btnEmailSmtpConfig" onclick="openEmailConfigModal()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                             <rect width="20" height="16" x="2" y="4" rx="2"/>
                             <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
                         </svg>
-                        <span style="font-size: 0.84rem; color: #34d399; font-weight: 600;" id="invitationAlertText">
-                            Automatická pozvánka s presným časom a odkazom na pohovor bola odoslaná kandidátovi!
-                        </span>
+                        <span>Nastavenia SMTP</span>
+                    </button>
+                    <button type="button" class="sidebar-tool-btn" id="btnRefreshDb" onclick="forceSync()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                            <path d="M3 3v5h5"/>
+                            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                            <path d="M16 21h5v-5"/>
+                        </svg>
+                        <span>Obnoviť dáta</span>
+                    </button>
+                    <button type="button" class="sidebar-tool-btn" id="btnExportDbJson" onclick="exportDbJson()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        <span>Export JSON</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="live-indicator" id="liveIndicator" title="Real-time Server-Sent Events spojenie">
+                    <span class="live-dot" id="liveDot"></span>
+                    <span id="liveText">Synchronizácia pripojená</span>
+                </div>
+
+                <button type="button" class="theme-toggle-btn theme-toggle-full" data-theme-toggle onclick="toggleTheme()">
+                    <span data-theme-icon></span>
+                    <span data-theme-label>Tmavý režim</span>
+                </button>
+
+                <div id="authContainer"></div>
+            </div>
+        </aside>
+
+        <!-- Pravá hlavná pracovná plocha -->
+        <main class="admin-workspace">
+            <!-- Hlavička pracovnej plochy -->
+            <div class="workspace-header">
+                <div>
+                    <h1 id="pageHeaderTitle">Správa pohovorov a kalendár</h1>
+                    <p id="pageHeaderDesc">Prehľad naplánovaných termínov, pozvánok a vyhodnotení.</p>
+                </div>
+                <div class="workspace-header-actions">
+                    <button type="button" class="btn-primary" id="btnQuickCreateInterview" onclick="switchAdminSection('create')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 5v14"/>
+                            <path d="M5 12h14"/>
+                        </svg>
+                        <span>Nový pohovor</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kompaktný prehľad štatistík (bez farebnej dúhy ikon) -->
+            <section class="stats-grid" aria-label="Rýchly prehľad">
+                <div class="stat-card" id="cardStat1">
+                    <span class="stat-label" id="statLabelUsers">Používatelia</span>
+                    <span class="stat-value" id="statUsers">0</span>
+                </div>
+                <div class="stat-card" id="cardStat2">
+                    <span class="stat-label" id="statLabelHr">HR Administrátori</span>
+                    <span class="stat-value" id="statHr">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label" id="statLabelInterviews">Pohovory celkovo</span>
+                    <span class="stat-value" id="statInterviews">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label with-dot"><span class="stat-dot success"></span>Postúpili</span>
+                    <span class="stat-value" id="statPostupili">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label with-dot"><span class="stat-dot danger"></span>Nepostúpili</span>
+                    <span class="stat-value" id="statNepostupili">0</span>
+                </div>
+            </section>
+
+            <!-- SEKCIA 1: KALENDÁR A ROZVRH POHOVOROV -->
+            <section class="admin-section active" id="section-calendar">
+                <div class="card calendar-card" id="calendarCard">
+                    <div class="card-header-row">
+                        <div class="card-title-group">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+                                <line x1="16" y1="2" x2="16" y2="6"/>
+                                <line x1="8" y1="2" x2="8" y2="6"/>
+                                <line x1="3" y1="10" x2="21" y2="10"/>
+                            </svg>
+                            <h2 id="calendarCardTitle">Interaktívny kalendár pohovorov</h2>
+                        </div>
+
+                        <div class="calendar-controls-right">
+                            <div id="calendarSuperadminFilter" class="calendar-filter-wrap" style="display: none;">
+                                <label for="calFilterHr" class="filter-label">Filter:</label>
+                                <select id="calFilterHr" class="select-enum-inline" onchange="onCalendarFilterChange()">
+                                    <option value="all">Všetky pohovory v systéme</option>
+                                    <option value="mine">Iba moje pohovory</option>
+                                </select>
+                            </div>
+
+                            <div class="segmented-control">
+                                <button type="button" class="tab-btn active" id="btnViewMonth" onclick="setCalendarView('month')">
+                                    Mesačný kalendár
+                                </button>
+                                <button type="button" class="tab-btn" id="btnViewAgenda" onclick="setCalendarView('agenda')">
+                                    Nadchádzajúce (<span id="cntUpcoming">0</span>)
+                                </button>
+                            </div>
+                        </div>
                     </div>
-                    <div style="display: flex; gap: 8px;">
-                        <button type="button" class="btn-secondary" style="padding: 5px 10px; font-size: 0.78rem;" onclick="viewLastInvitation()">
-                            ✉️ Náhľad pozvánky
+
+                    <div class="calendar-toolbar" id="calMonthToolbar">
+                        <div class="calendar-nav-group">
+                            <button type="button" class="btn-secondary" onclick="prevMonth()" title="Predchádzajúci mesiac">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="m15 18-6-6 6-6"/>
+                                </svg>
+                                <span>Predchádzajúci</span>
+                            </button>
+                            <button type="button" class="btn-secondary" onclick="goToToday()" title="Prejsť na dnešný deň">
+                                Dnes
+                            </button>
+                            <button type="button" class="btn-secondary" onclick="nextMonth()" title="Nasledujúci mesiac">
+                                <span>Nasledujúci</span>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="m9 18 6-6-6-6"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="calendar-month-title" id="calMonthTitle">November 2026</div>
+
+                        <div class="calendar-legend">
+                            <span class="legend-item"><span class="legend-dot planned"></span>Naplánovaný</span>
+                            <span class="legend-item"><span class="legend-dot success"></span>Postúpil</span>
+                            <span class="legend-item"><span class="legend-dot danger"></span>Nepostúpil / zrušený</span>
+                        </div>
+                    </div>
+
+                    <div id="calMonthContainer">
+                        <div class="calendar-grid calendar-weekdays">
+                            <div class="calendar-weekday">Po</div>
+                            <div class="calendar-weekday">Ut</div>
+                            <div class="calendar-weekday">St</div>
+                            <div class="calendar-weekday">Št</div>
+                            <div class="calendar-weekday">Pia</div>
+                            <div class="calendar-weekday weekend">So</div>
+                            <div class="calendar-weekday weekend">Ne</div>
+                        </div>
+                        <div class="calendar-grid" id="calendarDaysGrid"></div>
+                    </div>
+
+                    <!-- Denný rozvrh vybraného dňa -->
+                    <div class="day-agenda-box" id="dayAgendaBox">
+                        <div class="agenda-header">
+                            <div class="agenda-title">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <polyline points="12 6 12 12 16 14"/>
+                                </svg>
+                                <span id="agendaDayTitle">Rozvrh pohovorov na: Dnes</span>
+                            </div>
+                            <button type="button" class="btn-primary" style="padding: 7px 14px; font-size: 0.8rem;" onclick="scheduleForSelectedDay()">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 5v14"/>
+                                    <path d="M5 12h14"/>
+                                </svg>
+                                <span>Naplánovať na tento deň</span>
+                            </button>
+                        </div>
+
+                        <div id="agendaItemsList"></div>
+                    </div>
+
+                    <!-- Nadchádzajúce pohovory -->
+                    <div id="calAgendaContainer" style="display: none; margin-top: 8px;">
+                        <div id="upcomingInterviewsList"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEKCIA 2: VYTVORENIE NOVÉHO POHOVORU -->
+            <section class="admin-section" id="section-create">
+                <div class="card" id="createInterviewCard">
+                    <div class="card-header-row">
+                        <div class="card-title-group">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M12 8v8"/>
+                                <path d="M8 12h8"/>
+                            </svg>
+                            <h2>Naplánovanie nového pohovoru</h2>
+                        </div>
+                        <span class="badge-role-tag accent">Automatická pozvánka na e-mail</span>
+                    </div>
+
+                    <form id="createInterviewForm" onsubmit="event.preventDefault(); createInterview();">
+                        <div class="form-grid-3">
+                            <div class="field-group">
+                                <label class="field-label" for="intTitle">Názov pozície</label>
+                                <input type="text" id="intTitle" class="input-text" placeholder="napr. Senior Python Engineer" required />
+                            </div>
+
+                            <div class="field-group">
+                                <label class="field-label" for="intRespondentName">Meno uchádzača</label>
+                                <input type="text" id="intRespondentName" class="input-text" placeholder="napr. Bc. Martin Kováč" required />
+                            </div>
+
+                            <div class="field-group">
+                                <label class="field-label" for="intRespondentEmail">E-mail uchádzača</label>
+                                <input type="email" id="intRespondentEmail" class="input-text" placeholder="martin.kovac@example.com" required />
+                            </div>
+
+                            <div class="field-group" id="fieldGroupHr">
+                                <label class="field-label" for="intHrSelect">Priradený HR personalista</label>
+                                <select id="intHrSelect" class="select-input"></select>
+                                <div id="hrLockedDisplay" class="hr-locked-box" style="display: none;">
+                                    <div class="hr-locked-top">
+                                        <div class="hr-locked-user">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+                                                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                                            </svg>
+                                            <span id="hrLockedName" class="hr-locked-name"></span>
+                                        </div>
+                                        <span class="badge-role-tag accent">Váš profil</span>
+                                    </div>
+                                    <span class="input-hint">Pohovor je automaticky priradený pod váš účet. Preobsadzovanie HR je vyhradené pre Superadmina.</span>
+                                </div>
+                            </div>
+
+                            <div class="field-group">
+                                <label class="field-label" for="intDate">Dátum a presný čas (24h)</label>
+                                <div class="date-time-row">
+                                    <input type="date" id="intDate" class="input-text" style="flex: 1; min-width: 132px;" required />
+                                    <button type="button" class="time-clock-trigger" id="intTimeTrigger" onclick="openClockTimePicker('create')" title="Vybrať čas pomocou hodín (24h)">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                            <circle cx="12" cy="12" r="10"/>
+                                            <polyline points="12 6 12 12 16 14"/>
+                                        </svg>
+                                        <span id="intTimeDisplay">10:00</span>
+                                    </button>
+                                </div>
+                                <input type="hidden" id="intTimeHour" value="10" />
+                                <input type="hidden" id="intTimeMinute" value="00" />
+                                <input type="hidden" id="intDatum" />
+                                <span class="input-hint">Kliknite na hodiny pre výber času. Termín musí byť v budúcnosti.</span>
+                            </div>
+
+                            <div class="field-group">
+                                <label class="field-label" for="intVyhodnotenie">Počiatočný stav</label>
+                                <select id="intVyhodnotenie" class="select-input">
+                                    <option value="neprebehlo" selected>Neprebehlo</option>
+                                    <option value="rozpracovane">Rozpracované</option>
+                                    <option value="postupil">Postúpil</option>
+                                    <option value="nepostupil">Nepostúpil</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-grid-3" style="margin-bottom: 20px;">
+                            <div class="field-group span-2-md">
+                                <label class="field-label" for="intDalsieMaily">Ďalší účastníci / Team Leader (e-maily oddelené čiarkou, voliteľné)</label>
+                                <input type="text" id="intDalsieMaily" class="input-text" placeholder="napr. teamleader@firma.sk, kolega@firma.sk" />
+                                <span class="input-hint">Pozvaným kolegom príde pozvánka s odkazom a prílohou .ics.</span>
+                            </div>
+
+                            <div class="field-group">
+                                <label class="field-label" for="intCustomRoom">Kód miestnosti (voliteľné)</label>
+                                <input type="text" id="intCustomRoom" class="input-text" placeholder="prázdne = automatický" />
+                                <span class="input-hint">Formát napr. bp-xxxx-xxxx-xxxx</span>
+                            </div>
+
+                            <div class="field-group span-full">
+                                <label class="field-label" for="intPoznamky">Poznámky k pohovoru (voliteľné)</label>
+                                <input type="text" id="intPoznamky" class="input-text" placeholder="napr. Zamerať sa na návrh systémov a praktickú skúsenosť." />
+                            </div>
+                        </div>
+
+                        <div class="form-submit-row">
+                            <button type="submit" class="btn-primary">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M5 12h14"/>
+                                    <path d="m12 5 7 7-7 7"/>
+                                </svg>
+                                <span>Uložiť pohovor a odoslať pozvánku</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="result-panel" id="resultPanel">
+                        <div class="result-panel-top">
+                            <span class="result-success-title">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                                <span>Pohovor bol uložený do databázy</span>
+                            </span>
+                            <span class="result-meta" id="resultMeta"></span>
+                        </div>
+
+                        <div id="invitationAlertBox" class="invitation-alert-box">
+                            <div class="invitation-alert-msg">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect width="20" height="16" x="2" y="4" rx="2"/>
+                                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                                </svg>
+                                <span id="invitationAlertText">Automatická pozvánka bola odoslaná kandidátovi.</span>
+                            </div>
+                            <div class="invitation-alert-actions">
+                                <button type="button" class="btn-secondary" style="padding: 6px 10px; font-size: 0.78rem;" onclick="viewLastInvitation()">
+                                    Náhľad pozvánky
+                                </button>
+                                <button type="button" class="btn-secondary" style="padding: 6px 10px; font-size: 0.78rem;" onclick="downloadLastIcs()">
+                                    Stiahnuť .ics
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="link-bar">
+                            <input type="text" id="resultUrl" class="link-input" readonly />
+                            <button type="button" class="btn-primary" onclick="copyInterviewLink()">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                                </svg>
+                                <span id="copyBtnText">Kopírovať odkaz</span>
+                            </button>
+                            <button type="button" class="btn-secondary" onclick="openDirectMeeting()">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                                    <polyline points="15 3 21 3 21 9"/>
+                                    <line x1="10" x2="21" y1="14" y2="3"/>
+                                </svg>
+                                <span>Otvoriť miestnosť</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEKCIA 3: SPRÁVA POUŽÍVATEĽOV (LEN PRE SUPERADMINA) -->
+            <section class="admin-section" id="section-users">
+                <div class="card" id="userAdminCard" style="display: none;">
+                    <div class="card-header-row">
+                        <div class="card-title-group">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                                <circle cx="9" cy="7" r="4"/>
+                                <line x1="19" y1="8" x2="19" y2="14"/>
+                                <line x1="22" y1="11" x2="16" y2="11"/>
+                            </svg>
+                            <h2>Správa používateľov a HR rolí</h2>
+                        </div>
+                        <span class="badge-role-tag">Iba pre Superadmina</span>
+                    </div>
+
+                    <form id="createUserForm" onsubmit="event.preventDefault(); createNewUser();">
+                        <div class="form-grid-3">
+                            <div class="field-group">
+                                <label class="field-label" for="usrRole">Rola používateľa</label>
+                                <select id="usrRole" class="select-input" required>
+                                    <option value="HR_ADMIN" selected>HR_ADMIN (Personalista)</option>
+                                    <option value="SUPERADMIN">SUPERADMIN (Administrátor)</option>
+                                </select>
+                            </div>
+
+                            <div class="field-group">
+                                <label class="field-label" for="usrUsername">Prihlasovacie meno</label>
+                                <input type="text" id="usrUsername" class="input-text" placeholder="napr. petra_hr" required />
+                            </div>
+
+                            <div class="field-group">
+                                <label class="field-label" for="usrPassword">Heslo</label>
+                                <input type="password" id="usrPassword" class="input-text" placeholder="Minimálne 6 znakov" required />
+                            </div>
+
+                            <div class="field-group">
+                                <label class="field-label" for="usrMeno">Meno</label>
+                                <input type="text" id="usrMeno" class="input-text" placeholder="napr. Petra" required />
+                            </div>
+
+                            <div class="field-group">
+                                <label class="field-label" for="usrPriezvisko">Priezvisko</label>
+                                <input type="text" id="usrPriezvisko" class="input-text" placeholder="napr. Malíková" required />
+                            </div>
+
+                            <div class="field-group">
+                                <label class="field-label" for="usrMail">E-mail</label>
+                                <input type="email" id="usrMail" class="input-text" placeholder="malikova@fiit.stuba.sk" required />
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                                <circle cx="12" cy="7" r="4"/>
+                            </svg>
+                            <span>Vytvoriť účet</span>
                         </button>
-                        <button type="button" class="btn-secondary" style="padding: 5px 10px; font-size: 0.78rem;" onclick="downloadLastIcs()">
-                            📅 Stiahnuť .ics
+                    </form>
+
+                    <div class="users-divider-section" id="superadminUsersSection">
+                        <div class="card-header-row" style="margin-bottom: 14px;">
+                            <div class="card-title-group">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="9" cy="7" r="4"/>
+                                    <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                                </svg>
+                                <h3 style="font-size: 1rem; font-weight: 700;">Existujúce účty v systéme</h3>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Používateľ</th>
+                                        <th>Meno a priezvisko</th>
+                                        <th>E-mail</th>
+                                        <th>Rola</th>
+                                        <th>Pohovory</th>
+                                        <th style="text-align: right;">Správa</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodySuperadminUsers">
+                                    <tr><td colspan="7" class="empty-view">Načítavam používateľov...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEKCIA 4: DATABÁZA A AUDIT (LEN PRE SUPERADMINA) -->
+            <section class="admin-section" id="section-database">
+                <div class="card" id="dbExplorerCard" style="display: none;">
+                    <div class="card-header-row">
+                        <div class="card-title-group">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+                                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+                            </svg>
+                            <h2>Databáza a auditný záznam (SQLite WAL)</h2>
+                        </div>
+                        <div class="code-pill" id="dbStatsMeta">DB · 0 KB</div>
+                    </div>
+
+                    <div class="db-explorer-tabs">
+                        <button type="button" class="tab-btn active" onclick="switchDbTab('interview')">
+                            <span>interview</span>
+                            <span class="tab-counter" id="cntInterview">0</span>
+                        </button>
+                        <button type="button" class="tab-btn" onclick="switchDbTab('users')">
+                            <span>users</span>
+                            <span class="tab-counter" id="cntUsers">0</span>
+                        </button>
+                        <button type="button" class="tab-btn" onclick="switchDbTab('hr_admin')">
+                            <span>hr_admin</span>
+                            <span class="tab-counter" id="cntHrAdmin">0</span>
+                        </button>
+                        <button type="button" class="tab-btn" onclick="switchDbTab('vyhodnotenie')">
+                            <span>vyhodnotenie</span>
+                            <span class="tab-counter" id="cntVyhodnotenie">4</span>
+                        </button>
+                        <button type="button" class="tab-btn" onclick="switchDbTab('interview_analyza')">
+                            <span>interview_analyza</span>
+                            <span class="tab-counter" id="cntAnalyza">0</span>
+                        </button>
+                        <button type="button" class="tab-btn" onclick="switchDbTab('audit_logs')">
+                            <span>audit_logs</span>
+                            <span class="tab-counter" id="cntLogs">0</span>
                         </button>
                     </div>
-                </div>
 
-                <div class="link-bar">
-                    <input type="text" id="resultUrl" class="link-input" readonly />
-                    <button class="btn-primary" style="background: #10b981;" onclick="copyInterviewLink()">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
-                            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
-                        </svg>
-                        <span id="copyBtnText">Kopírovať odkaz</span>
-                    </button>
-                    <button class="btn-secondary" onclick="openDirectMeeting()">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                            <polyline points="15 3 21 3 21 9"/>
-                            <line x1="10" x2="21" y1="14" y2="3"/>
-                        </svg>
-                        Otvoriť pohovor
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- ----------------------------------------------------------------- -->
-        <!-- INTERAKTÍVNY KALENDÁR POHOVOROV (Pre HR aj Superadmina)           -->
-        <!-- ----------------------------------------------------------------- -->
-        <div class="calendar-card" id="calendarCard">
-            <div class="card-header-row" style="margin-bottom: 16px;">
-                <div class="card-title-group">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #a78bfa;">
-                        <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
-                        <line x1="16" y1="2" x2="16" y2="6"/>
-                        <line x1="8" y1="2" x2="8" y2="6"/>
-                        <line x1="3" y1="10" x2="21" y2="10"/>
-                    </svg>
-                    <h2 id="calendarCardTitle">Interaktívny kalendár pohovorov</h2>
-                </div>
-                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                    <!-- Filter pre Superadmina -->
-                    <div id="calendarSuperadminFilter" style="display: none; align-items: center; gap: 6px;">
-                        <label style="font-size: 0.76rem; color: var(--text-dim); font-weight: 600;">Filter:</label>
-                        <select id="calFilterHr" class="select-enum-inline" onchange="onCalendarFilterChange()">
-                            <option value="all">Všetky pohovory v systéme</option>
-                            <option value="mine">Iba moje pohovory</option>
-                        </select>
-                    </div>
-                    <div style="display: flex; gap: 4px; background: var(--bg-elevated); padding: 3px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
-                        <button type="button" class="tab-btn active" id="btnViewMonth" onclick="setCalendarView('month')" style="padding: 5px 12px; font-size: 0.78rem;">
-                            📅 Mesačný kalendár
-                        </button>
-                        <button type="button" class="tab-btn" id="btnViewAgenda" onclick="setCalendarView('agenda')" style="padding: 5px 12px; font-size: 0.78rem;">
-                            📋 Nadchádzajúce (<span id="cntUpcoming">0</span>)
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Kalendárový Toolbar: Navigácia v mesiacoch -->
-            <div class="calendar-toolbar" id="calMonthToolbar">
-                <div class="calendar-nav-group">
-                    <button type="button" class="btn-secondary" onclick="prevMonth()" title="Predchádzajúci mesiac">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="m15 18-6-6 6-6"/>
-                        </svg>
-                        Predchádzajúci
-                    </button>
-                    <button type="button" class="btn-secondary" onclick="goToToday()" title="Prejsť na dnešný deň">
-                        Dnes
-                    </button>
-                    <button type="button" class="btn-secondary" onclick="nextMonth()" title="Nasledujúci mesiac">
-                        Nasledujúci
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="m9 18 6-6-6-6"/>
-                        </svg>
-                    </button>
-                </div>
-
-                <div class="calendar-month-title" id="calMonthTitle">
-                    November 2026
-                </div>
-
-                <div style="font-size: 0.78rem; color: var(--text-muted); display: flex; align-items: center; gap: 12px;">
-                    <span style="display: flex; align-items: center; gap: 6px;">
-                        <span style="width: 8px; height: 8px; border-radius: 50%; background: #8b5cf6;"></span> Naplánovaný
-                    </span>
-                    <span style="display: flex; align-items: center; gap: 6px;">
-                        <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent-green);"></span> Postúpil
-                    </span>
-                    <span style="display: flex; align-items: center; gap: 6px;">
-                        <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent-red);"></span> Nepostúpil
-                    </span>
-                </div>
-            </div>
-
-            <!-- Mriežka mesačného kalendára -->
-            <div id="calMonthContainer">
-                <div class="calendar-grid" style="margin-bottom: 8px;">
-                    <div class="calendar-weekday">Po</div>
-                    <div class="calendar-weekday">Ut</div>
-                    <div class="calendar-weekday">St</div>
-                    <div class="calendar-weekday">Št</div>
-                    <div class="calendar-weekday">Pia</div>
-                    <div class="calendar-weekday" style="color: #c4b5fd;">So</div>
-                    <div class="calendar-weekday" style="color: #c4b5fd;">Ne</div>
-                </div>
-                <div class="calendar-grid" id="calendarDaysGrid">
-                    <!-- Dni v mesiaci generované dynamicky cez JS -->
-                </div>
-            </div>
-
-            <!-- Denný rozvrh (Day Agenda) pre vybraný deň -->
-            <div class="day-agenda-box" id="dayAgendaBox">
-                <div class="agenda-header">
-                    <div class="agenda-title">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #a78bfa;">
-                            <circle cx="12" cy="12" r="10"/>
-                            <polyline points="12 6 12 12 16 14"/>
-                        </svg>
-                        <span id="agendaDayTitle">Rozvrh pohovorov na: Dnes</span>
-                    </div>
-                    <button type="button" class="btn-primary" style="padding: 6px 14px; font-size: 0.78rem;" onclick="scheduleForSelectedDay()">
-                        + Naplánovať pohovor na tento deň
-                    </button>
-                </div>
-
-                <div id="agendaItemsList">
-                    <!-- Položky pohovorov na vybraný deň -->
-                </div>
-            </div>
-
-            <!-- Alternatívne zobrazenie: Zoznam všetkých nadchádzajúcich pohovorov -->
-            <div id="calAgendaContainer" style="display: none; margin-top: 10px;">
-                <div id="upcomingInterviewsList">
-                    <!-- Zoznam nadchádzajúcich pohovorov -->
-                </div>
-            </div>
-        </div>
-
-        <!-- 2. KARTA: Správa používateľov - Vytvorenie nového HR alebo Superadmina (Prístupné pre admina) -->
-        <div class="card" id="userAdminCard">
-            <div class="card-header-row">
-                <div class="card-title-group">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #10b981;">
-                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-                        <circle cx="9" cy="7" r="4"/>
-                        <line x1="19" y1="8" x2="19" y2="14"/>
-                        <line x1="22" y1="11" x2="16" y2="11"/>
-                    </svg>
-                    <h2>2. Vytvorenie nového HR používateľa alebo Super Admina</h2>
-                </div>
-                <span class="badge-role-tag" style="background: rgba(16, 185, 129, 0.15); color: #34d399; border-color: rgba(16, 185, 129, 0.3);">
-                    Tabuľky: users & hr_admin
-                </span>
-            </div>
-
-            <form id="createUserForm" onsubmit="event.preventDefault(); createNewUser();">
-                <div class="form-grid-3">
-                    <div class="field-group">
-                        <label class="field-label" for="usrRole">Rola používateľa (ures_tag)</label>
-                        <select id="usrRole" class="select-input" required>
-                            <option value="HR_ADMIN" selected>HR_ADMIN (HR Osobný konzultant)</option>
-                            <option value="SUPERADMIN">SUPERADMIN (Super Administrátor systému)</option>
-                        </select>
+                    <div class="tab-pane active" id="pane-interview">
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Pozícia</th>
+                                        <th>Uchádzač</th>
+                                        <th>E-mail</th>
+                                        <th>HR personalista</th>
+                                        <th>Dátum</th>
+                                        <th>Kód relácie</th>
+                                        <th>Vyhodnotenie</th>
+                                        <th style="text-align: right;">Akcie</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodyInterview">
+                                    <tr><td colspan="9" class="empty-view">Načítavam dáta...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
 
-                    <div class="field-group">
-                        <label class="field-label" for="usrUsername">Prihlasovacie meno (username)</label>
-                        <input type="text" id="usrUsername" class="input-text" placeholder="napr. petra_hr" required />
+                    <div class="tab-pane" id="pane-users">
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Username</th>
+                                        <th>Meno a priezvisko</th>
+                                        <th>E-mail</th>
+                                        <th>Rola</th>
+                                        <th>Heslo (scrypt)</th>
+                                        <th>Registrácia</th>
+                                        <th style="text-align: right;">Správa</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodyUsers">
+                                    <tr><td colspan="8" class="empty-view">Načítavam dáta...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
 
-                    <div class="field-group">
-                        <label class="field-label" for="usrPassword">Heslo (bude automaticky zahashované v DB)</label>
-                        <input type="password" id="usrPassword" class="input-text" placeholder="••••••••" required />
+                    <div class="tab-pane" id="pane-hr_admin">
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>User FK</th>
+                                        <th>Meno personalistu</th>
+                                        <th>Username</th>
+                                        <th>Rola</th>
+                                        <th>Pohovory</th>
+                                        <th>Najbližší pohovor</th>
+                                        <th>Aktualizované</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodyHrAdmin">
+                                    <tr><td colspan="8" class="empty-view">Načítavam dáta...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
 
-                    <div class="field-group">
-                        <label class="field-label" for="usrMeno">Meno</label>
-                        <input type="text" id="usrMeno" class="input-text" placeholder="napr. Petra" required />
+                    <div class="tab-pane" id="pane-vyhodnotenie">
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Kód</th>
+                                        <th>Názov</th>
+                                        <th>Odznak</th>
+                                        <th>Popis stavu</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodyVyhodnotenie">
+                                    <tr><td colspan="4" class="empty-view">Načítavam dáta...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
 
-                    <div class="field-group">
-                        <label class="field-label" for="usrPriezvisko">Priezvisko</label>
-                        <input type="text" id="usrPriezvisko" class="input-text" placeholder="napr. Malíková" required />
+                    <div class="tab-pane" id="pane-interview_analyza">
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Interview FK</th>
+                                        <th>Skóre pozornosti</th>
+                                        <th>Dominantný jav</th>
+                                        <th>Výplňové slová</th>
+                                        <th>Stav analýzy</th>
+                                        <th>Zaznamenané</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodyAnalyza">
+                                    <tr><td colspan="7" class="empty-view">Načítavam dáta...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
 
-                    <div class="field-group">
-                        <label class="field-label" for="usrMail">E-mail</label>
-                        <input type="email" id="usrMail" class="input-text" placeholder="malikova@fiit.stuba.sk" required />
+                    <div class="tab-pane" id="pane-audit_logs">
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Čas záznamu</th>
+                                        <th>Akcia</th>
+                                        <th>Autor</th>
+                                        <th>Detaily zmeny</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodyAuditLogs">
+                                    <tr><td colspan="5" class="empty-view">Načítavam dáta...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
+            </section>
+        </main>
+    </div>
 
-                <button type="submit" class="btn-primary" style="background: #059669;">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
-                        <circle cx="12" cy="7" r="4"/>
-                    </svg>
-                    Vytvoriť používateľa s rolou a zaheslovať v DB
-                </button>
-            </form>
+    <!-- ===================================================================== -->
+    <!-- MODÁLNE OKNÁ (Esc zavretie + jednotný 60-30-10 vzhľad)                 -->
+    <!-- ===================================================================== -->
 
-            <!-- Správa a odstraňovanie existujúcich používateľov (Superadmin) -->
-            <div style="margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border-subtle);" id="superadminUsersSection">
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #ef4444;">
-                            <path d="M3 6h18"/>
-                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
-                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
-                        </svg>
-                        <h3 style="font-size: 0.95rem; font-weight: 700; color: #fff;">Správa a odstraňovanie používateľov z databázy</h3>
-                    </div>
-                    <span style="font-size: 0.76rem; color: var(--text-dim);">Iba pre rolu SUPERADMIN</span>
-                </div>
-
-                <div class="table-responsive">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Používateľské meno</th>
-                                <th>Meno a Priezvisko</th>
-                                <th>E-mail</th>
-                                <th>Rola (ures_tag)</th>
-                                <th>Pohovory</th>
-                                <th style="text-align: right;">Odstránenie z databázy</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tbodySuperadminUsers">
-                            <tr><td colspan="7" class="empty-view">Načítavam používateľov...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- 3. KARTA: VIZUÁLNY PREHĽAD DATABÁZY V REÁLNOM ČASE (Real-Time DB Explorer) -->
-        <div class="card" id="dbExplorerCard">
-            <div class="card-header-row">
-                <div class="card-title-group">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #38bdf8;">
-                        <ellipse cx="12" cy="5" rx="9" ry="3"/>
-                        <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
-                        <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
-                    </svg>
-                    <h2>3. Živý náhľad do databázy v reálnom čase (Real-Time DB Explorer)</h2>
-                </div>
-                <div style="font-size: 0.78rem; color: var(--text-dim); font-family: 'JetBrains Mono', monospace;" id="dbStatsMeta">
-                    SQLite WAL · 0 KB
-                </div>
-            </div>
-
-            <!-- Tab navigácia tabuliek -->
-            <div class="db-explorer-tabs">
-                <button class="tab-btn active" onclick="switchDbTab('interview')">
-                    🎙️ interview <span class="tab-counter" id="cntInterview">0</span>
-                </button>
-                <button class="tab-btn" onclick="switchDbTab('users')">
-                    👥 users <span class="tab-counter" id="cntUsers">0</span>
-                </button>
-                <button class="tab-btn" onclick="switchDbTab('hr_admin')">
-                    👔 hr_admin <span class="tab-counter" id="cntHrAdmin">0</span>
-                </button>
-                <button class="tab-btn" onclick="switchDbTab('vyhodnotenie')">
-                    🏷️ vyhodnotenie (Enum) <span class="tab-counter" id="cntVyhodnotenie">4</span>
-                </button>
-                <button class="tab-btn" onclick="switchDbTab('interview_analyza')">
-                    📊 interview_analyza <span class="tab-counter" id="cntAnalyza">0</span>
-                </button>
-                <button class="tab-btn" onclick="switchDbTab('audit_logs')">
-                    📜 audit_logs <span class="tab-counter" id="cntLogs">0</span>
-                </button>
-            </div>
-
-            <!-- PANE 1: TABUĽKA interview -->
-            <div class="tab-pane active" id="pane-interview">
-                <div class="table-responsive">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Pozícia</th>
-                                <th>Respondent</th>
-                                <th>E-mail</th>
-                                <th>HR Personalista (FK)</th>
-                                <th>Dátum pohovoru</th>
-                                <th>Kód relácie</th>
-                                <th>Vyhodnotenie (Live zmena)</th>
-                                <th style="text-align: right;">Akcie</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tbodyInterview">
-                            <tr><td colspan="9" class="empty-view">Načítavam dáta...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- PANE 2: TABUĽKA users -->
-            <div class="tab-pane" id="pane-users">
-                <div class="table-responsive">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Username</th>
-                                <th>Meno a Priezvisko</th>
-                                <th>E-mail</th>
-                                <th>Rola (ures_tag)</th>
-                                <th>Heslo v DB (Zahashované scrypt)</th>
-                                <th>Dátum registrácie</th>
-                                <th style="text-align: right;">Správa</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tbodyUsers">
-                            <tr><td colspan="8" class="empty-view">Načítavam dáta...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- PANE 3: TABUĽKA hr_admin -->
-            <div class="tab-pane" id="pane-hr_admin">
-                <div class="table-responsive">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>User ID (FK)</th>
-                                <th>Meno personalistu</th>
-                                <th>Používateľské meno</th>
-                                <th>Rola</th>
-                                <th>Počet pohovorov</th>
-                                <th>Dátum najbližšieho pohovoru</th>
-                                <th>Posledná aktualizácia</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tbodyHrAdmin">
-                            <tr><td colspan="8" class="empty-view">Načítavam dáta...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- PANE 4: TABUĽKA vyhodnotenie (Enum) -->
-            <div class="tab-pane" id="pane-vyhodnotenie">
-                <div class="table-responsive">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Kód (Enum hodnota)</th>
-                                <th>Názov</th>
-                                <th>Vizuálny odznak</th>
-                                <th>Popis stavu</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tbodyVyhodnotenie">
-                            <tr><td colspan="4" class="empty-view">Načítavam dáta...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- PANE 5: TABUĽKA interview_analyza -->
-            <div class="tab-pane" id="pane-interview_analyza">
-                <div class="table-responsive">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Interview ID (FK)</th>
-                                <th>Skóre pozornosti</th>
-                                <th>Dominantná emócia</th>
-                                <th>Výplňové slová</th>
-                                <th>Stav analýzy</th>
-                                <th>Zaznamenané</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tbodyAnalyza">
-                            <tr><td colspan="7" class="empty-view">Načítavam dáta...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- PANE 6: TABUĽKA audit_logs -->
-            <div class="tab-pane" id="pane-audit_logs">
-                <div class="table-responsive">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Čas záznamu</th>
-                                <th>Akcia</th>
-                                <th>Autor</th>
-                                <th>Detaily zmeny</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tbodyAuditLogs">
-                            <tr><td colspan="5" class="empty-view">Načítavam dáta...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </main>
-
-    <!-- Modal pre zobrazenie detailu hashu a soli -->
-    <div class="modal-overlay" id="hashModal">
+    <!-- Hash Modal -->
+    <div class="modal-overlay" id="hashModal" onclick="if(event.target === this) closeHashModal()">
         <div class="modal-dialog">
             <div class="modal-header">
-                <h3>Kryptografický záznam hesla v DB</h3>
-                <p>Heslo nie je nikdy uložené v čistej podobe. V databáze je unikátny kryptografický hash vygenerovaný algoritmom scrypt s náhodnou soľou.</p>
+                <h3>Kryptografický záznam hesla</h3>
+                <p>Heslo je v databáze uložené výlučne ako jednosmerný hash algoritmu scrypt s náhodnou soľou.</p>
             </div>
-            <div style="margin-bottom: 12px;">
-                <label class="field-label">Zahashované heslo (password_hash):</label>
+            <div class="field-group" style="margin-bottom: 12px;">
+                <label class="field-label">Hash hesla (password_hash):</label>
                 <div class="hash-detail-box" id="modalHashVal"></div>
             </div>
-            <div style="margin-bottom: 20px;">
+            <div class="field-group" style="margin-bottom: 20px;">
                 <label class="field-label">Unikátna soľ (password_salt):</label>
-                <div class="hash-detail-box" id="modalSaltVal" style="color: #34d399;"></div>
+                <div class="hash-detail-box" id="modalSaltVal"></div>
             </div>
-            <button class="btn-primary" style="width: 100%; justify-content: center;" onclick="closeHashModal()">Zavrieť</button>
+            <button type="button" class="btn-primary" style="width: 100%;" onclick="closeHashModal()">Zavrieť</button>
         </div>
     </div>
 
     <!-- Prihlasovací Modal -->
     <div class="modal-overlay" id="loginModal">
         <div class="modal-dialog">
-            <div class="modal-header">
-                <img src="/assets/logo.svg" alt="Analýza Pohovorov logo" class="login-brand-logo" width="56" height="56">
+            <div class="modal-header centered">
+                <img src="/assets/logo.svg" alt="Analýza Pohovorov logo" class="login-brand-logo" width="52" height="52">
                 <h3>Prihlásenie do HR Konzoly</h3>
-                <p>Zadajte prihlasovacie údaje pre prístup k správe databázy.</p>
+                <p>Zadajte prihlasovacie údaje pre prístup k správe pohovorov.</p>
             </div>
 
             <form id="loginForm" onsubmit="event.preventDefault(); doLogin();">
@@ -731,143 +765,109 @@
                     <input type="text" id="loginUser" class="input-text" placeholder="Zadajte používateľské meno" required autocomplete="username" />
                 </div>
 
-                <div class="field-group" style="margin-bottom: 20px;">
+                <div class="field-group" style="margin-bottom: 18px;">
                     <label class="field-label" for="loginPass">Heslo</label>
                     <input type="password" id="loginPass" class="input-text" placeholder="Zadajte heslo" required autocomplete="current-password" />
                 </div>
 
-                <div id="loginError" style="color: var(--accent-red); font-size: 0.82rem; margin-bottom: 14px; display: none;"></div>
+                <div id="loginError" class="modal-inline-error" style="display: none;"></div>
 
-                <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">
-                    Prihlásiť sa
-                </button>
+                <button type="submit" class="btn-primary" style="width: 100%;">Prihlásiť sa</button>
             </form>
         </div>
     </div>
 
-    <!-- Modal pre náhľad a opätovné odoslanie e-mailovej pozvánky -->
-    <div class="modal-overlay" id="invitationModal">
+    <!-- Modal pre náhľad pozvánky -->
+    <div class="modal-overlay" id="invitationModal" onclick="if(event.target === this) closeInvitationModal()">
         <div class="modal-dialog" style="max-width: 680px;">
             <div class="modal-header">
-                <div style="width: 44px; height: 44px; border-radius: 12px; background: #059669; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; color: white;">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect width="20" height="16" x="2" y="4" rx="2"/>
-                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
-                    </svg>
-                </div>
-                <h3 id="invModalTitle">Odoslaná e-mailová pozvánka na pohovor</h3>
-                <p id="invModalSubtitle">Automatický e-mail odoslaný uchádzačovi s presným časom a odkazom na pohovor.</p>
+                <h3 id="invModalTitle">Odoslaná e-mailová pozvánka</h3>
+                <p id="invModalSubtitle">E-mail odoslaný uchádzačovi s termínom a odkazom na miestnosť.</p>
             </div>
 
-            <div style="display: flex; gap: 12px; font-size: 0.8rem; background: var(--bg-elevated); padding: 10px 14px; border-radius: var(--radius-sm); margin-bottom: 14px; flex-wrap: wrap;">
-                <div><span style="color: var(--text-dim);">Prijímateľ:</span> <strong id="invModalRecipient" style="color: #fff;"></strong></div>
-                <div><span style="color: var(--text-dim);">Dátum a čas:</span> <strong id="invModalDatum" style="color: #34d399;"></strong></div>
-                <div><span style="color: var(--text-dim);">HR Konzultant:</span> <strong id="invModalHr" style="color: #a78bfa;"></strong></div>
+            <div class="modal-summary-strip">
+                <div><span>Príjemca:</span> <strong id="invModalRecipient"></strong></div>
+                <div><span>Termín:</span> <strong id="invModalDatum"></strong></div>
+                <div><span>HR konzultant:</span> <strong id="invModalHr"></strong></div>
             </div>
 
-            <!-- HTML náhľad e-mailu -->
             <div class="invitation-preview-container">
-                <iframe id="invModalIframe" style="width: 100%; height: 340px; border: none; background: #fff;"></iframe>
+                <iframe id="invModalIframe" title="Náhľad e-mailovej pozvánky"></iframe>
             </div>
 
-            <div style="display: flex; gap: 10px; justify-content: space-between; flex-wrap: wrap; margin-top: 14px;">
-                <div style="display: flex; gap: 8px;">
-                    <button type="button" class="btn-primary" style="background: #10b981;" onclick="downloadModalIcs()">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <div class="modal-footer-split">
+                <div class="modal-footer-group">
+                    <button type="button" class="btn-primary" onclick="downloadModalIcs()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                             <polyline points="7 10 12 15 17 10"/>
                             <line x1="12" y1="15" x2="12" y2="3"/>
                         </svg>
-                        Stiahnuť .ics do kalendára
+                        <span>Stiahnuť .ics</span>
                     </button>
-                    <button type="button" class="btn-secondary" onclick="resendModalInvitation()">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-                            <path d="M3 3v5h5"/>
-                        </svg>
-                        Odoslať pozvánku
-                    </button>
-                    <button type="button" class="btn-secondary" style="color: #38bdf8; border-color: rgba(56, 189, 248, 0.4);" onclick="sendModalReminder()" title="Odoslať pripomienku na zajtrajší pohovor">
-                        🔔 Odoslať pripomienku
-                    </button>
-                    <button type="button" class="btn-secondary" style="color: #a78bfa; border-color: rgba(167, 139, 250, 0.4);" onclick="openInviteColleagueFromModal()" title="Pozvať kolegu alebo teamleadera, aby sa pripojil na tento pohovor">
-                        👥 Pozvať kolegu / tím
-                    </button>
+                    <button type="button" class="btn-secondary" onclick="resendModalInvitation()">Znova odoslať pozvánku</button>
+                    <button type="button" class="btn-secondary" onclick="sendModalReminder()">Odoslať pripomienku</button>
+                    <button type="button" class="btn-secondary" onclick="openInviteColleagueFromModal()">Pozvať kolegu</button>
                 </div>
                 <button type="button" class="btn-secondary" onclick="closeInvitationModal()">Zavrieť</button>
             </div>
         </div>
     </div>
 
-    <!-- Modal pre konfiguráciu SMTP e-mailu a Hesla aplikácie -->
-    <div class="modal-overlay" id="emailConfigModal">
-        <div class="modal-dialog" style="max-width: 540px;">
+    <!-- Modal SMTP -->
+    <div class="modal-overlay" id="emailConfigModal" onclick="if(event.target === this) closeEmailConfigModal()">
+        <div class="modal-dialog" style="max-width: 520px;">
             <div class="modal-header">
-                <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(56, 189, 248, 0.2); margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; color: #38bdf8;">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect width="20" height="16" x="2" y="4" rx="2"/>
-                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
-                    </svg>
-                </div>
-                <h3>Konfigurácia odosielania e-mailov (SMTP)</h3>
-                <p>Nastavenie odosielateľa a Google Hesla aplikácie (App Password) pre pozvánky a 1-dňové pripomienky.</p>
+                <h3>Konfigurácia SMTP e-mailov</h3>
+                <p>Nastavenie odosielateľa a Google App Password pre automatické pozvánky a pripomienky.</p>
             </div>
 
-            <div style="margin-bottom: 16px;">
-                <label style="font-size: 0.82rem; font-weight: 600; color: var(--text-dim); display: block; margin-bottom: 6px;">E-mail odosielateľa:</label>
+            <div class="field-group" style="margin-bottom: 14px;">
+                <label class="field-label" for="smtpEmailInput">E-mail odosielateľa</label>
                 <input type="email" id="smtpEmailInput" class="form-input" value="oncall.noreply@gmail.com" />
             </div>
 
-            <div style="margin-bottom: 16px;">
-                <label style="font-size: 0.82rem; font-weight: 600; color: var(--text-dim); display: block; margin-bottom: 6px;">Heslo aplikácie (16-miestny Google App Password):</label>
+            <div class="field-group" style="margin-bottom: 16px;">
+                <label class="field-label" for="smtpPasswordInput">Heslo aplikácie (16-miestny Google App Password)</label>
                 <input type="text" id="smtpPasswordInput" class="form-input" placeholder="napr. xxxx xxxx xxxx xxxx" autocomplete="off" />
-                <p style="font-size: 0.75rem; color: #94a3b8; margin-top: 6px; line-height: 1.4;">
-                    💡 Google vyžaduje namiesto bežného hesla 16-miestne <strong>Heslo aplikácie</strong> vygenerované na:
-                    <a href="https://myaccount.google.com/apppasswords" target="_blank" style="color: #38bdf8; text-decoration: underline;">myaccount.google.com/apppasswords</a>
-                </p>
+                <span class="input-hint">
+                    Heslo aplikácie vygenerujete v nastaveniach Google účtu:
+                    <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">myaccount.google.com/apppasswords</a>
+                </span>
             </div>
 
-            <div id="smtpStatusBox" style="padding: 10px 14px; border-radius: var(--radius-sm); font-size: 0.8rem; margin-bottom: 16px; display: none;"></div>
+            <div id="smtpStatusBox" class="modal-status-box" style="display: none;"></div>
 
-            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+            <div class="modal-footer-actions">
                 <button type="button" class="btn-secondary" onclick="closeEmailConfigModal()">Zrušiť</button>
-                <button type="button" class="btn-secondary" style="color: #38bdf8;" onclick="testSmtpConnection()">⚡ Otestovať spojenie</button>
-                <button type="button" class="btn-primary" onclick="saveEmailConfig()">Uložiť a použiť</button>
+                <button type="button" class="btn-secondary" onclick="testSmtpConnection()">Otestovať spojenie</button>
+                <button type="button" class="btn-primary" onclick="saveEmailConfig()">Uložiť</button>
             </div>
         </div>
     </div>
 
-    <!-- Modal pre presunutie pohovoru na iný dátum / čas -->
-    <div class="modal-overlay" id="rescheduleModal">
-        <div class="modal-dialog" style="max-width: 520px;">
+    <!-- Modal pre presunutie pohovoru -->
+    <div class="modal-overlay" id="rescheduleModal" onclick="if(event.target === this) closeRescheduleModal()">
+        <div class="modal-dialog" style="max-width: 500px;">
             <div class="modal-header">
-                <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(56, 189, 248, 0.2); margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; color: #38bdf8;">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
-                        <line x1="16" x2="16" y1="2" y2="6"/>
-                        <line x1="8" x2="8" y1="2" y2="6"/>
-                        <line x1="3" x2="21" y1="10" y2="10"/>
-                        <path d="m9 16 2 2 4-4"/>
-                    </svg>
-                </div>
                 <h3>Presunúť pohovor na iný termín</h3>
                 <p id="rescheduleModalSubtitle">Zmena dátumu a času pohovoru pre kandidáta.</p>
             </div>
 
             <input type="hidden" id="rescheduleInterviewId" />
 
-            <div style="background: var(--bg-base); padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); margin-bottom: 16px; font-size: 0.82rem;">
-                <div style="color: var(--text-dim); margin-bottom: 4px;">Pohovor: <strong style="color: #fff;" id="rescheduleModalJob"></strong></div>
-                <div style="color: var(--text-dim); margin-bottom: 4px;">Kandidát: <strong style="color: #fff;" id="rescheduleModalCandidate"></strong></div>
-                <div style="color: var(--text-dim);">Aktuálny termín: <strong style="color: #c4b5fd;" id="rescheduleModalCurrentDate"></strong></div>
+            <div class="modal-summary-card">
+                <div><span>Pohovor:</span> <strong id="rescheduleModalJob"></strong></div>
+                <div><span>Kandidát:</span> <strong id="rescheduleModalCandidate"></strong></div>
+                <div><span>Aktuálny termín:</span> <strong class="accent-text" id="rescheduleModalCurrentDate"></strong></div>
             </div>
 
-            <div style="margin-bottom: 16px;">
-                <label style="font-size: 0.82rem; font-weight: 600; color: var(--text-dim); display: block; margin-bottom: 6px;">Nový dátum a čas pohovoru (24-hodinový formát):</label>
-                <div style="display: flex; gap: 8px; align-items: stretch;">
+            <div class="field-group" style="margin-bottom: 14px;">
+                <label class="field-label" for="rescheduleDate">Nový dátum a čas (24h)</label>
+                <div class="date-time-row">
                     <input type="date" id="rescheduleDate" class="input-text" style="flex: 1; min-width: 140px;" required />
                     <button type="button" class="time-clock-trigger" id="rescheduleTimeTrigger" onclick="openClockTimePicker('reschedule')" title="Vybrať čas pomocou hodín (24h)">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #38bdf8; flex-shrink: 0;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="12" cy="12" r="10"/>
                             <polyline points="12 6 12 12 16 14"/>
                         </svg>
@@ -877,187 +877,135 @@
                 <input type="hidden" id="rescheduleHour" value="10" />
                 <input type="hidden" id="rescheduleMinute" value="00" />
                 <input type="hidden" id="rescheduleNewDateTime" />
-                <span style="font-size: 0.74rem; color: var(--text-dim); display: block; margin-top: 4px;">Termín musí byť v budúcnosti. Kliknite na hodiny pre výber času.</span>
             </div>
 
-            <div style="margin-bottom: 16px;">
-                <label style="font-size: 0.82rem; font-weight: 600; color: var(--text-dim); display: block; margin-bottom: 6px;">Dôvod presunutia (voliteľné):</label>
-                <input type="text" id="rescheduleReasonInput" class="form-input" placeholder="napr. Na žiadosť kandidáta / Zmena rozvrhu HR" />
+            <div class="field-group" style="margin-bottom: 14px;">
+                <label class="field-label" for="rescheduleReasonInput">Dôvod presunutia (voliteľné)</label>
+                <input type="text" id="rescheduleReasonInput" class="form-input" placeholder="napr. Na žiadosť kandidáta" />
             </div>
 
-            <div style="margin-bottom: 16px; display: flex; align-items: flex-start; gap: 8px;">
-                <input type="checkbox" id="rescheduleNotifyCandidate" checked style="margin-top: 3px;" />
-                <label for="rescheduleNotifyCandidate" style="font-size: 0.8rem; color: var(--text-muted); cursor: pointer; line-height: 1.4;">
-                    Automaticky odoslať uchádzačovi e-mail s novým termínom a aktualizovaným <strong>.ics</strong> kalendárovým súborom
-                </label>
-            </div>
+            <label class="checkbox-row">
+                <input type="checkbox" id="rescheduleNotifyCandidate" checked />
+                <span>Odoslať uchádzačovi e-mail s novým termínom a aktualizovaným <strong>.ics</strong> súborom</span>
+            </label>
 
-            <div id="rescheduleStatusBox" style="padding: 10px 14px; border-radius: var(--radius-sm); font-size: 0.8rem; margin-bottom: 16px; display: none;"></div>
+            <div id="rescheduleStatusBox" class="modal-status-box" style="display: none;"></div>
 
-            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+            <div class="modal-footer-actions">
                 <button type="button" class="btn-secondary" onclick="closeRescheduleModal()">Zrušiť</button>
-                <button type="button" class="btn-primary" id="btnConfirmReschedule" onclick="submitRescheduleInterview()">
-                    Potvrdiť nový termín
-                </button>
+                <button type="button" class="btn-primary" id="btnConfirmReschedule" onclick="submitRescheduleInterview()">Potvrdiť nový termín</button>
             </div>
         </div>
     </div>
 
     <!-- Modal pre zrušenie pohovoru -->
-    <div class="modal-overlay" id="cancelInterviewModal">
-        <div class="modal-dialog" style="max-width: 500px;">
+    <div class="modal-overlay" id="cancelInterviewModal" onclick="if(event.target === this) closeCancelInterviewModal()">
+        <div class="modal-dialog" style="max-width: 480px;">
             <div class="modal-header">
-                <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(239, 68, 68, 0.2); margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; color: #ef4444;">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10"/>
-                        <line x1="15" y1="9" x2="9" y2="15"/>
-                        <line x1="9" y1="9" x2="15" y2="15"/>
-                    </svg>
-                </div>
                 <h3>Zrušiť online pohovor</h3>
                 <p id="cancelModalSubtitle">Naozaj chcete zrušiť naplánovaný online pohovor?</p>
             </div>
 
             <input type="hidden" id="cancelInterviewId" />
 
-            <div style="background: var(--bg-base); padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); margin-bottom: 16px; font-size: 0.82rem;">
-                <div style="color: var(--text-dim); margin-bottom: 4px;">Pohovor: <strong style="color: #fff;" id="cancelModalJob"></strong></div>
-                <div style="color: var(--text-dim); margin-bottom: 4px;">Kandidát: <strong style="color: #fff;" id="cancelModalCandidate"></strong></div>
-                <div style="color: var(--text-dim);">Plánovaný termín: <strong style="color: #f87171;" id="cancelModalDate"></strong></div>
+            <div class="modal-summary-card">
+                <div><span>Pohovor:</span> <strong id="cancelModalJob"></strong></div>
+                <div><span>Kandidát:</span> <strong id="cancelModalCandidate"></strong></div>
+                <div><span>Plánovaný termín:</span> <strong class="danger-text" id="cancelModalDate"></strong></div>
             </div>
 
-            <div style="margin-bottom: 16px;">
-                <label style="font-size: 0.82rem; font-weight: 600; color: var(--text-dim); display: block; margin-bottom: 6px;">Dôvod zrušenia (voliteľné, zobrazí sa v e-maile uchádzačovi):</label>
-                <input type="text" id="cancelReasonInput" class="form-input" placeholder="napr. Pozícia bola obsadená / Odvolanie účasti" />
+            <div class="field-group" style="margin-bottom: 14px;">
+                <label class="field-label" for="cancelReasonInput">Dôvod zrušenia (voliteľné)</label>
+                <input type="text" id="cancelReasonInput" class="form-input" placeholder="napr. Pozícia bola obsadená" />
             </div>
 
-            <div style="margin-bottom: 16px; display: flex; align-items: flex-start; gap: 8px;">
-                <input type="checkbox" id="cancelNotifyCandidate" checked style="margin-top: 3px;" />
-                <label for="cancelNotifyCandidate" style="font-size: 0.8rem; color: var(--text-muted); cursor: pointer; line-height: 1.4;">
-                    Odoslať uchádzačovi oficiálny e-mail o zrušení pohovoru so storno <strong>.ics</strong> kalendárovou prílohou
-                </label>
-            </div>
+            <label class="checkbox-row">
+                <input type="checkbox" id="cancelNotifyCandidate" checked />
+                <span>Odoslať uchádzačovi e-mail o zrušení so storno <strong>.ics</strong> prílohou</span>
+            </label>
 
-            <div id="cancelStatusBox" style="padding: 10px 14px; border-radius: var(--radius-sm); font-size: 0.8rem; margin-bottom: 16px; display: none;"></div>
+            <div id="cancelStatusBox" class="modal-status-box" style="display: none;"></div>
 
-            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+            <div class="modal-footer-actions">
                 <button type="button" class="btn-secondary" onclick="closeCancelInterviewModal()">Ponechať pohovor</button>
-                <button type="button" class="btn-primary" style="background: #dc2626;" id="btnConfirmCancel" onclick="submitCancelInterview()">
-                    Potvrdiť zrušenie pohovoru
-                </button>
+                <button type="button" class="btn-primary btn-danger-solid" id="btnConfirmCancel" onclick="submitCancelInterview()">Potvrdiť zrušenie</button>
             </div>
         </div>
     </div>
 
-    <!-- 8. MODAL: Pozvať kolegu / teamleadera na pohovor -->
-    <div class="modal-overlay" id="inviteColleagueModal">
-        <div class="modal-dialog" style="max-width: 560px;">
+    <!-- Modal pre pozvanie kolegu -->
+    <div class="modal-overlay" id="inviteColleagueModal" onclick="if(event.target === this) closeInviteColleagueModal()">
+        <div class="modal-dialog" style="max-width: 540px;">
             <div class="modal-header">
-                <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(167, 139, 250, 0.2); margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; color: #a78bfa;">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-                        <circle cx="9" cy="7" r="4"/>
-                        <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
-                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                    </svg>
-                </div>
-                <h3 style="font-size: 1.25rem; font-weight: 700; color: #fff; margin-bottom: 6px;">
-                    Pozvať kolegu / teamleadera na pohovor
-                </h3>
-                <p style="color: var(--text-dim); font-size: 0.84rem; margin: 0;">
-                    Odošle e-mailovú pozvánku s odkazom na videohovor a kalendárom (.ics) ďalšiemu zamestnancovi, aby sa mohol pripojiť a počúvať.
-                </p>
+                <h3>Pozvať kolegu / teamleadera</h3>
+                <p>Odošle e-mailovú pozvánku s odkazom na miestnosť a kalendárom (.ics) ďalšiemu zamestnancovi.</p>
             </div>
 
-            <!-- Prehľad pohovoru -->
-            <div style="background: var(--bg-surface); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); margin-bottom: 16px; font-size: 0.85rem;">
-                <div style="color: var(--text-dim); margin-bottom: 4px;">Pohovor: <strong style="color: #fff;" id="colleagueModalJob"></strong></div>
-                <div style="color: var(--text-dim); margin-bottom: 4px;">Kandidát: <strong style="color: #fff;" id="colleagueModalCandidate"></strong></div>
-                <div style="color: var(--text-dim); margin-bottom: 4px;">Termín: <strong style="color: #34d399;" id="colleagueModalDate"></strong></div>
-                <div style="color: var(--text-dim);">Aktuálne pozvaní kolegovia: <strong style="color: #c4b5fd;" id="colleagueModalCurrentList">Žiadni</strong></div>
+            <div class="modal-summary-card">
+                <div><span>Pohovor:</span> <strong id="colleagueModalJob"></strong></div>
+                <div><span>Kandidát:</span> <strong id="colleagueModalCandidate"></strong></div>
+                <div><span>Termín:</span> <strong id="colleagueModalDate"></strong></div>
+                <div><span>Aktuálne pozvaní:</span> <strong class="accent-text" id="colleagueModalCurrentList">Žiadni</strong></div>
             </div>
 
-            <!-- Výber cieľového typu pozvánky -->
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px;">
-                <label id="optColleagueHrLabel" style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: rgba(124, 58, 237, 0.15); border: 2px solid #7c3aed; border-radius: var(--radius-sm); cursor: pointer; transition: all 0.2s;">
-                    <input type="radio" name="colleagueTargetType" id="optColleagueHr" value="hr" checked onchange="toggleColleagueTargetType('hr')" style="accent-color: #7c3aed; width: 16px; height: 16px;" />
+            <div class="colleague-type-grid">
+                <label id="optColleagueHrLabel" class="colleague-type-option active">
+                    <input type="radio" name="colleagueTargetType" id="optColleagueHr" value="hr" checked onchange="toggleColleagueTargetType('hr')" />
                     <div>
-                        <div style="font-weight: 700; color: #fff; font-size: 0.85rem;">Člen tímu (HR / Admin)</div>
-                        <div style="font-size: 0.74rem; color: var(--text-dim);">Výber z HR a Superadminov</div>
+                        <div class="colleague-opt-title">Člen tímu (HR / Admin)</div>
+                        <div class="colleague-opt-sub">Výber z účtov v systéme</div>
                     </div>
                 </label>
-                <label id="optColleagueCustomLabel" style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); cursor: pointer; transition: all 0.2s;">
-                    <input type="radio" name="colleagueTargetType" id="optColleagueCustom" value="custom" onchange="toggleColleagueTargetType('custom')" style="accent-color: #7c3aed; width: 16px; height: 16px;" />
+                <label id="optColleagueCustomLabel" class="colleague-type-option">
+                    <input type="radio" name="colleagueTargetType" id="optColleagueCustom" value="custom" onchange="toggleColleagueTargetType('custom')" />
                     <div>
-                        <div style="font-weight: 700; color: #fff; font-size: 0.85rem;">Iný zamestnanec (e-mail)</div>
-                        <div style="font-size: 0.74rem; color: var(--text-dim);">Team Leader, vedúci, kolega</div>
+                        <div class="colleague-opt-title">Iný zamestnanec (e-mail)</div>
+                        <div class="colleague-opt-sub">Team Leader, vedúci</div>
                     </div>
                 </label>
             </div>
 
-            <!-- 1. Sekcia: Výber zo zoznamu HR a Superadminov -->
-            <div id="sectionColleagueHr" style="margin-bottom: 16px;">
-                <label style="font-size: 0.82rem; font-weight: 600; color: var(--text-dim); display: block; margin-bottom: 6px;">
-                    Vyberte člena z HR adminov alebo Superadminov: <span style="color: #f87171;">*</span>
-                </label>
+            <div id="sectionColleagueHr" class="field-group" style="margin-bottom: 14px;">
+                <label class="field-label" for="colleagueSelectUser">Vyberte člena z HR adminov alebo Superadminov *</label>
                 <select id="colleagueSelectUser" class="select-input" onchange="onColleagueUserSelected(this.value)">
                     <option value="">-- Vyberte člena tímu --</option>
-                    <!-- Dynamicky naplnené z tables.users (Superadmini + HR) -->
                 </select>
-                <div id="colleagueUserPreviewBox" style="margin-top: 8px; font-size: 0.8rem; background: var(--bg-surface); border: 1px dashed var(--border-subtle); border-radius: 6px; padding: 8px 12px; color: var(--text-muted); display: none;"></div>
+                <div id="colleagueUserPreviewBox" class="colleague-preview-box" style="display: none;"></div>
             </div>
 
-            <!-- 2. Sekcia: Manuálne zadanie e-mailu -->
-            <div id="sectionColleagueCustom" style="margin-bottom: 16px; display: none;">
-                <label style="font-size: 0.82rem; font-weight: 600; color: var(--text-dim); display: block; margin-bottom: 6px;">
-                    E-mailová adresa zamestnanca / teamleadera: <span style="color: #f87171;">*</span>
-                </label>
-                <input type="text" id="colleagueEmailInput" class="input-text" placeholder="napr. teamleader@firma.sk, techlead@firma.sk" oninput="checkColleagueSelfEmail()" />
-                <div id="colleagueSelfEmailWarning" style="margin-top: 6px; font-size: 0.78rem; color: #f87171; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.25); border-radius: 6px; padding: 6px 10px; display: none;">
-                    ⚠️ Nemôžete pozvať samého seba na pohovor (zadaná vaša vlastná e-mailová adresa).
+            <div id="sectionColleagueCustom" class="field-group" style="margin-bottom: 14px; display: none;">
+                <label class="field-label" for="colleagueEmailInput">E-mailová adresa kolegu *</label>
+                <input type="text" id="colleagueEmailInput" class="input-text" placeholder="napr. teamleader@firma.sk" oninput="checkColleagueSelfEmail()" />
+                <div id="colleagueSelfEmailWarning" class="modal-status-box error" style="margin-top: 8px; display: none;">
+                    Nemôžete pozvať samého seba na pohovor (zadaná vaša vlastná adresa).
                 </div>
-                <span class="input-hint" style="font-size: 0.74rem; color: var(--text-dim); display: block; margin-top: 4px;">
-                    Môžete zadať jednu alebo viacero e-mailových adries oddelených čiarkou.
-                </span>
+                <span class="input-hint">Viacero adries môžete oddeliť čiarkou.</span>
             </div>
 
-            <!-- Rola / Poznámka -->
-            <div style="margin-bottom: 14px;">
-                <label for="colleagueNoteInput" style="font-size: 0.82rem; font-weight: 600; color: var(--text-dim); display: block; margin-bottom: 6px;">
-                    Rola / Poznámka pre zamestnanca:
-                </label>
-                <textarea id="colleagueNoteInput" class="input-text" rows="2" style="width: 100%; box-sizing: border-box; min-height: 58px; resize: vertical; line-height: 1.45; padding: 10px 12px; font-family: inherit; font-size: 0.88rem;">Pozorovateľ / Team Leader – účasť na technickom pohovore a počúvanie</textarea>
+            <div class="field-group" style="margin-bottom: 14px;">
+                <label class="field-label" for="colleagueNoteInput">Rola alebo poznámka pre pozvaného</label>
+                <textarea id="colleagueNoteInput" class="input-text" rows="2">Pozorovateľ / Team Leader – účasť na technickom pohovore</textarea>
             </div>
 
-            <div style="margin-bottom: 16px; display: flex; align-items: flex-start; gap: 8px;">
-                <input type="checkbox" id="colleagueSaveToDb" checked style="margin-top: 3px;" />
-                <label for="colleagueSaveToDb" style="font-size: 0.8rem; color: var(--text-muted); cursor: pointer; line-height: 1.4;">
-                    Uložiť k pohovoru (zamestnanci budú automaticky dostávať aj pripomienku 1 deň vopred a informáciu pri prípadnom presunutí termínu)
-                </label>
-            </div>
+            <label class="checkbox-row">
+                <input type="checkbox" id="colleagueSaveToDb" checked />
+                <span>Uložiť k pohovoru (príjemca dostane aj 1-dňovú pripomienku a zmeny termínu)</span>
+            </label>
 
-            <div id="colleagueStatusBox" style="padding: 10px 14px; border-radius: var(--radius-sm); font-size: 0.8rem; margin-bottom: 16px; display: none;"></div>
+            <div id="colleagueStatusBox" class="modal-status-box" style="display: none;"></div>
 
-            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+            <div class="modal-footer-actions">
                 <button type="button" class="btn-secondary" onclick="closeInviteColleagueModal()">Zavrieť</button>
-                <button type="button" class="btn-primary" style="background: #7c3aed;" id="btnConfirmSendColleague" onclick="submitInviteColleague()">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="22" y1="2" x2="11" y2="13"/>
-                        <polygon points="22 2 15 22 11 13 2 9 22 2"/>
-                    </svg>
-                    Odoslať pozvánku e-mailom
-                </button>
+                <button type="button" class="btn-primary" id="btnConfirmSendColleague" onclick="submitInviteColleague()">Odoslať pozvánku</button>
             </div>
         </div>
     </div>
 
-    <!-- 9. MODAL: Interaktívne 24-hodinové hodiny na výber času -->
+    <!-- Modal: 24-hodinové hodiny -->
     <div class="modal-overlay" id="clockPickerModal" style="z-index: 200;" onclick="if(event.target === this) closeClockTimePicker()">
         <div class="modal-dialog clock-picker-dialog">
             <div style="text-align: center;">
-                <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em;">
-                    Vyberte čas pohovoru (24h)
-                </div>
+                <div class="clock-eyebrow">Vyberte čas pohovoru (24h)</div>
 
                 <div class="clock-digital-header">
                     <button type="button" class="clock-digit-btn active" id="clockDigitHour" onclick="setClockMode('hour')" title="Vybrať hodinu">10</button>
@@ -1084,22 +1032,13 @@
                 <button type="button" class="clock-preset-chip" onclick="applyClockPreset(15, 0)">15:00</button>
             </div>
 
-            <div style="display: flex; gap: 10px; justify-content: space-between; align-items: center;">
+            <div class="modal-footer-actions" style="justify-content: space-between; margin-top: 8px;">
                 <button type="button" class="btn-secondary" onclick="closeClockTimePicker()">Zrušiť</button>
                 <button type="button" class="btn-primary" onclick="confirmClockTimePicker()">Potvrdiť čas</button>
             </div>
         </div>
     </div>
 
-    <!-- Pätička -->
-    <footer>
-        <div class="footer-inner">
-            <span>Bakalársky projekt · Automatická analýza online pohovorov · FIIT STU v Bratislave</span>
-            <span>SQLite Databáza · Real-Time Web Rozhranie</span>
-        </div>
-    </footer>
-
-    <!-- Klientsky JavaScript -->
     <script src="/scripts/admin/admin_core.js"></script>
     <script src="/scripts/admin/clock_picker.js"></script>
     <script src="/scripts/admin/calendar.js"></script>

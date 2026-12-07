@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Detail pohovoru · Analýza Pohovorov | FIIT STU</title>
-    <meta name="theme-color" content="#7c3aed">
+    <meta name="theme-color" content="#F6F6F9">
     <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
     <link rel="icon" href="/favicon.ico" sizes="any">
@@ -13,41 +13,49 @@
     <link rel="manifest" href="/assets/site.webmanifest">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="/scripts/theme.js"></script>
     <link rel="stylesheet" href="/styles/base.css">
-    <link rel="stylesheet" href="/styles/admin.css">
     <link rel="stylesheet" href="/styles/interview_detail.css">
 </head>
 
-<body class="page-admin page-detail">
-    <header>
+<body class="page-detail">
+    <header class="app-header">
         <div class="nav-inner">
             <a href="/admin" class="brand-group">
                 <div class="brand-logo">
-                    <img src="/assets/logo.svg" alt="Analýza Pohovorov logo" class="brand-logo-img" width="38" height="38">
+                    <img src="/assets/logo.svg" alt="Analýza Pohovorov logo" class="brand-logo-img" width="36" height="36">
                 </div>
                 <div class="brand-text">
                     <span class="brand-title">Analýza Pohovorov</span>
-                    <span class="brand-meta">FIIT STU · Detail pohovoru a nahrávka</span>
+                    <span class="brand-meta">Detail pohovoru a videozáznam</span>
                 </div>
             </a>
 
             <div class="nav-actions">
-                <a href="/admin" class="btn-secondary" style="text-decoration: none; padding: 7px 14px; font-size: 0.82rem;">
-                    &larr; Späť do HR konzoly
+                <a href="/admin" class="btn-secondary">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m12 19-7-7 7-7"/>
+                        <path d="M19 12H5"/>
+                    </svg>
+                    <span>Späť do HR konzoly</span>
                 </a>
+                <button type="button" class="theme-toggle-btn" data-theme-toggle onclick="toggleTheme()">
+                    <span data-theme-icon></span>
+                    <span data-theme-label>Tmavý režim</span>
+                </button>
                 <div id="detailUserBadge"></div>
             </div>
         </div>
     </header>
 
-    <main class="admin-main detail-container">
+    <main class="detail-container">
         <!-- Loading / Auth Guard -->
-        <div class="detail-state-card" id="detailGuardCard">
+        <div class="card detail-state-card" id="detailGuardCard">
             <div class="spin-ring" id="detailSpinner"></div>
-            <h2 id="detailGuardTitle" style="margin-top: 12px; color: #fff;">Načítavam detail pohovoru...</h2>
-            <p id="detailGuardDesc" style="color: var(--text-muted); font-size: 0.88rem; margin-top: 6px;"></p>
-            <a href="/admin" id="detailGuardBtn" class="btn-primary" style="display: none; text-decoration: none; margin-top: 16px;">
+            <h2 id="detailGuardTitle" class="detail-guard-title">Načítavam detail pohovoru...</h2>
+            <p id="detailGuardDesc" class="detail-guard-desc"></p>
+            <a href="/admin" id="detailGuardBtn" class="btn-primary" style="display: none; margin-top: 16px;">
                 Prejsť na prihlásenie v HR konzole
             </a>
         </div>
@@ -57,7 +65,7 @@
             <!-- 1. HLAVIČKA POHOVORU & RÝCHLE AKCIE -->
             <section class="card detail-hero-card">
                 <div class="detail-hero-top">
-                    <div>
+                    <div class="detail-hero-meta">
                         <div class="detail-badges-row">
                             <span class="code-pill" id="detailIdBadge">#--</span>
                             <span class="code-pill" id="detailRoomBadge">--</span>
@@ -65,43 +73,83 @@
                         </div>
                         <h1 class="detail-job-title" id="detailJobTitle">--</h1>
                         <div class="detail-candidate-sub">
-                            <strong id="detailCandidateName" style="color: #fff;">--</strong>
-                            <span style="color: var(--text-dim);">·</span>
-                            <a id="detailCandidateEmail" href="#" style="color: #38bdf8; text-decoration: none;">--</a>
-                            <span style="color: var(--text-dim);">·</span>
-                            <span id="detailDatumBadge" style="color: #c4b5fd; font-family: 'JetBrains Mono', monospace;">--</span>
+                            <strong id="detailCandidateName">--</strong>
+                            <span class="meta-sep">·</span>
+                            <a id="detailCandidateEmail" href="#">--</a>
+                            <span class="meta-sep">·</span>
+                            <span class="detail-date-inline">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+                                    <line x1="16" y1="2" x2="16" y2="6"/>
+                                    <line x1="8" y1="2" x2="8" y2="6"/>
+                                    <line x1="3" y1="10" x2="21" y2="10"/>
+                                </svg>
+                                <span id="detailDatumBadge">--</span>
+                            </span>
                         </div>
                     </div>
 
                     <div class="detail-actions-bar">
                         <div class="detail-eval-wrap">
-                            <span style="font-size: 0.76rem; color: var(--text-dim); font-weight: 600;">Vyhodnotenie:</span>
+                            <label for="detailEvalSelect" class="detail-eval-label">Vyhodnotenie:</label>
                             <select id="detailEvalSelect" class="select-enum-inline" onchange="onDetailEvaluationChange(this.value)"></select>
                         </div>
 
                         <button type="button" class="btn-primary" onclick="joinInterviewAsStaff()">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
                                 <polyline points="15 3 21 3 21 9"/>
                                 <line x1="10" x2="21" y1="14" y2="3"/>
                             </svg>
-                            Vstúpiť do pohovoru
+                            <span>Vstúpiť do pohovoru</span>
                         </button>
 
-                        <button type="button" class="btn-secondary" onclick="copyDetailMeetingLink()">Kopírovať link</button>
-                        <button type="button" class="btn-secondary" onclick="downloadDetailIcs()">📅 .ics</button>
-                        <button type="button" class="btn-secondary" style="color: #34d399;" onclick="resendDetailInvitation()">✉️ Odoslať pozvánku</button>
-                        <button type="button" class="btn-secondary" style="color: #38bdf8;" onclick="sendDetailReminder()">🔔 Pripomienka</button>
+                        <button type="button" class="btn-secondary" onclick="copyDetailMeetingLink()">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                            </svg>
+                            <span>Kopírovať link</span>
+                        </button>
+                        <button type="button" class="btn-secondary" onclick="downloadDetailIcs()">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+                                <line x1="16" y1="2" x2="16" y2="6"/>
+                                <line x1="8" y1="2" x2="8" y2="6"/>
+                                <line x1="3" y1="10" x2="21" y2="10"/>
+                            </svg>
+                            <span>.ics</span>
+                        </button>
+                        <button type="button" class="btn-secondary" onclick="resendDetailInvitation()">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="20" height="16" x="2" y="4" rx="2"/>
+                                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                            </svg>
+                            <span>Pozvánka</span>
+                        </button>
+                        <button type="button" class="btn-secondary" onclick="sendDetailReminder()">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+                                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+                            </svg>
+                            <span>Pripomienka</span>
+                        </button>
                     </div>
                 </div>
             </section>
 
-            <!-- 2. NAHRÁVKA POHOVORU / STAV PRED TERMÍNOM ALEBO BEZ NAHRÁVKY -->
+            <!-- 2. NAHRÁVKA POHOVORU -->
             <section class="card detail-recording-card">
                 <div class="card-header-flex">
                     <div>
-                        <h2>🎥 Záznam online pohovoru</h2>
-                        <p class="card-subtitle" id="recordingSectionSubtitle">Nahrávky uložené v priečinku server/recording</p>
+                        <h2 class="section-heading-row">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/>
+                                <rect x="2" y="6" width="14" height="12" rx="2"/>
+                            </svg>
+                            <span>Záznam online pohovoru</span>
+                        </h2>
+                        <p class="card-subtitle" id="recordingSectionSubtitle">Nahrávky uložené v chránenom úložisku server/recording</p>
                     </div>
                     <span class="code-pill" id="recordingFolderBadge" style="display: none;">--</span>
                 </div>
@@ -109,35 +157,43 @@
                 <div id="recordingContainer"></div>
             </section>
 
-            <!-- 3. DVOJSTĹPCOVÉ DETAILY: INFORMÁCIE O KANDIDÁTOVI A ANALÝZA / AUDIT -->
+            <!-- 3. DVOJSTĹPCOVÉ DETAILY -->
             <div class="detail-two-col">
-                <!-- Ľavý panel: Údaje o pohovore, pozvaných a poznámkach -->
                 <section class="card">
-                    <h2 style="margin-bottom: 14px;">👤 Informácie o uchádzačovi a pohovore</h2>
+                    <h2 class="section-heading-row" style="margin-bottom: 16px;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                        <span>Informácie o uchádzačovi a pohovore</span>
+                    </h2>
                     <div class="detail-info-grid" id="detailInfoGrid"></div>
 
                     <div class="detail-notes-box">
                         <label for="detailNotesInput" class="detail-notes-label">Poznámky personalistu k pohovoru</label>
                         <textarea id="detailNotesInput" rows="4" class="detail-notes-textarea" placeholder="Dopíšte vlastné poznámky alebo hodnotiace postrehy z pohovoru..."></textarea>
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
-                            <span id="detailNotesSavedHint" style="font-size: 0.78rem; color: #34d399;"></span>
-                            <button type="button" class="btn-primary" style="padding: 8px 14px; font-size: 0.82rem;" onclick="saveDetailNotes()">
+                        <div class="detail-notes-actions">
+                            <span id="detailNotesSavedHint" class="inline-feedback-text success"></span>
+                            <button type="button" class="btn-primary" onclick="saveDetailNotes()">
                                 Uložiť poznámky
                             </button>
                         </div>
                     </div>
                 </section>
 
-                <!-- Pravý panel: Multimodálna analýza & Audit história -->
                 <section class="card">
-                    <h2 style="margin-bottom: 14px;">📊 Analýza pohovoru & História udalostí</h2>
+                    <h2 class="section-heading-row" style="margin-bottom: 16px;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 3v18h18"/>
+                            <path d="m19 9-5 5-4-4-3 3"/>
+                        </svg>
+                        <span>Analýza pohovoru a história udalostí</span>
+                    </h2>
 
                     <div class="detail-metrics-grid" id="detailAnalysisMetrics"></div>
 
-                    <div style="margin-top: 22px;">
-                        <h3 style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.04em;">
-                            História udalostí (Audit log)
-                        </h3>
+                    <div class="detail-audit-section">
+                        <h3 class="detail-audit-heading">História udalostí (Audit log)</h3>
                         <div class="detail-audit-list" id="detailAuditList"></div>
                     </div>
                 </section>
@@ -145,10 +201,10 @@
         </div>
     </main>
 
-    <footer>
+    <footer class="app-footer">
         <div class="footer-inner">
             <span>Bakalársky projekt · Automatická analýza online pohovorov · FIIT STU v Bratislave</span>
-            <span>Detail pohovoru & Videozáznamy</span>
+            <span>Detail pohovoru a videozáznamy</span>
         </div>
     </footer>
 

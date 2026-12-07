@@ -1,5 +1,5 @@
 // =============================================================================
-// HR Admin Konzola – Jadro (Autentifikácia, Real-Time DB, CRUD & Tabuľky)
+// HR Admin Konzola – Jadro (Autentifikácia, Sidebar navigácia, Real-Time DB, Menu)
 // Bakalárska práca - FIIT STU Bratislava | Jakub Chmura
 // =============================================================================
 
@@ -7,15 +7,16 @@ let currentUser = null;
 let authToken = localStorage.getItem('bp_token') || '';
 let lastSnapshot = null;
 let eventSource = null;
+let activeAdminSection = 'calendar';
 
 // Stav kalendára
 const now = new Date();
 let calendarYear = now.getFullYear();
-let calendarMonth = now.getMonth(); // 0 - 11
+let calendarMonth = now.getMonth();
 const pad = n => String(n).padStart(2, '0');
 let selectedDate = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-let calendarFilter = 'all'; // 'all' alebo 'mine'
-let calendarView = 'month'; // 'month' alebo 'agenda'
+let calendarFilter = 'all';
+let calendarView = 'month';
 let lastCreatedInterview = null;
 let currentModalInterviewId = null;
 
@@ -24,11 +25,10 @@ const MONTH_NAMES_SK = [
     'Júl', 'August', 'September', 'Október', 'November', 'December'
 ];
 
-
-// Inicializácia formulára s predvoleným dátumom (zajtra o 10:00) v 24h formáte
+// Inicializácia po načítaní DOM
 window.addEventListener('DOMContentLoaded', () => {
-    const now = new Date();
-    const todayStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    const todayNow = new Date();
+    const todayStr = `${todayNow.getFullYear()}-${pad(todayNow.getMonth() + 1)}-${pad(todayNow.getDate())}`;
 
     setTimePickerValues('create', 10, 0);
     setTimePickerValues('reschedule', 10, 0);
@@ -39,16 +39,220 @@ window.addEventListener('DOMContentLoaded', () => {
 
     const dateInput = document.getElementById('intDate');
     if (dateInput) {
-        dateInput.min = todayStr; // Fyzický zákaz výberu minulých dátumov v kalendári
+        dateInput.min = todayStr;
         dateInput.value = tmrStr;
         dateInput.addEventListener('change', syncCreateInterviewDatum);
     }
 
     syncCreateInterviewDatum();
+    setupKeyboardAndMenuListeners();
 
     initAuth();
     setupRealtimeSync();
 });
+
+// -------------------------------------------------------------
+// SIDEBAR NAVIGÁCIA, KONTEXTOVÉ MENU & KLÁVES ESC
+// -------------------------------------------------------------
+
+function switchAdminSection(sectionName) {
+    const isSuper = currentUser && currentUser.ures_tag === 'SUPERADMIN';
+    if ((sectionName === 'users' || sectionName === 'database') && !isSuper) {
+        sectionName = 'calendar';
+    }
+
+    activeAdminSection = sectionName;
+
+    document.querySelectorAll('.admin-section').forEach(sec => sec.classList.remove('active'));
+    document.querySelectorAll('.sidebar-link').forEach(btn => btn.classList.remove('active'));
+
+    const targetSec = document.getElementById(`section-${sectionName}`);
+    if (targetSec) targetSec.classList.add('active');
+
+    const navMap = {
+        calendar: 'navItemCalendar',
+        create: 'navItemCreate',
+        users: 'navItemUsers',
+        database: 'navItemDatabase'
+    };
+    const navBtn = document.getElementById(navMap[sectionName]);
+    if (navBtn) navBtn.classList.add('active');
+
+    const quickBtn = document.getElementById('btnQuickCreateInterview');
+    if (quickBtn) {
+        quickBtn.style.display = sectionName === 'create' ? 'none' : 'inline-flex';
+    }
+
+    toggleMobileSidebar(false);
+    closeAllActionDropdowns();
+}
+
+function toggleMobileSidebar(forceState) {
+    const sidebar = document.getElementById('adminSidebar');
+    const backdrop = document.getElementById('sidebarBackdrop');
+    if (!sidebar) return;
+
+    const shouldOpen = typeof forceState === 'boolean' ? forceState : !sidebar.classList.contains('open');
+    sidebar.classList.toggle('open', shouldOpen);
+    if (backdrop) backdrop.classList.toggle('open', shouldOpen);
+}
+
+function closeAllActionDropdowns() {
+    document.querySelectorAll('.action-dropdown.open').forEach(menu => {
+        menu.classList.remove('open');
+    });
+}
+
+function toggleActionDropdown(triggerBtn, event) {
+    if (event) event.stopPropagation();
+    const wrap = triggerBtn.closest('.action-menu-wrap');
+    const menu = wrap ? wrap.querySelector('.action-dropdown') : null;
+    if (!menu) return;
+
+    const wasOpen = menu.classList.contains('open');
+    closeAllActionDropdowns();
+    if (!wasOpen) {
+        menu.classList.add('open');
+    }
+}
+
+function setupKeyboardAndMenuListeners() {
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.action-menu-wrap')) {
+            closeAllActionDropdowns();
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+
+        if (document.querySelector('.action-dropdown.open')) {
+            closeAllActionDropdowns();
+            return;
+        }
+
+        const closableModals = [
+            ['clockPickerModal', closeClockTimePicker],
+            ['inviteColleagueModal', closeInviteColleagueModal],
+            ['cancelInterviewModal', closeCancelInterviewModal],
+            ['rescheduleModal', closeRescheduleModal],
+            ['emailConfigModal', closeEmailConfigModal],
+            ['invitationModal', closeInvitationModal],
+            ['hashModal', closeHashModal],
+        ];
+        for (const [id, fn] of closableModals) {
+            const el = document.getElementById(id);
+            if (el && el.classList.contains('active')) {
+                fn();
+                return;
+            }
+        }
+
+        const loginModal = document.getElementById('loginModal');
+        if (loginModal && loginModal.classList.contains('active') && currentUser) {
+            closeLoginModal();
+        }
+    });
+}
+
+function buildInterviewActionMenu(item, { includeDelete = false } = {}) {
+    const shareUrl = getMeetingUrl(item).replace(/'/g, "\\'");
+    const autoJoinUrl = getMeetingUrl(item, { autoJoin: true }).replace(/'/g, "\\'");
+    const compactClass = includeDelete ? 'btn-compact' : '';
+
+    return `
+        <div class="schedule-actions">
+            <button type="button" class="btn-secondary ${compactClass}" onclick="openInterviewDetail(${item.id})" title="Zobraziť detail pohovoru a nahrávku">
+                <span>Detail</span>
+            </button>
+
+            <button type="button" class="btn-primary ${compactClass}" onclick="window.open('${autoJoinUrl}', '_blank')" title="Otvoriť videohovor">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                    <polyline points="15 3 21 3 21 9"/>
+                    <line x1="10" x2="21" y1="14" y2="3"/>
+                </svg>
+                <span>Vstúpiť</span>
+            </button>
+
+            <div class="action-menu-wrap">
+                <button type="button" class="btn-icon action-menu-trigger" onclick="toggleActionDropdown(this, event)" title="Ďalšie akcie pohovoru" aria-label="Ďalšie akcie">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="5" r="1"/>
+                        <circle cx="12" cy="12" r="1"/>
+                        <circle cx="12" cy="19" r="1"/>
+                    </svg>
+                </button>
+                <div class="action-dropdown" onclick="event.stopPropagation()">
+                    <button type="button" class="action-dropdown-item" onclick="closeAllActionDropdowns(); copyAnyLink('${shareUrl}')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                        </svg>
+                        <span>Kopírovať odkaz</span>
+                    </button>
+                    <button type="button" class="action-dropdown-item" onclick="closeAllActionDropdowns(); openInviteColleagueModal(${item.id})">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                        <span>Pozvať kolegu</span>
+                    </button>
+                    <button type="button" class="action-dropdown-item" onclick="closeAllActionDropdowns(); openInvitationModal(${item.id})">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="20" height="16" x="2" y="4" rx="2"/>
+                            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                        </svg>
+                        <span>E-mailová pozvánka</span>
+                    </button>
+                    <button type="button" class="action-dropdown-item" onclick="closeAllActionDropdowns(); sendInterviewReminder(${item.id})">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+                            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+                        </svg>
+                        <span>Odoslať pripomienku</span>
+                    </button>
+                    <button type="button" class="action-dropdown-item" onclick="closeAllActionDropdowns(); openRescheduleModal(${item.id})">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                        <span>Presunúť termín</span>
+                    </button>
+                    <button type="button" class="action-dropdown-item" onclick="closeAllActionDropdowns(); downloadInterviewIcs(${item.id})">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+                            <line x1="16" y1="2" x2="16" y2="6"/>
+                            <line x1="8" y1="2" x2="8" y2="6"/>
+                            <line x1="3" y1="10" x2="21" y2="10"/>
+                        </svg>
+                        <span>Stiahnuť .ics</span>
+                    </button>
+                    ${(item.vyhodnotenie !== 'zruseny' || includeDelete) ? '<div class="action-dropdown-sep"></div>' : ''}
+                    ${item.vyhodnotenie !== 'zruseny' ? `
+                    <button type="button" class="action-dropdown-item danger" onclick="closeAllActionDropdowns(); openCancelInterviewModal(${item.id})">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="15" y1="9" x2="9" y2="15"/>
+                            <line x1="9" y1="9" x2="15" y2="15"/>
+                        </svg>
+                        <span>Zrušiť pohovor</span>
+                    </button>` : ''}
+                    ${includeDelete ? `
+                    <button type="button" class="action-dropdown-item danger" onclick="closeAllActionDropdowns(); deleteInterview(${item.id})">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 6h18"/>
+                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                        </svg>
+                        <span>Zmazať z DB</span>
+                    </button>` : ''}
+                </div>
+            </div>
+        </div>
+    `;
+}
 
 // -------------------------------------------------------------
 // AUTENTIFIKÁCIA A ROLY (SUPERADMIN vs HR_ADMIN)
@@ -68,7 +272,6 @@ async function initAuth() {
                 loadLiveDb();
                 return;
             } else {
-                // Relácia po 30 dňoch vypršala
                 authToken = '';
                 localStorage.removeItem('bp_token');
                 currentUser = null;
@@ -85,19 +288,20 @@ async function initAuth() {
 
 function renderAuthHeader() {
     const container = document.getElementById('authContainer');
+    if (!container) return;
+
     if (currentUser) {
         const initials = (currentUser.meno[0] || 'A') + (currentUser.priezvisko[0] || 'D');
         const isSuper = currentUser.ures_tag === 'SUPERADMIN';
-        const roleColor = isSuper ? '#a78bfa' : '#34d399';
         container.innerHTML = `
             <div class="user-pill">
-                <div class="user-avatar" style="background: ${isSuper ? '#7c3aed' : '#059669'};">${escapeHtml(initials)}</div>
+                <div class="user-avatar">${escapeHtml(initials)}</div>
                 <div class="user-details">
                     <span class="user-name">${escapeHtml(currentUser.meno)} ${escapeHtml(currentUser.priezvisko)}</span>
-                    <span class="user-role-badge" style="color: ${roleColor};">${escapeHtml(currentUser.ures_tag)}</span>
+                    <span class="user-role-badge ${isSuper ? 'super' : ''}">${escapeHtml(currentUser.ures_tag)}</span>
                 </div>
-                <button class="btn-logout" onclick="doLogout()" title="Odhlásiť sa">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <button type="button" class="btn-logout" onclick="doLogout()" title="Odhlásiť sa" aria-label="Odhlásiť sa">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
                         <polyline points="16 17 21 12 16 7"/>
                         <line x1="21" y1="12" x2="9" y2="12"/>
@@ -107,58 +311,46 @@ function renderAuthHeader() {
         `;
     } else {
         container.innerHTML = `
-            <button class="btn-primary" onclick="openLoginModal()" style="padding: 7px 14px; font-size: 0.82rem;">
+            <button type="button" class="btn-primary" style="width: 100%;" onclick="openLoginModal()">
                 Prihlásiť sa
             </button>
         `;
     }
 }
 
-// KĽÚČOVÁ FUNKCIA: Dynamické riadenie prístupu podľa roly
 function applyRolePermissions() {
     const isSuper = currentUser && currentUser.ures_tag === 'SUPERADMIN';
     const isHr = currentUser && currentUser.ures_tag !== 'SUPERADMIN';
 
-    // 1. Zobrazenie / Skrytie sekcie 2: Vytvorenie používateľov
     const userCard = document.getElementById('userAdminCard');
-    if (userCard) {
-        userCard.style.display = isSuper ? 'block' : 'none';
-    }
+    if (userCard) userCard.style.display = isSuper ? 'block' : 'none';
 
-    // 2. Zobrazenie / Skrytie sekcie 3: Real-Time DB Explorer
     const dbCard = document.getElementById('dbExplorerCard');
-    if (dbCard) {
-        dbCard.style.display = isSuper ? 'block' : 'none';
+    if (dbCard) dbCard.style.display = isSuper ? 'block' : 'none';
+
+    const navUsers = document.getElementById('navItemUsers');
+    if (navUsers) navUsers.style.display = isSuper ? 'flex' : 'none';
+
+    const navDb = document.getElementById('navItemDatabase');
+    if (navDb) navDb.style.display = isSuper ? 'flex' : 'none';
+
+    const adminTools = document.getElementById('sidebarAdminTools');
+    if (adminTools) adminTools.style.display = isSuper ? 'block' : 'none';
+
+    if (!isSuper && (activeAdminSection === 'users' || activeAdminSection === 'database')) {
+        switchAdminSection('calendar');
     }
 
-    // 3. Tlačidlá v hlavičke (len pre Superadmina: Export JSON, E-mail SMTP, Obnoviť DB)
-    const exportBtn = document.getElementById('btnExportDbJson');
-    if (exportBtn) {
-        exportBtn.style.display = isSuper ? 'inline-flex' : 'none';
-    }
-    const smtpBtn = document.getElementById('btnEmailSmtpConfig');
-    if (smtpBtn) {
-        smtpBtn.style.display = isSuper ? 'inline-flex' : 'none';
-    }
-    const refreshBtn = document.getElementById('btnRefreshDb');
-    if (refreshBtn) {
-        refreshBtn.style.display = isSuper ? 'inline-flex' : 'none';
-    }
-
-    // 4. Titulky a popis stránky
     const pageTitle = document.getElementById('pageHeaderTitle');
     const pageDesc = document.getElementById('pageHeaderDesc');
     if (isHr) {
         if (pageTitle) pageTitle.textContent = 'HR Portál · Moje pohovory a kalendár';
-        if (pageDesc) pageDesc.textContent = 'Prehľad naplánovaných pohovorov, interaktívny kalendár termínov a odosielanie pozvánok.';
+        if (pageDesc) pageDesc.textContent = 'Prehľad naplánovaných pohovorov, termínov a odosielania pozvánok.';
     } else {
         if (pageTitle) pageTitle.textContent = 'Správa pohovorov a administrácia';
-        if (pageDesc) pageDesc.textContent = 'Real-time prístup k SQLite databáze, registrácia kandidátov a správa HR rolí.';
+        if (pageDesc) pageDesc.textContent = 'Plánovanie pohovorov, kalendár termínov a správa systému.';
     }
 
-    // 5. Priradenie HR vo formulári na vytvorenie pohovoru:
-    // - SUPERADMIN: vidí rozbaľovací zoznam a môže zvoliť kohokoľvek
-    // - HR_ADMIN: pole je zamknuté na prihláseného HR, nemôže ho zmeniť!
     const selectHr = document.getElementById('intHrSelect');
     const lockedHr = document.getElementById('hrLockedDisplay');
     const lockedName = document.getElementById('hrLockedName');
@@ -172,11 +364,8 @@ function applyRolePermissions() {
         if (lockedName) lockedName.textContent = `${currentUser.meno} ${currentUser.priezvisko} (@${currentUser.username})`;
     }
 
-    // 6. Kalendárový filter pre Superadmina (Všetky pohovory vs Moje pohovory)
     const superFilter = document.getElementById('calendarSuperadminFilter');
-    if (superFilter) {
-        superFilter.style.display = isSuper ? 'flex' : 'none';
-    }
+    if (superFilter) superFilter.style.display = isSuper ? 'flex' : 'none';
 
     const calTitle = document.getElementById('calendarCardTitle');
     if (calTitle) {
@@ -251,13 +440,13 @@ function setupRealtimeSync() {
         try {
             eventSource = new EventSource('/api/db/stream');
             eventSource.onopen = () => {
-                updateLiveStatus(true, 'Živá synchronizácia: Pripojené');
+                updateLiveStatus(true, 'Synchronizácia pripojená');
             };
-            eventSource.onmessage = (e) => {
+            eventSource.onmessage = () => {
                 loadLiveDb();
             };
             eventSource.onerror = () => {
-                updateLiveStatus(false, 'SSE odpájané, beží interval polling');
+                updateLiveStatus(false, 'Priebežná obnova (polling)');
             };
         } catch (e) {
             console.warn('SSE nie je podporované:', e);
@@ -270,18 +459,13 @@ function setupRealtimeSync() {
 function updateLiveStatus(active, text) {
     const dot = document.getElementById('liveDot');
     const txt = document.getElementById('liveText');
-    if (dot) dot.style.background = active ? 'var(--accent-green)' : 'var(--accent-amber)';
-    if (dot) dot.style.boxShadow = active ? '0 0 10px var(--accent-green)' : 'none';
+    if (dot) dot.classList.toggle('offline', !active);
     if (txt) txt.textContent = text;
 }
 
 function forceSync() {
     loadLiveDb();
 }
-
-// -------------------------------------------------------------
-// NAČÍTANIE A VYKRESLENIE ŽIVEJ DATABÁZY
-// -------------------------------------------------------------
 
 async function loadLiveDb() {
     try {
@@ -300,12 +484,9 @@ function renderDatabase(snapshot) {
     const isSuper = currentUser && currentUser.ures_tag === 'SUPERADMIN';
     const isHr = currentUser && currentUser.ures_tag !== 'SUPERADMIN';
 
-    // Zabezpečenie správneho zobrazenia prvkov podľa roly
     applyRolePermissions();
 
-    // 1. Štatistiky prispôsobené podľa roly
     if (isHr && currentUser) {
-        // Pre HR personalistu zobrazujeme jeho vlastné štatistiky
         const myInterviews = tables.interview.filter(i => i.hr_id === currentUser.id);
         const todayStr = new Date().toISOString().substring(0, 10);
         const myToday = myInterviews.filter(i => i.datum && i.datum.startsWith(todayStr)).length;
@@ -324,7 +505,6 @@ function renderDatabase(snapshot) {
         document.getElementById('statPostupili').textContent = myPostupili;
         document.getElementById('statNepostupili').textContent = myNepostupili;
     } else {
-        // Pre Superadmina zobrazujeme kompletné štatistiky celého systému
         document.getElementById('statUsers').textContent = stats.totalUsers;
         document.getElementById('statLabelUsers').textContent = 'Používatelia';
 
@@ -340,16 +520,12 @@ function renderDatabase(snapshot) {
 
     const dbMeta = document.getElementById('dbStatsMeta');
     if (dbMeta) {
-        dbMeta.textContent = `DB: ${stats.dbSize} · Aktualizované: ${new Date().toLocaleTimeString('sk-SK')}`;
+        dbMeta.textContent = `DB: ${stats.dbSize} · ${new Date().toLocaleTimeString('sk-SK')}`;
     }
 
-    // 2. Naplnenie výberu HR personalistov pre Superadmina
     populateHrSelect(tables.users);
-
-    // 3. Vykreslenie INTERAKTÍVNEHO KALENDÁRA
     renderCalendar();
 
-    // 4. Vykreslenie DB Explorera (len ak je prihlásený Superadmin)
     if (isSuper) {
         document.getElementById('cntInterview').textContent = tables.interview.length;
         document.getElementById('cntUsers').textContent = tables.users.length;
@@ -373,7 +549,6 @@ function populateHrSelect(users) {
     if (!select) return;
     const currentVal = select.value;
 
-    // Zoznam používateľov s rolou HR_ADMIN alebo SUPERADMIN
     const hrUsers = users.filter(u => u.ures_tag.includes('HR') || u.ures_tag.includes('ADMIN'));
     select.innerHTML = hrUsers.map(u => `
         <option value="${u.id}">${escapeHtml(u.meno)} ${escapeHtml(u.priezvisko)} (${escapeHtml(u.ures_tag)})</option>
@@ -384,16 +559,13 @@ function populateHrSelect(users) {
         select.value = currentUser.id;
     }
 
-    // Rozbaľovací zoznam zamestnancov / HR pre modal "Pozvať kolegu"
     populateColleagueSelect();
 }
-
 
 // -------------------------------------------------------------
 // VYKRESLENIE TABULIEK (PRE SUPERADMINA)
 // -------------------------------------------------------------
 
-// Vykreslenie tabuľky interview v DB Exploreri
 function renderInterviewTable(list, enumList) {
     const tbody = document.getElementById('tbodyInterview');
     if (!tbody) return;
@@ -414,19 +586,19 @@ function renderInterviewTable(list, enumList) {
         return `
             <tr>
                 <td><span class="code-pill">#${item.id}</span></td>
-                <td class="clickable-interview-area" style="font-weight: 700; color: #fff;" onclick="openInterviewDetail(${item.id})" title="Kliknutím zobrazíte detail pohovoru a nahrávku">${escapeHtml(item.titul_pozicia || 'Pohovor')}</td>
-                <td class="clickable-interview-area" onclick="openInterviewDetail(${item.id})" title="Kliknutím zobrazíte detail pohovoru a nahrávku">
+                <td class="clickable-interview-area" style="font-weight: 700;" onclick="openInterviewDetail(${item.id})" title="Zobraziť detail pohovoru">${escapeHtml(item.titul_pozicia || 'Pohovor')}</td>
+                <td class="clickable-interview-area" onclick="openInterviewDetail(${item.id})" title="Zobraziť detail pohovoru">
                     <div style="font-weight: 600;">${escapeHtml(item.meno_respondenta)}</div>
-                    ${item.dalsie_maily ? `<div style="font-size: 0.72rem; color: #a78bfa; margin-top: 3px;" title="Pozvaní kolegovia: ${escapeHtml(item.dalsie_maily)}">👥 ${escapeHtml(item.dalsie_maily)}</div>` : ''}
+                    ${item.dalsie_maily ? `<div style="font-size: 0.72rem; color: var(--primary-ink); margin-top: 3px;">Kolegovia: ${escapeHtml(item.dalsie_maily)}</div>` : ''}
                 </td>
-                <td><span style="color: var(--text-muted); font-size: 0.8rem;">${escapeHtml(item.mail_respondenta)}</span></td>
+                <td style="color: var(--text-muted); font-size: 0.8rem;">${escapeHtml(item.mail_respondenta)}</td>
                 <td>
                     <div style="display: flex; align-items: center; gap: 6px;">
-                        <span class="badge-role-tag" style="font-size: 0.65rem;">ID:${item.hr_id}</span>
+                        <span class="badge-role-tag" style="font-size: 0.68rem;">ID:${item.hr_id}</span>
                         <span>${escapeHtml(item.meno_hr)}</span>
                     </div>
                 </td>
-                <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: #c4b5fd;">${escapeHtml(item.datum)}</td>
+                <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--primary-ink);">${escapeHtml(item.datum)}</td>
                 <td><span class="code-pill">${escapeHtml(item.room_id)}</span></td>
                 <td>
                     <select class="select-enum-inline ${badgeClass}" onchange="changeEvaluation(${item.id}, this.value)">
@@ -434,53 +606,13 @@ function renderInterviewTable(list, enumList) {
                     </select>
                 </td>
                 <td style="text-align: right; white-space: nowrap;">
-                    <button class="btn-secondary" style="padding: 5px 8px; color: #c4b5fd;" onclick="openInterviewDetail(${item.id})" title="Zobraziť detail pohovoru a nahrávku">
-                        📄 Detail
-                    </button>
-                    <button class="btn-secondary" style="padding: 5px 8px;" onclick="copyAnyLink('${getMeetingUrl(item)}')" title="Kopírovať odkaz pre uchádzača">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
-                            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
-                        </svg>
-                        Link
-                    </button>
-                    <button class="btn-secondary" style="padding: 5px 8px;" onclick="window.open('${getMeetingUrl(item, { autoJoin: true })}', '_blank')" title="Vstúpiť do videohovoru">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                            <polyline points="15 3 21 3 21 9"/>
-                            <line x1="10" x2="21" y1="14" y2="3"/>
-                        </svg>
-                        Vstúpiť
-                    </button>
-                    <button class="btn-secondary" style="padding: 5px 8px; color: #a78bfa;" onclick="openInviteColleagueModal(${item.id})" title="Pozvať kolegu / teamleadera na pohovor">
-                        👥
-                    </button>
-                    <button class="btn-secondary" style="padding: 5px 8px; color: #34d399;" onclick="openInvitationModal(${item.id})" title="Pozvánka">
-                        ✉️
-                    </button>
-                    <button class="btn-secondary" style="padding: 5px 8px; color: #38bdf8;" onclick="sendInterviewReminder(${item.id})" title="Odoslať pripomienku 1 deň pred pohovorom">
-                        🔔
-                    </button>
-                    <button class="btn-secondary" style="padding: 5px 8px; color: #38bdf8;" onclick="openRescheduleModal(${item.id})" title="Presunúť pohovor na iný termín">
-                        🗓️
-                    </button>
-                    ${item.vyhodnotenie !== 'zruseny' ? `
-                    <button class="btn-secondary" style="padding: 5px 8px; color: #f87171;" onclick="openCancelInterviewModal(${item.id})" title="Zrušiť pohovor">
-                        ❌
-                    </button>` : ''}
-                    <button class="btn-secondary" style="padding: 5px 8px; color: var(--accent-red);" onclick="deleteInterview(${item.id})" title="Zmazať pohovor">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M3 6h18"/>
-                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
-                        </svg>
-                    </button>
+                    ${buildInterviewActionMenu(item, { includeDelete: true })}
                 </td>
             </tr>
         `;
     }).join('');
 }
 
-// Vykreslenie tabuľky users (DB Explorer záložka)
 function renderUsersTable(list) {
     const tbody = document.getElementById('tbodyUsers');
     if (!tbody) return;
@@ -494,34 +626,31 @@ function renderUsersTable(list) {
 
     tbody.innerHTML = list.map(u => {
         const isTargetSuper = u.ures_tag === 'SUPERADMIN';
-        const roleBadge = isTargetSuper 
-            ? `<span class="badge-role-tag" style="background: rgba(139, 92, 246, 0.2); color: #a78bfa; border-color: rgba(139, 92, 246, 0.4);">${u.ures_tag}</span>`
-            : `<span class="badge-role-tag" style="background: rgba(16, 185, 129, 0.2); color: #34d399; border-color: rgba(16, 185, 129, 0.4);">${u.ures_tag}</span>`;
-
+        const roleBadge = `<span class="badge-role-tag ${isTargetSuper ? 'accent' : ''}">${escapeHtml(u.ures_tag)}</span>`;
         const shortHash = u.password_hash.substring(0, 16) + '...';
 
         let actionHtml = '';
         if (currentUser && (currentUser.id === u.id || currentUser.username === u.username)) {
-            actionHtml = `<span style="font-size: 0.74rem; color: #c4b5fd; font-weight: 600;">Váš účet</span>`;
+            actionHtml = `<span style="font-size: 0.76rem; color: var(--primary-ink); font-weight: 600;">Váš účet</span>`;
         } else if (isTargetSuper && superadminCount <= 1) {
-            actionHtml = `<span style="font-size: 0.74rem; color: var(--text-dim); font-weight: 600;">Posledný Superadmin</span>`;
+            actionHtml = `<span style="font-size: 0.76rem; color: var(--text-dim); font-weight: 600;">Posledný Superadmin</span>`;
         } else if (isSuperAdmin) {
             const btnLabel = isTargetSuper ? 'Zmazať Superadmina' : 'Zmazať';
-            actionHtml = `<button class="btn-secondary" style="padding: 4px 8px; color: var(--accent-red); border-color: rgba(239, 68, 68, 0.4);" onclick="deleteUser(${u.id}, '${escapeHtml(u.username)}', '${escapeHtml(u.ures_tag)}')">${btnLabel}</button>`;
+            actionHtml = `<button type="button" class="btn-secondary btn-danger-subtle" style="padding: 5px 10px; font-size: 0.78rem;" onclick="deleteUser(${u.id}, '${escapeHtml(u.username)}', '${escapeHtml(u.ures_tag)}')">${btnLabel}</button>`;
         } else {
-            actionHtml = `<span style="font-size: 0.74rem; color: var(--text-dim);">-</span>`;
+            actionHtml = `<span style="font-size: 0.76rem; color: var(--text-dim);">-</span>`;
         }
 
         return `
             <tr>
                 <td><span class="code-pill">#${u.id}</span></td>
-                <td style="font-weight: 700; color: #fff;">${escapeHtml(u.username)}</td>
+                <td style="font-weight: 700;">${escapeHtml(u.username)}</td>
                 <td>${escapeHtml(u.meno)} ${escapeHtml(u.priezvisko)}</td>
                 <td style="color: var(--text-muted); font-size: 0.82rem;">${escapeHtml(u.mail)}</td>
                 <td>${roleBadge}</td>
                 <td>
-                    <button class="hash-pill" onclick="showHashModal('${u.password_hash}', '${u.password_salt}')" title="Kliknite pre zobrazenie plného scrypt hashu a soli">
-                        🔒 scrypt: ${shortHash}
+                    <button type="button" class="hash-pill" onclick="showHashModal('${u.password_hash}', '${u.password_salt}')" title="Zobraziť scrypt hash a soľ">
+                        scrypt: ${shortHash}
                     </button>
                 </td>
                 <td style="font-size: 0.78rem; color: var(--text-dim);">${escapeHtml(u.created_at)}</td>
@@ -531,7 +660,6 @@ function renderUsersTable(list) {
     }).join('');
 }
 
-// Vykreslenie zoznamu pre správu a odstraňovanie používateľov (pre Superadmina)
 function renderSuperadminUsers(users) {
     const tbody = document.getElementById('tbodySuperadminUsers');
     if (!tbody) return;
@@ -542,8 +670,8 @@ function renderSuperadminUsers(users) {
     if (!isSuperAdmin) {
         if (superSection) superSection.style.display = 'none';
         return;
-    } else {
-        if (superSection) superSection.style.display = 'block';
+    } else if (superSection) {
+        superSection.style.display = 'block';
     }
 
     if (!users || users.length === 0) {
@@ -556,27 +684,23 @@ function renderSuperadminUsers(users) {
     tbody.innerHTML = users.map(u => {
         const isTargetSuper = u.ures_tag === 'SUPERADMIN';
         const isSelf = currentUser && (currentUser.id === u.id || currentUser.username === u.username);
-
-        const roleBadge = isTargetSuper 
-            ? `<span class="badge-role-tag" style="background: rgba(139, 92, 246, 0.2); color: #a78bfa; border-color: rgba(139, 92, 246, 0.4);">${escapeHtml(u.ures_tag)}</span>`
-            : `<span class="badge-role-tag" style="background: rgba(16, 185, 129, 0.2); color: #34d399; border-color: rgba(16, 185, 129, 0.4);">${escapeHtml(u.ures_tag)}</span>`;
+        const roleBadge = `<span class="badge-role-tag ${isTargetSuper ? 'accent' : ''}">${escapeHtml(u.ures_tag)}</span>`;
 
         let actionCell = '';
         if (isSelf) {
-            actionCell = `<span style="font-size: 0.74rem; color: #c4b5fd; font-weight: 600;">👤 Váš prihlásený účet</span>`;
+            actionCell = `<span style="font-size: 0.76rem; color: var(--primary-ink); font-weight: 600;">Váš prihlásený účet</span>`;
         } else if (isTargetSuper && superadminCount <= 1) {
-            actionCell = `<span style="font-size: 0.74rem; color: var(--text-dim); font-weight: 600;" title="V systéme musí zostať aspoň 1 Superadmin">🔒 Posledný Superadmin</span>`;
+            actionCell = `<span style="font-size: 0.76rem; color: var(--text-dim); font-weight: 600;" title="V systéme musí zostať aspoň 1 Superadmin">Posledný Superadmin</span>`;
         } else {
-            const btnLabel = isTargetSuper ? 'Odstrániť Superadmina' : 'Odstrániť z DB';
-            const btnBg = isTargetSuper ? 'rgba(239, 68, 68, 0.15)' : 'rgba(239, 68, 68, 0.08)';
+            const btnLabel = isTargetSuper ? 'Odstrániť Superadmina' : 'Odstrániť';
             actionCell = `
-                <button class="btn-secondary" style="color: var(--accent-red); border-color: rgba(239, 68, 68, 0.45); padding: 5px 12px; font-size: 0.8rem; background: ${btnBg};" onclick="deleteUser(${u.id}, '${escapeHtml(u.username)}', '${escapeHtml(u.ures_tag)}')">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <button type="button" class="btn-secondary btn-danger-subtle" style="padding: 5px 11px; font-size: 0.78rem;" onclick="deleteUser(${u.id}, '${escapeHtml(u.username)}', '${escapeHtml(u.ures_tag)}')">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M3 6h18"/>
                         <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
                         <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
                     </svg>
-                    ${btnLabel}
+                    <span>${btnLabel}</span>
                 </button>
             `;
         }
@@ -584,18 +708,17 @@ function renderSuperadminUsers(users) {
         return `
             <tr>
                 <td><span class="code-pill">#${u.id}</span></td>
-                <td style="font-weight: 700; color: #fff;">${escapeHtml(u.username)}</td>
+                <td style="font-weight: 700;">${escapeHtml(u.username)}</td>
                 <td>${escapeHtml(u.meno)} ${escapeHtml(u.priezvisko)}</td>
                 <td style="color: var(--text-muted); font-size: 0.82rem;">${escapeHtml(u.mail)}</td>
                 <td>${roleBadge}</td>
-                <td><span class="code-pill" style="color: #38bdf8;">${u.pocet_interviews || 0}</span></td>
+                <td><span class="code-pill">${u.pocet_interviews || 0}</span></td>
                 <td style="text-align: right;">${actionCell}</td>
             </tr>
         `;
     }).join('');
 }
 
-// Vykreslenie tabuľky hr_admin
 function renderHrAdminTable(list) {
     const tbody = document.getElementById('tbodyHrAdmin');
     if (!tbody) return;
@@ -607,16 +730,12 @@ function renderHrAdminTable(list) {
     tbody.innerHTML = list.map(item => `
         <tr>
             <td><span class="code-pill">#${item.id}</span></td>
-            <td><span class="code-pill" style="color: #38bdf8;">FK: users(#${item.user_id})</span></td>
-            <td style="font-weight: 700; color: #fff;">${escapeHtml(item.meno)} ${escapeHtml(item.priezvisko)}</td>
-            <td><span style="font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; color: #c4b5fd;">@${escapeHtml(item.username)}</span></td>
+            <td><span class="code-pill">users(#${item.user_id})</span></td>
+            <td style="font-weight: 700;">${escapeHtml(item.meno)} ${escapeHtml(item.priezvisko)}</td>
+            <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.81rem; color: var(--primary-ink);">@${escapeHtml(item.username)}</td>
             <td><span class="badge-role-tag">${escapeHtml(item.ures_tag)}</span></td>
-            <td>
-                <span style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(139, 92, 246, 0.15); color: #a78bfa; font-weight: 700; font-size: 0.82rem;">
-                    ${item.pocet_interviews}
-                </span>
-            </td>
-            <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: ${item.datum_interview ? '#34d399' : 'var(--text-dim)'};">
+            <td><span class="badge-role-tag accent">${item.pocet_interviews}</span></td>
+            <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: ${item.datum_interview ? 'var(--text-main)' : 'var(--text-dim)'};">
                 ${item.datum_interview ? escapeHtml(item.datum_interview) : 'Žiadny naplánovaný'}
             </td>
             <td style="font-size: 0.76rem; color: var(--text-dim);">${escapeHtml(item.updated_at)}</td>
@@ -624,26 +743,19 @@ function renderHrAdminTable(list) {
     `).join('');
 }
 
-// Vykreslenie enum vyhodnotenia
 function renderVyhodnotenieTable(list) {
     const tbody = document.getElementById('tbodyVyhodnotenie');
     if (!tbody) return;
     tbody.innerHTML = list.map(item => `
         <tr>
-            <td><span class="code-pill" style="color: #fff; font-weight: 700;">'${escapeHtml(item.kod)}'</span></td>
+            <td><span class="code-pill">'${escapeHtml(item.kod)}'</span></td>
             <td style="font-weight: 600;">${escapeHtml(item.nazov)}</td>
-            <td>
-                <span class="status-badge-enum status-${item.kod}">
-                    <span style="width: 6px; height: 6px; border-radius: 50%; background: ${item.farba};"></span>
-                    ${item.nazov}
-                </span>
-            </td>
+            <td><span class="status-badge-enum status-${escapeHtml(item.kod)}">${escapeHtml(item.nazov)}</span></td>
             <td style="color: var(--text-muted); font-size: 0.84rem;">${escapeHtml(item.popis)}</td>
         </tr>
     `).join('');
 }
 
-// Vykreslenie interview_analyza
 function renderAnalyzaTable(list) {
     const tbody = document.getElementById('tbodyAnalyza');
     if (!tbody) return;
@@ -655,9 +767,9 @@ function renderAnalyzaTable(list) {
     tbody.innerHTML = list.map(item => `
         <tr>
             <td><span class="code-pill">#${item.id}</span></td>
-            <td><span class="code-pill" style="color: #38bdf8;">FK: interview(#${item.interview_id})</span></td>
-            <td style="font-weight: 700; color: #34d399;">${item.skore_pozornosti ? item.skore_pozornosti.toFixed(1) + '%' : '0.0%'}</td>
-            <td><span class="badge-role-tag" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;">${escapeHtml(item.dominantna_emocia || 'neutrálna')}</span></td>
+            <td><span class="code-pill">interview(#${item.interview_id})</span></td>
+            <td style="font-weight: 700; color: var(--primary-ink);">${item.skore_pozornosti ? item.skore_pozornosti.toFixed(1) + ' %' : '0.0 %'}</td>
+            <td><span class="badge-role-tag">${escapeHtml(item.dominantna_emocia || 'neutrálna')}</span></td>
             <td>${item.pocet_vyplnovych_slov || 0}</td>
             <td><span class="status-badge-enum status-rozpracovane">${escapeHtml(item.stav_analyzy)}</span></td>
             <td style="font-size: 0.78rem; color: var(--text-dim);">${escapeHtml(item.vytvorene)}</td>
@@ -665,7 +777,6 @@ function renderAnalyzaTable(list) {
     `).join('');
 }
 
-// Vykreslenie audit_logs
 function renderAuditLogsTable(list) {
     const tbody = document.getElementById('tbodyAuditLogs');
     if (!tbody) return;
@@ -678,8 +789,8 @@ function renderAuditLogsTable(list) {
         <tr>
             <td><span class="code-pill">#${item.id}</span></td>
             <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--text-dim);">${escapeHtml(item.cas)}</td>
-            <td><span class="badge-role-tag" style="font-size: 0.7rem;">${escapeHtml(item.akcia)}</span></td>
-            <td style="font-weight: 600; color: #c4b5fd;">${escapeHtml(item.autor)}</td>
+            <td><span class="badge-role-tag">${escapeHtml(item.akcia)}</span></td>
+            <td style="font-weight: 600; color: var(--primary-ink);">${escapeHtml(item.autor)}</td>
             <td style="color: var(--text-muted); font-size: 0.82rem;">${escapeHtml(item.detaily)}</td>
         </tr>
     `).join('');
@@ -694,25 +805,21 @@ async function createInterview() {
     const respondentName = document.getElementById('intRespondentName').value.trim();
     const respondentEmail = document.getElementById('intRespondentEmail').value.trim();
 
-    const dateInput = document.getElementById('intDate');
-    const hourInput = document.getElementById('intTimeHour');
-    const minInput = document.getElementById('intTimeMinute');
-
-    let dateVal = dateInput ? dateInput.value : '';
-    let hourVal = hourInput ? hourInput.value : '10';
-    let minVal = minInput ? minInput.value : '00';
+    const dateVal = document.getElementById('intDate').value;
+    const hourVal = document.getElementById('intTimeHour').value;
+    const minVal = document.getElementById('intTimeMinute').value;
 
     if (!dateVal) {
-        alert('Zvoľte prosím dátum konania pohovoru.');
+        alert('Vyberte prosím dátum pohovoru!');
         return;
     }
 
     const datum = `${dateVal} ${hourVal}:${minVal}`;
     const targetDate = new Date(`${dateVal}T${hourVal}:${minVal}`);
-    const now = new Date();
+    const currentNow = new Date();
 
-    if (targetDate.getTime() < now.getTime() - 30000) {
-        alert('⚠️ Termín pohovoru nemôže byť nastavený do minulosti!\nVyberte prosím aktuálny alebo budúci dátum a čas v 24-hodinovom formáte.');
+    if (targetDate.getTime() < currentNow.getTime() - 30000) {
+        alert('Termín pohovoru nemôže byť nastavený do minulosti.\nVyberte prosím aktuálny alebo budúci dátum a čas v 24-hodinovom formáte.');
         return;
     }
 
@@ -724,9 +831,9 @@ async function createInterview() {
     const isSuper = currentUser && currentUser.ures_tag === 'SUPERADMIN';
     let hrId;
     if (isSuper) {
-        hrId = parseInt(document.getElementById('intHrSelect').value);
+        hrId = parseInt(document.getElementById('intHrSelect').value, 10);
     } else if (currentUser) {
-        hrId = currentUser.id; // Pre HR sa automaticky nastavuje jeho vlastné ID
+        hrId = currentUser.id;
     }
 
     if (customRoom) {
@@ -761,7 +868,6 @@ async function createInterview() {
 
         lastCreatedInterview = data;
 
-        // Zobrazenie výsledkového panelu
         const panel = document.getElementById('resultPanel');
         const urlInput = document.getElementById('resultUrl');
         const meta = document.getElementById('resultMeta');
@@ -773,14 +879,13 @@ async function createInterview() {
         document.getElementById('copyBtnText').textContent = 'Kopírovať odkaz';
 
         if (alertText) {
-            let alertHtml = `✉️ Automatická pozvánka s presným časom (<strong>${data.datum}</strong>) bola odoslaná na e-mail: <strong>${escapeHtml(respondentEmail)}</strong>.`;
+            let alertHtml = `Automatická pozvánka s termínom (<strong>${escapeHtml(data.datum)}</strong>) bola odoslaná na: <strong>${escapeHtml(respondentEmail)}</strong>.`;
             if (dalsieMaily) {
-                alertHtml += `<br>👥 Pozvánka bola odoslaná aj tímu / pozorovateľom: <strong>${escapeHtml(dalsieMaily)}</strong>.`;
+                alertHtml += `<br>Pozvánka bola odoslaná aj kolegom: <strong>${escapeHtml(dalsieMaily)}</strong>.`;
             }
             alertText.innerHTML = alertHtml;
         }
 
-        // Reset formulára
         document.getElementById('intTitle').value = '';
         document.getElementById('intRespondentName').value = '';
         document.getElementById('intRespondentEmail').value = '';
@@ -788,7 +893,6 @@ async function createInterview() {
         if (document.getElementById('intDalsieMaily')) document.getElementById('intDalsieMaily').value = '';
         document.getElementById('intCustomRoom').value = '';
 
-        // Aktualizácia dát a kalendára
         loadLiveDb();
     } catch (err) {
         alert('Chyba pri ukladaní do DB: ' + err.message);
@@ -826,7 +930,7 @@ async function createNewUser() {
             return;
         }
 
-        alert(`✅ Používateľ "${username}" (${role}) bol úspešne vytvorený a heslo zahashované v DB!`);
+        alert(`Používateľ "${username}" (${role}) bol úspešne vytvorený.`);
 
         document.getElementById('usrUsername').value = '';
         document.getElementById('usrPassword').value = '';
@@ -876,9 +980,9 @@ async function deleteInterview(id) {
 
 async function deleteUser(userId, username, role) {
     const isSuper = role === 'SUPERADMIN';
-    const warningMsg = isSuper 
-        ? `⚠️ POZOR: Používateľ "${username}" (ID: #${userId}) má rolu SUPERADMIN!\n\nNaozaj chcete tohto Superadmina natrvalo odstrániť z databázy?\n(Prípadné dohodnuté pohovory budú bezpečne prevedené pod vašu správu.)`
-        : `Naozaj chcete ako SUPERADMIN natrvalo odstrániť používateľa "${username}" (ID: #${userId}) z databázy?\n\n(Prípadné dohodnuté pohovory tohto používateľa budú automaticky prevedené pod vašu správu.)`;
+    const warningMsg = isSuper
+        ? `POZOR: Používateľ "${username}" (ID: #${userId}) má rolu SUPERADMIN.\n\nNaozaj chcete tohto Superadmina natrvalo odstrániť z databázy?\n(Existujúce pohovory budú prevedené pod vašu správu.)`
+        : `Naozaj chcete natrvalo odstrániť používateľa "${username}" (ID: #${userId}) z databázy?\n\n(Existujúce pohovory budú automaticky prevedené pod vašu správu.)`;
 
     if (!confirm(warningMsg)) return;
 
@@ -899,12 +1003,12 @@ async function deleteUser(userId, username, role) {
 }
 
 // -------------------------------------------------------------
-// POMOCNÉ FUNKCIE (UI, Tabs, Modals, Clipboard)
+// POMOCNÉ FUNKCIE (DB Taby, Modály, Clipboard)
 // -------------------------------------------------------------
 
 function switchDbTab(tabName) {
-    const tabs = document.querySelectorAll('.tab-btn');
-    const panes = document.querySelectorAll('.tab-pane');
+    const tabs = document.querySelectorAll('#dbExplorerCard .tab-btn');
+    const panes = document.querySelectorAll('#dbExplorerCard .tab-pane');
 
     tabs.forEach(t => t.classList.remove('active'));
     panes.forEach(p => p.classList.remove('active'));
@@ -931,7 +1035,7 @@ async function copyInterviewLink() {
     try {
         await navigator.clipboard.writeText(input.value);
         const txt = document.getElementById('copyBtnText');
-        txt.textContent = 'Skopírované do schránky!';
+        txt.textContent = 'Skopírované do schránky';
         setTimeout(() => txt.textContent = 'Kopírovať odkaz', 2000);
     } catch (e) {
         input.select();
@@ -992,11 +1096,9 @@ function exportDbJson() {
     dlAnchor.remove();
 }
 
-
 function escapeHtml(str) {
     if (str === null || str === undefined) return '';
     const d = document.createElement('div');
     d.textContent = String(str);
     return d.innerHTML;
 }
-

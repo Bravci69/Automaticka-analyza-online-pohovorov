@@ -2,6 +2,17 @@
 // HR Admin Konzola – Modály pozvánok, SMTP, presunu, zrušenia a tímu
 // =============================================================================
 
+function setModalStatusBox(statusBox, variant, message, isHtml = false) {
+    if (!statusBox) return;
+    statusBox.className = `modal-status-box ${variant || ''}`.trim();
+    statusBox.style.display = 'block';
+    if (isHtml) {
+        statusBox.innerHTML = message;
+    } else {
+        statusBox.textContent = message;
+    }
+}
+
 // -------------------------------------------------------------
 // POZVÁNKY A ICALENDAR (.ICS)
 // -------------------------------------------------------------
@@ -23,7 +34,6 @@ async function openInvitationModal(interviewId) {
         document.getElementById('invModalDatum').textContent = inv.formattedDatum || inv.datum;
         document.getElementById('invModalHr').textContent = inv.hrName;
 
-        // Nastavenie HTML obsahu v iframe
         const iframe = document.getElementById('invModalIframe');
         iframe.srcdoc = inv.html;
 
@@ -69,7 +79,7 @@ async function resendModalInvitation() {
         });
         const data = await res.json();
         if (res.ok) {
-            alert('✅ ' + (data.message || 'Pozvánka na pohovor bola úspešne opätovne odoslaná uchádzačovi!'));
+            alert(data.message || 'Pozvánka na pohovor bola úspešne opätovne odoslaná uchádzačovi.');
         } else {
             alert('Chyba pri odosielaní: ' + (data.error || 'Neznáma chyba'));
         }
@@ -91,9 +101,9 @@ async function sendInterviewReminder(interviewId) {
         });
         const data = await res.json();
         if (res.ok) {
-            alert('🔔 ' + (data.message || 'Pripomienka na online pohovor bola úspešne odoslaná!'));
-            if (typeof loadDatabaseLive === 'function') {
-                loadDatabaseLive();
+            alert(data.message || 'Pripomienka na online pohovor bola úspešne odoslaná.');
+            if (typeof loadLiveDb === 'function') {
+                loadLiveDb();
             }
         } else {
             const err = data.error || 'Neznáma chyba';
@@ -117,11 +127,12 @@ async function openEmailConfigModal(errorNotice, retryInterviewId) {
     if (!modal) return;
 
     if (errorNotice && statusBox) {
-        statusBox.style.display = 'block';
-        statusBox.style.background = 'rgba(239, 68, 68, 0.15)';
-        statusBox.style.border = '1px solid rgba(239, 68, 68, 0.3)';
-        statusBox.style.color = '#f87171';
-        statusBox.innerHTML = `<strong>⚠️ Google odmietol prihlásenie (BadCredentials):</strong><br>Google pre účet oncall.noreply@gmail.com vyžaduje namiesto bežného hesla 16-miestne <strong>Heslo aplikácie (App Password)</strong>. Získate ho na <a href="https://myaccount.google.com/apppasswords" target="_blank" style="color: #38bdf8; text-decoration: underline;">myaccount.google.com/apppasswords</a>.`;
+        setModalStatusBox(
+            statusBox,
+            'error',
+            `<strong>Google odmietol prihlásenie (BadCredentials):</strong><br>Google pre účet oncall.noreply@gmail.com vyžaduje namiesto bežného hesla 16-miestne <strong>Heslo aplikácie (App Password)</strong>. Získate ho na <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">myaccount.google.com/apppasswords</a>.`,
+            true
+        );
     } else if (statusBox) {
         statusBox.style.display = 'none';
     }
@@ -129,10 +140,8 @@ async function openEmailConfigModal(errorNotice, retryInterviewId) {
     try {
         const res = await fetch('/api/email/status');
         const data = await res.json();
-        if (data.ok) {
-            if (document.getElementById('smtpEmailInput')) {
-                document.getElementById('smtpEmailInput').value = data.user || 'oncall.noreply@gmail.com';
-            }
+        if (data.ok && document.getElementById('smtpEmailInput')) {
+            document.getElementById('smtpEmailInput').value = data.user || 'oncall.noreply@gmail.com';
         }
     } catch (_) {}
 
@@ -147,33 +156,18 @@ function closeEmailConfigModal() {
 
 async function testSmtpConnection() {
     const statusBox = document.getElementById('smtpStatusBox');
-    if (statusBox) {
-        statusBox.style.display = 'block';
-        statusBox.style.background = 'rgba(56, 189, 248, 0.1)';
-        statusBox.style.border = '1px solid rgba(56, 189, 248, 0.3)';
-        statusBox.style.color = '#38bdf8';
-        statusBox.innerHTML = '⏳ Overujem spojenie so serverom smtp.gmail.com...';
-    }
+    setModalStatusBox(statusBox, 'info', 'Overujem spojenie so serverom smtp.gmail.com...');
 
     try {
         const res = await fetch('/api/email/status');
         const data = await res.json();
         if (data.smtp && data.smtp.ok) {
-            statusBox.style.background = 'rgba(16, 185, 129, 0.15)';
-            statusBox.style.border = '1px solid rgba(16, 185, 129, 0.3)';
-            statusBox.style.color = '#34d399';
-            statusBox.innerHTML = '✅ SMTP spojenie a prihlasovacie údaje sú 100% overené a funkčné!';
+            setModalStatusBox(statusBox, 'success', 'SMTP spojenie a prihlasovacie údaje sú overené a funkčné.');
         } else {
-            statusBox.style.background = 'rgba(239, 68, 68, 0.15)';
-            statusBox.style.border = '1px solid rgba(239, 68, 68, 0.3)';
-            statusBox.style.color = '#f87171';
-            statusBox.innerHTML = `❌ Overenie zlyhalo: ${data.smtp?.error || 'Neznáma chyba'}`;
+            setModalStatusBox(statusBox, 'error', `Overenie zlyhalo: ${data.smtp?.error || 'Neznáma chyba'}`);
         }
     } catch (e) {
-        if (statusBox) {
-            statusBox.style.color = '#f87171';
-            statusBox.innerHTML = '❌ Chyba komunikácie so serverom: ' + e.message;
-        }
+        setModalStatusBox(statusBox, 'error', 'Chyba komunikácie so serverom: ' + e.message);
     }
 }
 
@@ -196,7 +190,7 @@ async function saveEmailConfig() {
 
         if (res.ok) {
             if (data.smtp && data.smtp.ok) {
-                alert('✅ ' + data.message);
+                alert(data.message);
                 closeEmailConfigModal();
                 if (pendingRetryInterviewId) {
                     const retryId = pendingRetryInterviewId;
@@ -204,7 +198,7 @@ async function saveEmailConfig() {
                     sendInterviewReminder(retryId);
                 }
             } else {
-                alert('⚠️ ' + data.message);
+                alert(data.message);
                 testSmtpConnection();
             }
         } else {
@@ -215,9 +209,8 @@ async function saveEmailConfig() {
     }
 }
 
-
 // -------------------------------------------------------------
-// PRESUNUTIE A ZRUŠENIE POHOVORU (Reschedule & Cancel Modals)
+// PRESUNUTIE A ZRUŠENIE POHOVORU
 // -------------------------------------------------------------
 
 function findInterviewById(id) {
@@ -236,23 +229,6 @@ function openRescheduleModal(id) {
     document.getElementById('rescheduleModalJob').textContent = item.titul_pozicia || 'Pohovor';
     document.getElementById('rescheduleModalCandidate').textContent = `${item.meno_respondenta} (${item.mail_respondenta})`;
     document.getElementById('rescheduleModalCurrentDate').textContent = item.datum;
-
-    const now = new Date();
-    const todayStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-
-    const parts = (item.datum || '').split(' ');
-    const dPart = parts[0] || todayStr;
-    const tPart = parts[1] || '10:00';
-    const [hPart, mPart] = tPart.split(':');
-
-    const dateInput = document.getElementById('rescheduleDate');
-    if (dateInput) {
-        dateInput.min = todayStr; // Fyzický zákaz výberu minulých dní
-        dateInput.value = dPart >= todayStr ? dPart : todayStr;
-    }
-
-    setTimePickerValues('reschedule', parseInt(hPart || '10', 10) || 0, parseInt(mPart || '0', 10) || 0);
-
     document.getElementById('rescheduleReasonInput').value = '';
     document.getElementById('rescheduleNotifyCandidate').checked = true;
 
@@ -260,6 +236,21 @@ function openRescheduleModal(id) {
     statusBox.style.display = 'none';
     statusBox.textContent = '';
 
+    const parts = item.datum.split(' ');
+    const dStr = parts[0] || '';
+    const tStr = parts[1] ? parts[1].substring(0, 5) : '10:00';
+    const [hStr, mStr] = tStr.split(':');
+
+    const nowObj = new Date();
+    const minToday = `${nowObj.getFullYear()}-${String(nowObj.getMonth() + 1).padStart(2, '0')}-${String(nowObj.getDate()).padStart(2, '0')}`;
+
+    const rDate = document.getElementById('rescheduleDate');
+    if (rDate) {
+        rDate.min = minToday;
+        rDate.value = dStr >= minToday ? dStr : minToday;
+    }
+
+    setTimePickerValues('reschedule', parseInt(hStr || '10', 10), parseInt(mStr || '0', 10));
     document.getElementById('rescheduleModal').classList.add('active');
 }
 
@@ -269,43 +260,33 @@ function closeRescheduleModal() {
 
 async function submitRescheduleInterview() {
     const id = document.getElementById('rescheduleInterviewId').value;
-    const dateInput = document.getElementById('rescheduleDate');
-    const hourInput = document.getElementById('rescheduleHour');
-    const minInput = document.getElementById('rescheduleMinute');
+    const rDate = document.getElementById('rescheduleDate').value;
+    const rHour = document.getElementById('rescheduleHour').value;
+    const rMin = document.getElementById('rescheduleMinute').value;
 
-    const dateVal = dateInput ? dateInput.value : '';
-    const hourVal = hourInput ? hourInput.value : '10';
-    const minVal = minInput ? minInput.value : '00';
-    const reason = document.getElementById('rescheduleReasonInput').value.trim();
-    const notifyCandidate = document.getElementById('rescheduleNotifyCandidate').checked;
-
-    if (!dateVal) {
-        alert('Zadajte prosím nový dátum pohovoru.');
+    if (!rDate) {
+        alert('Vyberte prosím nový dátum pohovoru!');
         return;
     }
 
-    const cleanDatum = `${dateVal} ${hourVal}:${minVal}`;
-    const targetDate = new Date(`${dateVal}T${hourVal}:${minVal}`);
-    const now = new Date();
+    const cleanDatum = `${rDate} ${rHour}:${rMin}`;
+    const reason = document.getElementById('rescheduleReasonInput').value.trim();
+    const notifyCandidate = document.getElementById('rescheduleNotifyCandidate').checked;
+
+    const nowObj = new Date();
+    const targetDate = new Date(`${rDate}T${rHour}:${rMin}`);
 
     const statusBox = document.getElementById('rescheduleStatusBox');
     const btn = document.getElementById('btnConfirmReschedule');
 
-    if (targetDate.getTime() < now.getTime() - 30000) {
-        statusBox.style.display = 'block';
-        statusBox.style.background = 'rgba(239, 68, 68, 0.15)';
-        statusBox.style.color = '#f87171';
-        statusBox.textContent = '❌ Nový termín pohovoru nemôže byť v minulosti! Vyberte prosím budúci dátum a čas (24-hodinový formát).';
+    if (targetDate.getTime() < nowObj.getTime() - 30000) {
+        setModalStatusBox(statusBox, 'error', 'Nový termín pohovoru nemôže byť v minulosti. Vyberte prosím budúci dátum a čas (24-hodinový formát).');
         return;
     }
 
     btn.disabled = true;
     btn.textContent = 'Presúvam...';
-
-    statusBox.style.display = 'block';
-    statusBox.style.background = 'rgba(56, 189, 248, 0.15)';
-    statusBox.style.color = '#38bdf8';
-    statusBox.textContent = 'Aktualizujem termín pohovoru v databáze a generujem aktualizáciu...';
+    setModalStatusBox(statusBox, 'info', 'Aktualizujem termín pohovoru v databáze...');
 
     try {
         const res = await fetch(`/api/interviews/${id}/reschedule`, {
@@ -324,21 +305,16 @@ async function submitRescheduleInterview() {
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Zlyhal presun pohovoru.');
 
-        statusBox.style.background = 'rgba(16, 185, 129, 0.15)';
-        statusBox.style.color = '#34d399';
-        statusBox.textContent = '✅ ' + (data.message || 'Pohovor bol úspešne presunutý!');
-
+        setModalStatusBox(statusBox, 'success', data.message || 'Pohovor bol úspešne presunutý.');
         loadLiveDb();
 
         setTimeout(() => {
             closeRescheduleModal();
             btn.disabled = false;
             btn.textContent = 'Potvrdiť nový termín';
-        }, 1200);
+        }, 1000);
     } catch (err) {
-        statusBox.style.background = 'rgba(239, 68, 68, 0.15)';
-        statusBox.style.color = '#f87171';
-        statusBox.textContent = '❌ Chyba: ' + err.message;
+        setModalStatusBox(statusBox, 'error', 'Chyba: ' + err.message);
         btn.disabled = false;
         btn.textContent = 'Potvrdiť nový termín';
     }
@@ -379,10 +355,7 @@ async function submitCancelInterview() {
     btn.disabled = true;
     btn.textContent = 'Ruším pohovor...';
 
-    statusBox.style.display = 'block';
-    statusBox.style.background = 'rgba(239, 68, 68, 0.15)';
-    statusBox.style.color = '#f87171';
-    statusBox.textContent = 'Ruším pohovor v databáze a odosielam storno e-mail...';
+    setModalStatusBox(statusBox, 'info', 'Ruším pohovor v databáze a odosielam storno e-mail...');
 
     try {
         const res = await fetch(`/api/interviews/${id}/cancel`, {
@@ -400,28 +373,23 @@ async function submitCancelInterview() {
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Zlyhalo zrušenie pohovoru.');
 
-        statusBox.style.background = 'rgba(16, 185, 129, 0.15)';
-        statusBox.style.color = '#34d399';
-        statusBox.textContent = '✅ ' + (data.message || 'Pohovor bol úspešne zrušený!');
-
+        setModalStatusBox(statusBox, 'success', data.message || 'Pohovor bol úspešne zrušený.');
         loadLiveDb();
 
         setTimeout(() => {
             closeCancelInterviewModal();
             btn.disabled = false;
-            btn.textContent = 'Potvrdiť zrušenie pohovoru';
-        }, 1200);
+            btn.textContent = 'Potvrdiť zrušenie';
+        }, 1000);
     } catch (err) {
-        statusBox.style.background = 'rgba(239, 68, 68, 0.15)';
-        statusBox.style.color = '#f87171';
-        statusBox.textContent = '❌ Chyba: ' + err.message;
+        setModalStatusBox(statusBox, 'error', 'Chyba: ' + err.message);
         btn.disabled = false;
-        btn.textContent = 'Potvrdiť zrušenie pohovoru';
+        btn.textContent = 'Potvrdiť zrušenie';
     }
 }
 
 // -------------------------------------------------------------
-// LOGIKA MODALU: Pozvať kolegu / teamleadera na pohovor
+// POZVÁNKA KOLEGU / TEAMLEADERA
 // -------------------------------------------------------------
 
 let currentColleagueInterviewId = null;
@@ -435,25 +403,13 @@ function toggleColleagueTargetType(type) {
 
     const secHr = document.getElementById('sectionColleagueHr');
     const secCustom = document.getElementById('sectionColleagueCustom');
-    if (secHr) secHr.style.display = isHr ? 'block' : 'none';
-    if (secCustom) secCustom.style.display = isHr ? 'none' : 'block';
+    if (secHr) secHr.style.display = isHr ? 'flex' : 'none';
+    if (secCustom) secCustom.style.display = isHr ? 'none' : 'flex';
 
     const hrLabel = document.getElementById('optColleagueHrLabel');
     const customLabel = document.getElementById('optColleagueCustomLabel');
-
-    if (hrLabel && customLabel) {
-        if (isHr) {
-            hrLabel.style.background = 'rgba(124, 58, 237, 0.15)';
-            hrLabel.style.border = '2px solid #7c3aed';
-            customLabel.style.background = 'var(--bg-surface)';
-            customLabel.style.border = '1px solid var(--border-subtle)';
-        } else {
-            customLabel.style.background = 'rgba(124, 58, 237, 0.15)';
-            customLabel.style.border = '2px solid #7c3aed';
-            hrLabel.style.background = 'var(--bg-surface)';
-            hrLabel.style.border = '1px solid var(--border-subtle)';
-        }
-    }
+    if (hrLabel) hrLabel.classList.toggle('active', isHr);
+    if (customLabel) customLabel.classList.toggle('active', !isHr);
 }
 
 function populateColleagueSelect() {
@@ -465,7 +421,6 @@ function populateColleagueSelect() {
     const validUsers = users.filter(u => {
         if (!u.mail) return false;
         if (!((u.meno && u.meno.trim()) || (u.priezvisko && u.priezvisko.trim()))) return false;
-        // Vylúčiť aktuálne prihláseného používateľa (nemôže pozvať samého seba)
         if (currentUser) {
             if (currentUser.id && u.id === currentUser.id) return false;
             if (currentUser.username && u.username === currentUser.username) return false;
@@ -505,10 +460,9 @@ function checkColleagueSelfEmail() {
     if (typedEmails.includes(myMail)) {
         warning.style.display = 'block';
         return true;
-    } else {
-        warning.style.display = 'none';
-        return false;
     }
+    warning.style.display = 'none';
+    return false;
 }
 
 function onColleagueUserSelected(email) {
@@ -528,12 +482,12 @@ function onColleagueUserSelected(email) {
     box.innerHTML = `
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
             <div>
-                <strong style="color: #fff;">${name}</strong> 
-                <span style="color: var(--text-dim); font-size: 0.75rem;">(@${username})</span>
+                <strong style="color: var(--text-main);">${escapeHtml(name)}</strong>
+                <span style="color: var(--text-dim); font-size: 0.75rem;">(@${escapeHtml(username)})</span>
             </div>
-            <span class="badge-role-tag" style="background: rgba(124, 58, 237, 0.2); color: #c4b5fd;">${role}</span>
+            <span class="badge-role-tag accent">${escapeHtml(role)}</span>
         </div>
-        <div style="margin-top: 4px; color: #38bdf8; font-size: 0.76rem;">✉️ ${escapeHtml(email)}</div>
+        <div style="margin-top: 4px; color: var(--primary-ink); font-size: 0.78rem;">${escapeHtml(email)}</div>
     `;
 }
 
@@ -569,7 +523,7 @@ function openInviteColleagueModal(interviewId) {
     if (selfWarn) selfWarn.style.display = 'none';
 
     const noteInput = document.getElementById('colleagueNoteInput');
-    if (noteInput) noteInput.value = 'Pozorovateľ / Team Leader – účasť na technickom pohovore a počúvanie';
+    if (noteInput) noteInput.value = 'Pozorovateľ / Team Leader – účasť na technickom pohovore';
 
     const statusBox = document.getElementById('colleagueStatusBox');
     if (statusBox) {
@@ -580,13 +534,7 @@ function openInviteColleagueModal(interviewId) {
     const btnConfirm = document.getElementById('btnConfirmSendColleague');
     if (btnConfirm) {
         btnConfirm.disabled = false;
-        btnConfirm.innerHTML = `
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="22" y1="2" x2="11" y2="13"/>
-                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
-            </svg>
-            Odoslať pozvánku e-mailom
-        `;
+        btnConfirm.textContent = 'Odoslať pozvánku';
     }
 
     document.getElementById('inviteColleagueModal').classList.add('active');
@@ -608,6 +556,8 @@ function openInviteColleagueFromModal() {
 async function submitInviteColleague() {
     if (!currentColleagueInterviewId) return;
 
+    const statusBox = document.getElementById('colleagueStatusBox');
+    const btnConfirm = document.getElementById('btnConfirmSendColleague');
     const isHrTarget = document.getElementById('optColleagueHr')?.checked;
     let emails = '';
     let role = 'Pozorovateľ / Člen tímu';
@@ -634,25 +584,18 @@ async function submitInviteColleague() {
         role = 'Team Leader / Pozorovateľ';
     }
 
-    // Kontrola: používateľ nemôže pozvať samého seba
     if (currentUser && currentUser.mail) {
         const myMail = currentUser.mail.trim().toLowerCase();
         const inputEmails = emails.split(/[,;\s]+/).map(e => e.trim().toLowerCase()).filter(Boolean);
         if (inputEmails.includes(myMail)) {
-            alert('Nemôžete pozvať samého seba na pohovor!');
+            alert('Nemôžete pozvať samého seba na pohovor.');
             if (!isHrTarget) {
                 const emailInput = document.getElementById('colleagueEmailInput');
                 if (emailInput) emailInput.focus();
                 const warning = document.getElementById('colleagueSelfEmailWarning');
                 if (warning) warning.style.display = 'block';
             }
-            if (statusBox) {
-                statusBox.style.display = 'block';
-                statusBox.style.background = 'rgba(239, 68, 68, 0.15)';
-                statusBox.style.color = '#f87171';
-                statusBox.style.border = '1px solid rgba(239, 68, 68, 0.3)';
-                statusBox.textContent = '❌ Nemôžete pozvať samého seba na pohovor (zadaná vaša vlastná e-mailová adresa).';
-            }
+            setModalStatusBox(statusBox, 'error', 'Nemôžete pozvať samého seba na pohovor (zadaná vaša vlastná adresa).');
             return;
         }
     }
@@ -661,21 +604,11 @@ async function submitInviteColleague() {
     const note = noteInput ? noteInput.value.trim() : '';
     const saveToDb = document.getElementById('colleagueSaveToDb') ? document.getElementById('colleagueSaveToDb').checked : true;
 
-    const statusBox = document.getElementById('colleagueStatusBox');
-    const btnConfirm = document.getElementById('btnConfirmSendColleague');
-
     if (btnConfirm) {
         btnConfirm.disabled = true;
-        btnConfirm.innerHTML = '⏳ Odosielam pozvánku...';
+        btnConfirm.textContent = 'Odosielam pozvánku...';
     }
-
-    if (statusBox) {
-        statusBox.style.display = 'block';
-        statusBox.style.background = 'rgba(56, 189, 248, 0.15)';
-        statusBox.style.color = '#38bdf8';
-        statusBox.style.border = '1px solid rgba(56, 189, 248, 0.3)';
-        statusBox.textContent = 'Odosielam e-mail cez SMTP server na zadané adresy...';
-    }
+    setModalStatusBox(statusBox, 'info', 'Odosielam e-mail cez SMTP server na zadané adresy...');
 
     try {
         const res = await fetch(`/api/interviews/${currentColleagueInterviewId}/invite-colleague`, {
@@ -697,36 +630,18 @@ async function submitInviteColleague() {
             throw new Error(data.error || 'Zlyhalo odoslanie pozvánky.');
         }
 
-        if (statusBox) {
-            statusBox.style.background = 'rgba(16, 185, 129, 0.15)';
-            statusBox.style.color = '#34d399';
-            statusBox.style.border = '1px solid rgba(16, 185, 129, 0.3)';
-            statusBox.textContent = `✅ ${data.message || 'Pozvánka úspešne odoslaná!'}`;
-        }
-
-        alert(`✅ Pozvánka na online pohovor bola úspešne odoslaná zamestnancovi:\n${data.sentTo.join(', ')}`);
+        setModalStatusBox(statusBox, 'success', data.message || 'Pozvánka bola úspešne odoslaná.');
+        alert(`Pozvánka na online pohovor bola úspešne odoslaná na:\n${data.sentTo.join(', ')}`);
         setTimeout(() => {
             closeInviteColleagueModal();
             loadLiveDb();
-        }, 1000);
+        }, 900);
     } catch (err) {
-        if (statusBox) {
-            statusBox.style.background = 'rgba(239, 68, 68, 0.15)';
-            statusBox.style.color = '#f87171';
-            statusBox.style.border = '1px solid rgba(239, 68, 68, 0.3)';
-            statusBox.textContent = `Chyba: ${err.message}`;
-        }
+        setModalStatusBox(statusBox, 'error', `Chyba: ${err.message}`);
         alert(`Chyba pri odosielaní pozvánky: ${err.message}`);
         if (btnConfirm) {
             btnConfirm.disabled = false;
-            btnConfirm.innerHTML = `
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="22" y1="2" x2="11" y2="13"/>
-                    <polygon points="22 2 15 22 11 13 2 9 22 2"/>
-                </svg>
-                Odoslať pozvánku e-mailom
-            `;
+            btnConfirm.textContent = 'Odoslať pozvánku';
         }
     }
 }
-
