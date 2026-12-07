@@ -276,25 +276,6 @@
     box-shadow: 0 10px 26px -12px var(--primary-border);
 }
 
-.step-num {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: var(--primary-ink);
-    display: inline-flex;
-    align-items: center;
-    width: fit-content;
-    padding: 2px 0;
-    border-radius: 6px;
-    transition: background-color 0.2s ease, color 0.2s ease, padding 0.2s ease;
-}
-
-.step-card:hover .step-num {
-    background: var(--primary);
-    color: var(--on-primary);
-    padding: 2px 8px;
-}
-
 .step-card h3 {
     font-size: 0.96rem;
     font-weight: 700;
