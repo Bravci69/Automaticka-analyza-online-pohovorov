@@ -244,14 +244,14 @@
 
             <aside class="card candidate-side-card">
                 <h2>Účet a správa pohovorov</h2>
-                <p>Ak máte v systéme bežný používateľský účet (USER), HR profil alebo účet správcu systému, prihláste sa.</p>
+                <p>Ak máte v systéme používateľský účet, HR profil alebo účet správcu systému, prihláste sa.</p>
 
                 <div class="candidate-side-actions">
                     <button type="button" class="btn-primary" onclick="openLoginModal('login')">
                         Prihlásiť sa
                     </button>
                     <button type="button" class="btn-secondary" onclick="openLoginModal('register')">
-                        Vytvoriť účet (USER)
+                        Vytvoriť účet
                     </button>
                 </div>
 
@@ -893,7 +893,7 @@
 
             <div class="auth-tabs" role="tablist">
                 <button type="button" class="auth-tab-btn active" id="authTabLogin" onclick="switchAuthTab('login')">Prihlásenie</button>
-                <button type="button" class="auth-tab-btn" id="authTabRegister" onclick="switchAuthTab('register')">Registrácia (USER)</button>
+                <button type="button" class="auth-tab-btn" id="authTabRegister" onclick="switchAuthTab('register')">Registrácia</button>
             </div>
 
             <form id="loginForm" onsubmit="event.preventDefault(); doLogin();">
@@ -941,7 +941,7 @@
 
                 <div id="registerError" class="modal-inline-error" style="display: none;"></div>
 
-                <button type="submit" class="btn-primary" style="width: 100%;">Vytvoriť bežný účet (USER)</button>
+                <button type="submit" class="btn-primary" style="width: 100%;">Vytvoriť účet</button>
             </form>
         </div>
     </div>

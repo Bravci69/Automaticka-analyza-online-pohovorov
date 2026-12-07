@@ -492,7 +492,7 @@ function switchAuthTab(tabName) {
     if (loginErr) loginErr.style.display = 'none';
     if (regErr) regErr.style.display = 'none';
 
-    if (titleEl) titleEl.textContent = isReg ? 'Vytvorenie bežného účtu (USER)' : 'Prihlásenie do účtu';
+    if (titleEl) titleEl.textContent = isReg ? 'Vytvorenie účtu' : 'Prihlásenie do účtu';
     if (subEl) {
         subEl.textContent = isReg
             ? 'Bežný účet uchádzača bez prístupu k internej HR správe.'
