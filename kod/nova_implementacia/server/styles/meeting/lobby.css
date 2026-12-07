@@ -1,0 +1,233 @@
+/* =============================================================================
+   Lobby pred videohovorom (náhľad kamery a pripájací formulár)
+   ============================================================================= */
+
+body.page-meeting {
+    background-color: var(--bg-canvas);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.lobby-view {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: var(--bg-canvas);
+}
+
+.lobby-view.hidden {
+    display: none;
+}
+
+.lobby-main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 20px;
+}
+
+.lobby-card {
+    width: 100%;
+    max-width: 880px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    overflow: hidden;
+    box-shadow: var(--shadow-elevated);
+}
+
+.preview-pane {
+    background: #0b0b0e;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px solid var(--border-subtle);
+    min-height: 400px;
+}
+
+.preview-video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transform: scaleX(-1);
+}
+
+.preview-placeholder {
+    position: absolute;
+    inset: 0;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #b0b0ba;
+    font-size: 0.86rem;
+    text-align: center;
+}
+
+.cam-err-title {
+    font-weight: 700;
+    color: #f4f4f5;
+    margin-top: 4px;
+}
+
+.cam-err-desc {
+    font-size: 0.78rem;
+    color: #b0b0ba;
+    max-width: 260px;
+    line-height: 1.45;
+}
+
+.cam-err-msg {
+    font-size: 0.78rem;
+    color: #f87171;
+    max-width: 260px;
+    line-height: 1.45;
+}
+
+.cam-err-https-btn {
+    margin-top: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--primary);
+    color: var(--on-primary);
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: background-color 0.15s ease;
+}
+
+.cam-err-https-btn:hover {
+    background: var(--primary-hover);
+}
+
+.preview-controls {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(20, 20, 25, 0.86);
+    backdrop-filter: blur(10px);
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.ctrl-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #f4f4f5;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ctrl-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.ctrl-btn.off {
+    background: var(--status-danger);
+    border-color: var(--status-danger);
+    color: #ffffff;
+}
+
+.form-pane {
+    padding: 28px 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.room-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-border);
+    padding: 5px 11px;
+    border-radius: var(--radius-sm);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--primary-ink);
+    margin-bottom: 14px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.room-tag:hover {
+    border-color: var(--primary);
+}
+
+.form-title {
+    font-size: 1.38rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 18px;
+    letter-spacing: -0.02em;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+}
+
+.input-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.btn-join-call {
+    width: 100%;
+    padding: 12px 20px;
+    font-size: 0.92rem;
+}
+
+.lobby-compliance-row {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.lobby-compliance-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}

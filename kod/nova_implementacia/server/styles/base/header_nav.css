@@ -1,0 +1,178 @@
+/* =============================================================================
+   Zdieľaná horná SaaS hlavička, navigácia a prepínač témy
+   ============================================================================= */
+
+.app-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    width: 100%;
+    height: 58px;
+    background: var(--header-bg);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.saas-header-inner {
+    max-width: 1360px;
+    height: 100%;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.brand-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: inherit;
+    min-width: 0;
+}
+
+.brand-logo {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.brand-logo-img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    border-radius: inherit;
+}
+
+.brand-text {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.brand-title {
+    font-size: 0.98rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--text-main);
+    white-space: nowrap;
+}
+
+.app-header svg,
+.app-footer svg,
+.btn-icon svg,
+.btn-primary svg,
+.btn-secondary svg,
+.saas-nav-link svg,
+.action-dropdown-item svg,
+.card svg,
+.legal-modal-top svg {
+    stroke-width: 2.25;
+}
+
+.saas-nav-track {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+}
+
+.saas-nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.saas-nav-link:hover {
+    color: var(--text-main);
+}
+
+.saas-nav-link.active {
+    background: var(--bg-surface);
+    color: var(--text-main);
+    border-color: var(--border-subtle);
+    box-shadow: 0 1px 2px rgba(24, 24, 27, 0.06);
+}
+
+.saas-nav-link.active svg {
+    color: var(--primary-ink);
+}
+
+.saas-header-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.saas-icon-btn,
+.theme-toggle-btn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-main);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.saas-icon-btn:hover,
+.theme-toggle-btn:hover {
+    background: var(--bg-elevated);
+    border-color: var(--border-subtle);
+    color: var(--text-main);
+}
+
+.saas-icon-btn.active {
+    background: var(--primary-soft);
+    border-color: var(--primary-border);
+    color: var(--primary-ink);
+}
+
+.login-brand-logo {
+    width: 48px;
+    height: 48px;
+    display: block;
+    margin: 0 auto 14px;
+    border-radius: 12px;
+}
+
+.kbd-hint {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    line-height: 1.2;
+}
