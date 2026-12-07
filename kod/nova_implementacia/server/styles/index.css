@@ -29,19 +29,6 @@
     gap: 16px;
 }
 
-.hero-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: var(--primary-soft);
-    border: 1px solid var(--primary-border);
-    color: var(--primary-ink);
-    font-size: 0.74rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-}
-
 .hero-copy h1 {
     font-size: 2.25rem;
     font-weight: 800;
@@ -117,26 +104,6 @@
     font-size: 0.84rem;
     font-weight: 700;
     color: var(--text-main);
-}
-
-.preview-live-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: var(--status-success-bg);
-    border: 1px solid var(--status-success-border);
-    color: var(--status-success);
-    font-size: 0.72rem;
-    font-weight: 700;
-}
-
-.preview-live-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--status-success);
 }
 
 .preview-module-list {
