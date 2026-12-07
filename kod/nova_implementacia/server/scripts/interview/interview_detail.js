@@ -100,10 +100,12 @@ function renderUserBadge(user) {
     const el = document.getElementById('detailUserBadge');
     if (!el || !user) return;
     const isSuper = user.ures_tag === 'SUPERADMIN';
+    const initials = ((user.meno && user.meno[0]) || 'U') + ((user.priezvisko && user.priezvisko[0]) || '');
     el.innerHTML = `
-        <div class="auth-user-pill">
-            <span class="badge-role-tag ${isSuper ? 'accent' : ''}">${escapeHtml(user.ures_tag)}</span>
-            <span style="font-weight: 600;">${escapeHtml(user.meno)} ${escapeHtml(user.priezvisko)}</span>
+        <div class="auth-user-pill" title="${escapeHtml(user.meno)} ${escapeHtml(user.priezvisko)} (${escapeHtml(user.ures_tag)})">
+            <span class="auth-user-avatar">${escapeHtml(initials)}</span>
+            <span style="font-weight: 600;">${escapeHtml(user.meno)}</span>
+            <span class="badge-role-tag ${isSuper ? 'accent' : ''}">${escapeHtml(isSuper ? 'ADMIN' : 'HR')}</span>
         </div>
     `;
 }
@@ -137,6 +139,8 @@ function renderInterviewDetail(data) {
     document.title = `${interview.meno_respondenta} · ${interview.titul_pozicia || 'Pohovor'} | Detail`;
 
     document.getElementById('detailIdBadge').textContent = `ID #${interview.id}`;
+    const crumbEl = document.getElementById('detailBreadcrumbPill');
+    if (crumbEl) crumbEl.textContent = `#${interview.id}`;
     document.getElementById('detailRoomBadge').textContent = interview.room_id;
     document.getElementById('detailJobTitle').textContent = interview.titul_pozicia || 'Online pohovor';
     document.getElementById('detailCandidateName').textContent = interview.meno_respondenta;
@@ -378,9 +382,13 @@ function joinInterviewAsStaff() {
 async function copyDetailMeetingLink() {
     if (!detailData?.interview?.room_id) return;
     const url = `${window.location.origin}/meeting/${encodeURIComponent(detailData.interview.room_id)}`;
+    const hint = document.getElementById('detailActionHint');
     try {
         await navigator.clipboard.writeText(url);
-        alert('Odkaz na stretnutie pre uchádzača bol skopírovaný do schránky.');
+        if (hint) {
+            hint.textContent = 'Odkaz skopírovaný';
+            setTimeout(() => { hint.textContent = ''; }, 2200);
+        }
     } catch (_) {
         prompt('Skopírujte odkaz ručne:', url);
     }

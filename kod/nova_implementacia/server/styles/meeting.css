@@ -17,9 +17,8 @@ body.page-meeting {
 .lobby-view {
     flex: 1;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 28px 20px;
+    flex-direction: column;
+    min-height: 100vh;
     background: var(--bg-canvas);
 }
 
@@ -27,9 +26,17 @@ body.page-meeting {
     display: none;
 }
 
+.lobby-main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 20px;
+}
+
 .lobby-card {
     width: 100%;
-    max-width: 900px;
+    max-width: 880px;
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-lg);
@@ -152,25 +159,11 @@ body.page-meeting {
 
 /* Pravá strana: Formulár na pripojenie */
 .form-pane {
-    padding: 28px 32px;
+    padding: 28px 30px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: 20px;
-}
-
-.lobby-brand-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 20px;
-}
-
-.theme-toggle-compact {
-    padding: 7px 10px;
-    min-width: 36px;
-    justify-content: center;
 }
 
 .room-tag {
@@ -185,26 +178,24 @@ body.page-meeting {
     font-size: 0.78rem;
     font-weight: 600;
     color: var(--primary-ink);
-    margin-bottom: 16px;
+    margin-bottom: 14px;
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    cursor: pointer;
+}
+
+.room-tag:hover {
+    border-color: var(--primary);
 }
 
 .form-title {
-    font-size: 1.4rem;
-    font-weight: 800;
+    font-size: 1.38rem;
+    font-weight: 700;
     color: var(--text-main);
-    margin-bottom: 8px;
+    margin-bottom: 18px;
     letter-spacing: -0.02em;
-}
-
-.form-desc {
-    font-size: 0.88rem;
-    color: var(--text-muted);
-    line-height: 1.5;
-    margin-bottom: 20px;
 }
 
 .input-group {
@@ -215,33 +206,43 @@ body.page-meeting {
 }
 
 .input-label {
-    font-size: 0.76rem;
-    font-weight: 700;
+    font-size: 0.78rem;
+    font-weight: 600;
     color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
 }
 
 .btn-join-call {
     width: 100%;
     padding: 12px 20px;
-    font-size: 0.94rem;
+    font-size: 0.92rem;
 }
 
-.privacy-hint {
+.lobby-compliance-row {
     margin-top: 14px;
-    font-size: 0.76rem;
-    color: var(--text-muted);
-    line-height: 1.45;
     display: flex;
-    align-items: flex-start;
-    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
 }
 
-.privacy-hint svg {
-    flex-shrink: 0;
-    margin-top: 2px;
-    color: var(--text-dim);
+.lobby-compliance-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.lobby-compliance-chip:hover {
+    border-color: var(--primary-border);
+    color: var(--primary-ink);
 }
 
 /* ========================================================================== */
@@ -280,34 +281,21 @@ body.page-meeting {
     gap: 10px;
 }
 
-.call-brand {
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: var(--text-main);
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-}
-
-.call-brand-logo {
-    width: 26px;
-    height: 26px;
-    border-radius: 7px;
-    display: block;
-    flex-shrink: 0;
-    border: 1px solid var(--border-subtle);
-}
-
 .session-id-chip {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     font-weight: 600;
     background: var(--bg-elevated);
     border: 1px solid var(--border-subtle);
     padding: 4px 10px;
     border-radius: var(--radius-sm);
     color: var(--text-muted);
+    cursor: pointer;
+}
+
+.session-id-chip:hover {
+    border-color: var(--border-strong);
+    color: var(--text-main);
 }
 
 .header-center {
@@ -814,7 +802,7 @@ body.page-meeting {
         padding: 24px 20px;
     }
 
-    .call-brand span {
+    .call-header .brand-title {
         display: none;
     }
 

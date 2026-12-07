@@ -20,243 +20,249 @@
 </head>
 
 <body class="page-admin">
-    <!-- Mobilná horná lišta -->
-    <header class="app-header mobile-admin-bar">
-        <div class="mobile-bar-inner">
-            <button type="button" class="btn-icon" onclick="toggleMobileSidebar()" aria-label="Otvoriť navigáciu">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="3" x2="21" y1="6" y2="6"/>
-                    <line x1="3" x2="21" y1="12" y2="12"/>
-                    <line x1="3" x2="21" y1="18" y2="18"/>
-                </svg>
-            </button>
-            <a href="/" class="brand-group">
-                <div class="brand-logo">
-                    <img src="/assets/logo.svg" alt="Analýza Pohovorov logo" class="brand-logo-img" width="32" height="32">
-                </div>
-                <span class="brand-title">HR Konzola</span>
-            </a>
-            <button type="button" class="theme-toggle-btn" data-theme-toggle onclick="toggleTheme()">
-                <span data-theme-icon></span>
-            </button>
-        </div>
-    </header>
-
-    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleMobileSidebar(false)"></div>
-
-    <div class="admin-shell">
-        <!-- Ľavý bočný panel (Sidebar navigácia) -->
-        <aside class="admin-sidebar" id="adminSidebar">
-            <div class="sidebar-top">
+    <!-- Moderná horná SaaS navigácia -->
+    <header class="app-header">
+        <div class="saas-header-inner">
+            <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+                <button type="button" class="saas-icon-btn mobile-menu-trigger" onclick="toggleMobileSidebar()" title="Navigácia" aria-label="Otvoriť navigáciu">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="3" x2="21" y1="6" y2="6"/>
+                        <line x1="3" x2="21" y1="12" y2="12"/>
+                        <line x1="3" x2="21" y1="18" y2="18"/>
+                    </svg>
+                </button>
                 <a href="/" class="brand-group">
                     <div class="brand-logo">
-                        <img src="/assets/logo.svg" alt="Analýza Pohovorov logo" class="brand-logo-img" width="36" height="36">
+                        <img src="/assets/logo.svg" alt="Analýza Pohovorov logo" class="brand-logo-img" width="28" height="28">
                     </div>
                     <div class="brand-text">
                         <span class="brand-title">Analýza Pohovorov</span>
-                        <span class="brand-meta">FIIT STU · HR Portál</span>
+                        <span class="brand-context-pill" id="headerRoleContextPill">HR Konzola</span>
                     </div>
                 </a>
-                <button type="button" class="btn-icon sidebar-close-btn" onclick="toggleMobileSidebar(false)" aria-label="Zavrieť navigáciu">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="18" x2="6" y1="6" y2="18"/>
-                        <line x1="6" x2="18" y1="6" y2="18"/>
-                    </svg>
-                </button>
             </div>
 
-            <div class="sidebar-group">
-                <span class="sidebar-group-label">Agenda</span>
-                <nav class="sidebar-nav" aria-label="Hlavná navigácia">
-                    <button type="button" class="sidebar-link active" id="navItemCalendar" onclick="switchAdminSection('calendar')">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <nav class="saas-nav-track" id="adminTopNav" aria-label="Hlavná navigácia" style="display: none;">
+                <button type="button" class="saas-nav-link active" id="navItemCalendar" onclick="switchAdminSection('calendar')">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+                        <line x1="16" y1="2" x2="16" y2="6"/>
+                        <line x1="8" y1="2" x2="8" y2="6"/>
+                        <line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                    <span>Kalendár</span>
+                </button>
+
+                <button type="button" class="saas-nav-link" id="navItemCreate" onclick="switchAdminSection('create')">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 8v8"/>
+                        <path d="M8 12h8"/>
+                    </svg>
+                    <span>Naplánovať</span>
+                </button>
+
+                <!-- LEN PRE SUPERADMINA -->
+                <button type="button" class="saas-nav-link" id="navItemUsers" onclick="switchAdminSection('users')" style="display: none;" hidden>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    <span>Používatelia a roly</span>
+                </button>
+
+                <button type="button" class="saas-nav-link" id="navItemDatabase" onclick="switchAdminSection('database')" style="display: none;" hidden>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                        <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+                        <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+                    </svg>
+                    <span>Databáza a audit</span>
+                </button>
+
+                <div class="saas-dropdown-wrap" id="sidebarAdminTools" style="display: none;" hidden>
+                    <button type="button" class="saas-nav-link" id="btnSystemMenu" onclick="toggleSystemToolsMenu(event)">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                        </svg>
+                        <span>Správa systému</span>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m6 9 6 6 6-6"/>
+                        </svg>
+                    </button>
+                    <div class="saas-dropdown-menu" id="systemToolsDropdown" onclick="event.stopPropagation()">
+                        <button type="button" class="saas-dropdown-item" id="btnEmailSmtpConfig" onclick="closeHeaderPopovers(); openEmailConfigModal()">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="20" height="16" x="2" y="4" rx="2"/>
+                                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                            </svg>
+                            <span>Nastavenia SMTP</span>
+                        </button>
+                        <button type="button" class="saas-dropdown-item" id="btnRefreshDb" onclick="closeHeaderPopovers(); forceSync()">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                                <path d="M3 3v5h5"/>
+                                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                                <path d="M16 21h5v-5"/>
+                            </svg>
+                            <span>Obnoviť dáta</span>
+                        </button>
+                        <button type="button" class="saas-dropdown-item" id="btnExportDbJson" onclick="closeHeaderPopovers(); exportDbJson()">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="7 10 12 15 17 10"/>
+                                <line x1="12" y1="15" x2="12" y2="3"/>
+                            </svg>
+                            <span>Export JSON</span>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="saas-header-right">
+                <div class="live-indicator" id="liveIndicator" title="Real-time SSE synchronizácia">
+                    <span class="live-dot" id="liveDot"></span>
+                    <span id="liveText">Live</span>
+                </div>
+
+                <button type="button" class="saas-icon-btn" onclick="openLegalModal('operator')" title="Právne informácie a GDPR" aria-label="Právne informácie">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+                    </svg>
+                </button>
+
+                <button type="button" class="theme-toggle-btn" data-theme-toggle onclick="toggleTheme()" title="Prepnúť svetlý / tmavý režim">
+                    <span data-theme-icon></span>
+                </button>
+
+                <div id="authContainer" class="saas-dropdown-wrap"></div>
+            </div>
+        </div>
+    </header>
+
+    <div class="mobile-drawer-backdrop" id="sidebarBackdrop" onclick="toggleMobileSidebar(false)"></div>
+    <nav class="mobile-admin-drawer" id="adminSidebar" aria-label="Mobilná navigácia">
+        <button type="button" class="mobile-drawer-link active" id="mobileNavCalendar" onclick="switchAdminSection('calendar')">
+            <span>Kalendár</span>
+        </button>
+        <button type="button" class="mobile-drawer-link" id="mobileNavCreate" onclick="switchAdminSection('create')">
+            <span>Naplánovať pohovor</span>
+        </button>
+        <button type="button" class="mobile-drawer-link" id="mobileNavUsers" onclick="switchAdminSection('users')" style="display: none;" hidden>
+            <span>Používatelia a roly</span>
+        </button>
+        <button type="button" class="mobile-drawer-link" id="mobileNavDatabase" onclick="switchAdminSection('database')" style="display: none;" hidden>
+            <span>Databáza a audit</span>
+        </button>
+        <div id="mobileAdminTools" style="display: none;" hidden>
+            <div class="mobile-drawer-group-label">Správa systému</div>
+            <button type="button" class="mobile-drawer-link" onclick="toggleMobileSidebar(false); openEmailConfigModal()">Nastavenia SMTP</button>
+            <button type="button" class="mobile-drawer-link" onclick="toggleMobileSidebar(false); forceSync()">Obnoviť dáta</button>
+            <button type="button" class="mobile-drawer-link" onclick="toggleMobileSidebar(false); exportDbJson()">Export JSON</button>
+        </div>
+    </nav>
+
+    <!-- Hlavná pracovná plocha (zobrazí sa až po prihlásení) -->
+    <main class="admin-workspace" id="adminWorkspaceShell" style="display: none;">
+        <!-- Hlavička pracovnej plochy -->
+        <div class="workspace-header">
+            <h1 id="pageHeaderTitle">Kalendár a pohovory</h1>
+            <div class="workspace-header-actions">
+                <button type="button" class="btn-primary" id="btnQuickCreateInterview" onclick="switchAdminSection('create')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 5v14"/>
+                        <path d="M5 12h14"/>
+                    </svg>
+                    <span>Nový pohovor</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Kompaktný prehľad štatistík -->
+        <section class="stats-grid" aria-label="Rýchly prehľad">
+            <div class="stat-card" id="cardStat1">
+                <span class="stat-label" id="statLabelUsers">Používatelia</span>
+                <span class="stat-value" id="statUsers">0</span>
+            </div>
+            <div class="stat-card" id="cardStat2">
+                <span class="stat-label" id="statLabelHr">HR Administrátori</span>
+                <span class="stat-value" id="statHr">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label" id="statLabelInterviews">Pohovory</span>
+                <span class="stat-value" id="statInterviews">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label with-dot"><span class="stat-dot success"></span>Postúpili</span>
+                <span class="stat-value" id="statPostupili">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label with-dot"><span class="stat-dot danger"></span>Nepostúpili</span>
+                <span class="stat-value" id="statNepostupili">0</span>
+            </div>
+        </section>
+
+        <!-- SEKCIA 1: KALENDÁR A ROZVRH POHOVOROV -->
+        <section class="admin-section active" id="section-calendar">
+            <div class="card calendar-card" id="calendarCard">
+                <div class="card-header-row">
+                    <div class="card-title-group">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                             <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
                             <line x1="16" y1="2" x2="16" y2="6"/>
                             <line x1="8" y1="2" x2="8" y2="6"/>
                             <line x1="3" y1="10" x2="21" y2="10"/>
                         </svg>
-                        <span>Kalendár a pohovory</span>
-                    </button>
+                        <h2 id="calendarCardTitle">Kalendár pohovorov</h2>
+                    </div>
 
-                    <button type="button" class="sidebar-link" id="navItemCreate" onclick="switchAdminSection('create')">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="10"/>
-                            <path d="M12 8v8"/>
-                            <path d="M8 12h8"/>
-                        </svg>
-                        <span>Naplánovať pohovor</span>
-                    </button>
+                    <div class="calendar-controls-right">
+                        <div id="calendarSuperadminFilter" class="calendar-filter-wrap" style="display: none;">
+                            <select id="calFilterHr" class="select-enum-inline" aria-label="Filter pohovorov" onchange="onCalendarFilterChange()">
+                                <option value="all">Všetky pohovory</option>
+                                <option value="mine">Iba moje</option>
+                            </select>
+                        </div>
 
-                    <button type="button" class="sidebar-link" id="navItemUsers" onclick="switchAdminSection('users')" style="display: none;">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-                            <circle cx="9" cy="7" r="4"/>
-                            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
-                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                        </svg>
-                        <span>Používatelia a roly</span>
-                    </button>
-
-                    <button type="button" class="sidebar-link" id="navItemDatabase" onclick="switchAdminSection('database')" style="display: none;">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <ellipse cx="12" cy="5" rx="9" ry="3"/>
-                            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
-                            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
-                        </svg>
-                        <span>Databáza a audit</span>
-                    </button>
-                </nav>
-            </div>
-
-            <div class="sidebar-group" id="sidebarAdminTools" style="display: none;">
-                <span class="sidebar-group-label">Správa systému</span>
-                <div class="sidebar-tools-list">
-                    <button type="button" class="sidebar-tool-btn" id="btnEmailSmtpConfig" onclick="openEmailConfigModal()">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <rect width="20" height="16" x="2" y="4" rx="2"/>
-                            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
-                        </svg>
-                        <span>Nastavenia SMTP</span>
-                    </button>
-                    <button type="button" class="sidebar-tool-btn" id="btnRefreshDb" onclick="forceSync()">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-                            <path d="M3 3v5h5"/>
-                            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
-                            <path d="M16 21h5v-5"/>
-                        </svg>
-                        <span>Obnoviť dáta</span>
-                    </button>
-                    <button type="button" class="sidebar-tool-btn" id="btnExportDbJson" onclick="exportDbJson()">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                            <polyline points="7 10 12 15 17 10"/>
-                            <line x1="12" y1="15" x2="12" y2="3"/>
-                        </svg>
-                        <span>Export JSON</span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="sidebar-footer">
-                <div class="live-indicator" id="liveIndicator" title="Real-time Server-Sent Events spojenie">
-                    <span class="live-dot" id="liveDot"></span>
-                    <span id="liveText">Synchronizácia pripojená</span>
+                        <div class="segmented-control">
+                            <button type="button" class="tab-btn active" id="btnViewMonth" onclick="setCalendarView('month')">
+                                Mesiac
+                            </button>
+                            <button type="button" class="tab-btn" id="btnViewAgenda" onclick="setCalendarView('agenda')">
+                                Agenda (<span id="cntUpcoming">0</span>)
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
-                <button type="button" class="theme-toggle-btn theme-toggle-full" data-theme-toggle onclick="toggleTheme()">
-                    <span data-theme-icon></span>
-                    <span data-theme-label>Tmavý režim</span>
-                </button>
-
-                <div id="authContainer"></div>
-            </div>
-        </aside>
-
-        <!-- Pravá hlavná pracovná plocha -->
-        <main class="admin-workspace">
-            <!-- Hlavička pracovnej plochy -->
-            <div class="workspace-header">
-                <div>
-                    <h1 id="pageHeaderTitle">Správa pohovorov a kalendár</h1>
-                    <p id="pageHeaderDesc">Prehľad naplánovaných termínov, pozvánok a vyhodnotení.</p>
-                </div>
-                <div class="workspace-header-actions">
-                    <button type="button" class="btn-primary" id="btnQuickCreateInterview" onclick="switchAdminSection('create')">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 5v14"/>
-                            <path d="M5 12h14"/>
-                        </svg>
-                        <span>Nový pohovor</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Kompaktný prehľad štatistík (bez farebnej dúhy ikon) -->
-            <section class="stats-grid" aria-label="Rýchly prehľad">
-                <div class="stat-card" id="cardStat1">
-                    <span class="stat-label" id="statLabelUsers">Používatelia</span>
-                    <span class="stat-value" id="statUsers">0</span>
-                </div>
-                <div class="stat-card" id="cardStat2">
-                    <span class="stat-label" id="statLabelHr">HR Administrátori</span>
-                    <span class="stat-value" id="statHr">0</span>
-                </div>
-                <div class="stat-card">
-                    <span class="stat-label" id="statLabelInterviews">Pohovory celkovo</span>
-                    <span class="stat-value" id="statInterviews">0</span>
-                </div>
-                <div class="stat-card">
-                    <span class="stat-label with-dot"><span class="stat-dot success"></span>Postúpili</span>
-                    <span class="stat-value" id="statPostupili">0</span>
-                </div>
-                <div class="stat-card">
-                    <span class="stat-label with-dot"><span class="stat-dot danger"></span>Nepostúpili</span>
-                    <span class="stat-value" id="statNepostupili">0</span>
-                </div>
-            </section>
-
-            <!-- SEKCIA 1: KALENDÁR A ROZVRH POHOVOROV -->
-            <section class="admin-section active" id="section-calendar">
-                <div class="card calendar-card" id="calendarCard">
-                    <div class="card-header-row">
-                        <div class="card-title-group">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
-                                <line x1="16" y1="2" x2="16" y2="6"/>
-                                <line x1="8" y1="2" x2="8" y2="6"/>
-                                <line x1="3" y1="10" x2="21" y2="10"/>
+                <div class="calendar-toolbar" id="calMonthToolbar">
+                    <div class="calendar-nav-group">
+                        <button type="button" class="btn-icon" onclick="prevMonth()" title="Predchádzajúci mesiac" aria-label="Predchádzajúci mesiac">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m15 18-6-6 6-6"/>
                             </svg>
-                            <h2 id="calendarCardTitle">Interaktívny kalendár pohovorov</h2>
-                        </div>
-
-                        <div class="calendar-controls-right">
-                            <div id="calendarSuperadminFilter" class="calendar-filter-wrap" style="display: none;">
-                                <label for="calFilterHr" class="filter-label">Filter:</label>
-                                <select id="calFilterHr" class="select-enum-inline" onchange="onCalendarFilterChange()">
-                                    <option value="all">Všetky pohovory v systéme</option>
-                                    <option value="mine">Iba moje pohovory</option>
-                                </select>
-                            </div>
-
-                            <div class="segmented-control">
-                                <button type="button" class="tab-btn active" id="btnViewMonth" onclick="setCalendarView('month')">
-                                    Mesačný kalendár
-                                </button>
-                                <button type="button" class="tab-btn" id="btnViewAgenda" onclick="setCalendarView('agenda')">
-                                    Nadchádzajúce (<span id="cntUpcoming">0</span>)
-                                </button>
-                            </div>
-                        </div>
+                        </button>
+                        <button type="button" class="btn-secondary" onclick="goToToday()" title="Prejsť na dnešný deň" style="padding: 6px 12px;">
+                            Dnes
+                        </button>
+                        <button type="button" class="btn-icon" onclick="nextMonth()" title="Nasledujúci mesiac" aria-label="Nasledujúci mesiac">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m9 18 6-6-6-6"/>
+                            </svg>
+                        </button>
                     </div>
 
-                    <div class="calendar-toolbar" id="calMonthToolbar">
-                        <div class="calendar-nav-group">
-                            <button type="button" class="btn-secondary" onclick="prevMonth()" title="Predchádzajúci mesiac">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="m15 18-6-6 6-6"/>
-                                </svg>
-                                <span>Predchádzajúci</span>
-                            </button>
-                            <button type="button" class="btn-secondary" onclick="goToToday()" title="Prejsť na dnešný deň">
-                                Dnes
-                            </button>
-                            <button type="button" class="btn-secondary" onclick="nextMonth()" title="Nasledujúci mesiac">
-                                <span>Nasledujúci</span>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="m9 18 6-6-6-6"/>
-                                </svg>
-                            </button>
-                        </div>
+                    <div class="calendar-month-title" id="calMonthTitle">November 2026</div>
 
-                        <div class="calendar-month-title" id="calMonthTitle">November 2026</div>
-
-                        <div class="calendar-legend">
-                            <span class="legend-item"><span class="legend-dot planned"></span>Naplánovaný</span>
-                            <span class="legend-item"><span class="legend-dot success"></span>Postúpil</span>
-                            <span class="legend-item"><span class="legend-dot danger"></span>Nepostúpil / zrušený</span>
-                        </div>
+                    <div class="calendar-legend">
+                        <span class="legend-item"><span class="legend-dot planned"></span>Plánovaný</span>
+                        <span class="legend-item"><span class="legend-dot success"></span>Postúpil</span>
+                        <span class="legend-item"><span class="legend-dot danger"></span>Zrušený</span>
                     </div>
+                </div>
 
                     <div id="calMonthContainer">
                         <div class="calendar-grid calendar-weekdays">
@@ -310,15 +316,15 @@
                                 <path d="M12 8v8"/>
                                 <path d="M8 12h8"/>
                             </svg>
-                            <h2>Naplánovanie nového pohovoru</h2>
+                            <h2>Naplánovanie pohovoru</h2>
                         </div>
-                        <span class="badge-role-tag accent">Automatická pozvánka na e-mail</span>
+                        <span class="badge-role-tag accent">Auto e-mail + .ics</span>
                     </div>
 
                     <form id="createInterviewForm" onsubmit="event.preventDefault(); createInterview();">
                         <div class="form-grid-3">
                             <div class="field-group">
-                                <label class="field-label" for="intTitle">Názov pozície</label>
+                                <label class="field-label" for="intTitle">Pozícia</label>
                                 <input type="text" id="intTitle" class="input-text" placeholder="napr. Senior Python Engineer" required />
                             </div>
 
@@ -333,7 +339,7 @@
                             </div>
 
                             <div class="field-group" id="fieldGroupHr">
-                                <label class="field-label" for="intHrSelect">Priradený HR personalista</label>
+                                <label class="field-label" for="intHrSelect">HR personalista</label>
                                 <select id="intHrSelect" class="select-input"></select>
                                 <div id="hrLockedDisplay" class="hr-locked-box" style="display: none;">
                                     <div class="hr-locked-top">
@@ -344,14 +350,13 @@
                                             </svg>
                                             <span id="hrLockedName" class="hr-locked-name"></span>
                                         </div>
-                                        <span class="badge-role-tag accent">Váš profil</span>
+                                        <span class="badge-role-tag accent">Váš účet</span>
                                     </div>
-                                    <span class="input-hint">Pohovor je automaticky priradený pod váš účet. Preobsadzovanie HR je vyhradené pre Superadmina.</span>
                                 </div>
                             </div>
 
                             <div class="field-group">
-                                <label class="field-label" for="intDate">Dátum a presný čas (24h)</label>
+                                <label class="field-label" for="intDate">Termín (24h)</label>
                                 <div class="date-time-row">
                                     <input type="date" id="intDate" class="input-text" style="flex: 1; min-width: 132px;" required />
                                     <button type="button" class="time-clock-trigger" id="intTimeTrigger" onclick="openClockTimePicker('create')" title="Vybrať čas pomocou hodín (24h)">
@@ -365,7 +370,6 @@
                                 <input type="hidden" id="intTimeHour" value="10" />
                                 <input type="hidden" id="intTimeMinute" value="00" />
                                 <input type="hidden" id="intDatum" />
-                                <span class="input-hint">Kliknite na hodiny pre výber času. Termín musí byť v budúcnosti.</span>
                             </div>
 
                             <div class="field-group">
@@ -381,20 +385,18 @@
 
                         <div class="form-grid-3" style="margin-bottom: 20px;">
                             <div class="field-group span-2-md">
-                                <label class="field-label" for="intDalsieMaily">Ďalší účastníci / Team Leader (e-maily oddelené čiarkou, voliteľné)</label>
-                                <input type="text" id="intDalsieMaily" class="input-text" placeholder="napr. teamleader@firma.sk, kolega@firma.sk" />
-                                <span class="input-hint">Pozvaným kolegom príde pozvánka s odkazom a prílohou .ics.</span>
+                                <label class="field-label" for="intDalsieMaily">Pozvaní kolegovia / Team Leader</label>
+                                <input type="text" id="intDalsieMaily" class="input-text" placeholder="teamleader@firma.sk, kolega@firma.sk (oddelené čiarkou)" />
                             </div>
 
                             <div class="field-group">
-                                <label class="field-label" for="intCustomRoom">Kód miestnosti (voliteľné)</label>
-                                <input type="text" id="intCustomRoom" class="input-text" placeholder="prázdne = automatický" />
-                                <span class="input-hint">Formát napr. bp-xxxx-xxxx-xxxx</span>
+                                <label class="field-label" for="intCustomRoom">Kód miestnosti</label>
+                                <input type="text" id="intCustomRoom" class="input-text" placeholder="bp-xxxx-xxxx (prázdne = auto)" />
                             </div>
 
                             <div class="field-group span-full">
-                                <label class="field-label" for="intPoznamky">Poznámky k pohovoru (voliteľné)</label>
-                                <input type="text" id="intPoznamky" class="input-text" placeholder="napr. Zamerať sa na návrh systémov a praktickú skúsenosť." />
+                                <label class="field-label" for="intPoznamky">Poznámka</label>
+                                <input type="text" id="intPoznamky" class="input-text" placeholder="Interná poznámka pre hodnotiteľa (voliteľné)" />
                             </div>
                         </div>
 
@@ -404,7 +406,7 @@
                                     <path d="M5 12h14"/>
                                     <path d="m12 5 7 7-7 7"/>
                                 </svg>
-                                <span>Uložiť pohovor a odoslať pozvánku</span>
+                                <span>Uložiť a odoslať pozvánku</span>
                             </button>
                         </div>
                     </form>
@@ -725,7 +727,8 @@
                 </div>
             </section>
         </main>
-    </div>
+
+    <footer id="appLegalFooter" class="app-footer"></footer>
 
     <!-- ===================================================================== -->
     <!-- MODÁLNE OKNÁ (Esc zavretie + jednotný 60-30-10 vzhľad)                 -->
@@ -773,6 +776,11 @@
                 <div id="loginError" class="modal-inline-error" style="display: none;"></div>
 
                 <button type="submit" class="btn-primary" style="width: 100%;">Prihlásiť sa</button>
+                <div style="margin-top: 14px; text-align: center;">
+                    <button type="button" class="footer-link-btn" onclick="openLegalModal('gdpr')" style="font-size: 0.74rem;">
+                        Ochrana údajov (GDPR) · EU AI Act · Prevádzkovateľ
+                    </button>
+                </div>
             </form>
         </div>
     </div>
@@ -1039,6 +1047,7 @@
         </div>
     </div>
 
+    <script src="/scripts/legal.js"></script>
     <script src="/scripts/admin/admin_core.js"></script>
     <script src="/scripts/admin/clock_picker.js"></script>
     <script src="/scripts/admin/calendar.js"></script>

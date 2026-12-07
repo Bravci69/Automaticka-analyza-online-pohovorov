@@ -121,6 +121,10 @@ async function sendInterviewReminder(interviewId) {
 let pendingRetryInterviewId = null;
 
 async function openEmailConfigModal(errorNotice, retryInterviewId) {
+    if (!currentUser || currentUser.ures_tag !== 'SUPERADMIN') {
+        alert('Konfigurácia SMTP patrí do správy systému a je dostupná iba pre SUPERADMINA.');
+        return;
+    }
     pendingRetryInterviewId = retryInterviewId || null;
     const modal = document.getElementById('emailConfigModal');
     const statusBox = document.getElementById('smtpStatusBox');
@@ -138,7 +142,9 @@ async function openEmailConfigModal(errorNotice, retryInterviewId) {
     }
 
     try {
-        const res = await fetch('/api/email/status');
+        const res = await fetch('/api/email/status', {
+            headers: { 'Authorization': `Bearer ${authToken}` }
+        });
         const data = await res.json();
         if (data.ok && document.getElementById('smtpEmailInput')) {
             document.getElementById('smtpEmailInput').value = data.user || 'oncall.noreply@gmail.com';
@@ -155,11 +161,14 @@ function closeEmailConfigModal() {
 }
 
 async function testSmtpConnection() {
+    if (!currentUser || currentUser.ures_tag !== 'SUPERADMIN') return;
     const statusBox = document.getElementById('smtpStatusBox');
     setModalStatusBox(statusBox, 'info', 'Overujem spojenie so serverom smtp.gmail.com...');
 
     try {
-        const res = await fetch('/api/email/status');
+        const res = await fetch('/api/email/status', {
+            headers: { 'Authorization': `Bearer ${authToken}` }
+        });
         const data = await res.json();
         if (data.smtp && data.smtp.ok) {
             setModalStatusBox(statusBox, 'success', 'SMTP spojenie a prihlasovacie údaje sú overené a funkčné.');
@@ -172,6 +181,7 @@ async function testSmtpConnection() {
 }
 
 async function saveEmailConfig() {
+    if (!currentUser || currentUser.ures_tag !== 'SUPERADMIN') return;
     const email = document.getElementById('smtpEmailInput')?.value?.trim();
     const pass = document.getElementById('smtpPasswordInput')?.value?.trim();
 

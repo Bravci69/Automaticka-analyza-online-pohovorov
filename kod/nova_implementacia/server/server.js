@@ -273,15 +273,63 @@ async function handleRequest(req, res) {
     }
 
     // ---- LIVE DATABASE INSPECTOR API ----
-    // GET /api/db/live - Vráti kompletný stav celej DB pre vizuálny prehliadač
+    // GET /api/db/live - Vráti stav podľa roly (plný snapshot iba pre SUPERADMINA)
     if (pathname === '/api/db/live' && req.method === 'GET') {
-      const snapshot = dbModule.getLiveDatabaseSnapshot();
-      return sendJson(res, 200, snapshot);
+      const caller = getAuthUser(req);
+      if (!caller) {
+        return sendJson(res, 401, { error: 'Pre prístup k databáze konzoly sa musíte prihlásiť.' });
+      }
+      if (caller.ures_tag === 'SUPERADMIN') {
+        const snapshot = dbModule.getLiveDatabaseSnapshot();
+        return sendJson(res, 200, snapshot);
+      }
+
+      const myInterviews = dbModule.getInterviewsByHr(caller.id);
+      const vyhodnotenie = dbModule.getAllVyhodnotenia();
+      const safeColleagues = dbModule.getAllHrAdmins().map(h => ({
+        id: h.user_id,
+        username: h.username,
+        meno: h.meno,
+        priezvisko: h.priezvisko,
+        mail: h.mail,
+        ures_tag: h.ures_tag,
+      }));
+      const todayStr = new Date().toISOString().substring(0, 10);
+      const myToday = myInterviews.filter(i => i.datum && i.datum.startsWith(todayStr)).length;
+      return sendJson(res, 200, {
+        scoped: true,
+        tables: {
+          users: safeColleagues,
+          hr_admin: [],
+          interview: myInterviews,
+          vyhodnotenie,
+          interview_analyza: [],
+          audit_logs: [],
+        },
+        stats: {
+          totalUsers: myInterviews.length,
+          totalHrAdmins: myToday,
+          totalInterviews: myInterviews.length,
+          postupili: myInterviews.filter(i => i.vyhodnotenie === 'postupil').length,
+          nepostupili: myInterviews.filter(i => i.vyhodnotenie === 'nepostupil').length,
+          rozpracovane: myInterviews.filter(i => i.vyhodnotenie === 'rozpracovane').length,
+          neprebehlo: myInterviews.filter(i => i.vyhodnotenie === 'neprebehlo').length,
+          dbSize: '',
+          timestamp: new Date().toISOString(),
+        },
+      });
     }
 
     // ---- POUŽÍVATELIA (users) ----
-    // GET /api/users - Zoznam používateľov
+    // GET /api/users - Zoznam používateľov (len pre SUPERADMINA)
     if (pathname === '/api/users' && req.method === 'GET') {
+      const caller = getAuthUser(req);
+      if (!caller) {
+        return sendJson(res, 401, { error: 'Pre zobrazenie používateľov sa musíte prihlásiť.' });
+      }
+      if (caller.ures_tag !== 'SUPERADMIN') {
+        return sendJson(res, 403, { error: 'Iba používateľ s rolou SUPERADMIN má prístup k správe používateľov.' });
+      }
       const users = dbModule.getAllUsers();
       return sendJson(res, 200, users);
     }
@@ -325,6 +373,10 @@ async function handleRequest(req, res) {
     // ---- HR ADMINI (hr_admin) ----
     // GET /api/hr-admins
     if (pathname === '/api/hr-admins' && req.method === 'GET') {
+      const caller = getAuthUser(req);
+      if (!caller) {
+        return sendJson(res, 401, { error: 'Pre zobrazenie zoznamu HR administrátorov sa musíte prihlásiť.' });
+      }
       const hrList = dbModule.getAllHrAdmins();
       return sendJson(res, 200, hrList);
     }
@@ -744,8 +796,15 @@ async function handleRequest(req, res) {
       }
     }
 
-    // GET /api/email/status - Overenie stavu e-mailovej konfigurácie a SMTP
+    // GET /api/email/status - Overenie stavu e-mailovej konfigurácie a SMTP (len SUPERADMIN)
     if (pathname === '/api/email/status' && req.method === 'GET') {
+      const caller = getAuthUser(req);
+      if (!caller) {
+        return sendJson(res, 401, { error: 'Pre prístup k nastaveniam systému sa musíte prihlásiť.' });
+      }
+      if (caller.ures_tag !== 'SUPERADMIN') {
+        return sendJson(res, 403, { error: 'Iba SUPERADMIN má prístup k nastaveniam SMTP.' });
+      }
       const cfg = mailer.getEmailConfig();
       const smtpVerify = await mailer.verifySmtp();
       return sendJson(res, 200, {
@@ -758,8 +817,15 @@ async function handleRequest(req, res) {
       });
     }
 
-    // POST /api/email/test - Odoslanie testovacieho emailu
+    // POST /api/email/test - Odoslanie testovacieho emailu (len SUPERADMIN)
     if (pathname === '/api/email/test' && req.method === 'POST') {
+      const caller = getAuthUser(req);
+      if (!caller) {
+        return sendJson(res, 401, { error: 'Pre odoslanie testovacieho e-mailu sa musíte prihlásiť.' });
+      }
+      if (caller.ures_tag !== 'SUPERADMIN') {
+        return sendJson(res, 403, { error: 'Iba SUPERADMIN môže spustiť test SMTP.' });
+      }
       const body = await parseJsonBody(req);
       const recipient = body.to || body.recipient;
       const testResult = await mailer.sendTestEmail(recipient);
@@ -770,9 +836,15 @@ async function handleRequest(req, res) {
       }
     }
 
-    // POST /api/email/config - Uloženie nového hesla (App Password) / odosielateľa
+    // POST /api/email/config - Uloženie nového hesla / odosielateľa (len SUPERADMIN)
     if (pathname === '/api/email/config' && req.method === 'POST') {
-      const caller = getAuthUser(req) || { username: 'admin' };
+      const caller = getAuthUser(req);
+      if (!caller) {
+        return sendJson(res, 401, { error: 'Pre zmenu SMTP konfigurácie sa musíte prihlásiť.' });
+      }
+      if (caller.ures_tag !== 'SUPERADMIN') {
+        return sendJson(res, 403, { error: 'Iba SUPERADMIN môže upravovať konfiguráciu SMTP.' });
+      }
       const body = await parseJsonBody(req);
       if (!body.pass && !body.user) {
         return sendJson(res, 400, { error: 'Zadajte heslo (App Password) alebo email.' });

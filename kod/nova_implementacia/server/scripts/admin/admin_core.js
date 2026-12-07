@@ -64,19 +64,21 @@ function switchAdminSection(sectionName) {
     activeAdminSection = sectionName;
 
     document.querySelectorAll('.admin-section').forEach(sec => sec.classList.remove('active'));
-    document.querySelectorAll('.sidebar-link').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('#adminTopNav .saas-nav-link, #adminSidebar .mobile-drawer-link').forEach(btn => btn.classList.remove('active'));
 
     const targetSec = document.getElementById(`section-${sectionName}`);
     if (targetSec) targetSec.classList.add('active');
 
     const navMap = {
-        calendar: 'navItemCalendar',
-        create: 'navItemCreate',
-        users: 'navItemUsers',
-        database: 'navItemDatabase'
+        calendar: ['navItemCalendar', 'mobileNavCalendar'],
+        create: ['navItemCreate', 'mobileNavCreate'],
+        users: ['navItemUsers', 'mobileNavUsers'],
+        database: ['navItemDatabase', 'mobileNavDatabase']
     };
-    const navBtn = document.getElementById(navMap[sectionName]);
-    if (navBtn) navBtn.classList.add('active');
+    (navMap[sectionName] || []).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('active');
+    });
 
     const quickBtn = document.getElementById('btnQuickCreateInterview');
     if (quickBtn) {
@@ -84,7 +86,36 @@ function switchAdminSection(sectionName) {
     }
 
     toggleMobileSidebar(false);
+    closeHeaderPopovers();
     closeAllActionDropdowns();
+}
+
+function closeHeaderPopovers() {
+    const sysMenu = document.getElementById('systemToolsDropdown');
+    if (sysMenu) sysMenu.classList.remove('open');
+    const userMenu = document.getElementById('userProfileDropdown');
+    if (userMenu) userMenu.classList.remove('open');
+}
+
+function toggleSystemToolsMenu(event) {
+    if (event) event.stopPropagation();
+    if (!currentUser || currentUser.ures_tag !== 'SUPERADMIN') return;
+    const menu = document.getElementById('systemToolsDropdown');
+    if (!menu) return;
+    const willOpen = !menu.classList.contains('open');
+    closeHeaderPopovers();
+    closeAllActionDropdowns();
+    if (willOpen) menu.classList.add('open');
+}
+
+function toggleUserProfileMenu(event) {
+    if (event) event.stopPropagation();
+    const menu = document.getElementById('userProfileDropdown');
+    if (!menu) return;
+    const willOpen = !menu.classList.contains('open');
+    closeHeaderPopovers();
+    closeAllActionDropdowns();
+    if (willOpen) menu.classList.add('open');
 }
 
 function toggleMobileSidebar(forceState) {
@@ -121,10 +152,18 @@ function setupKeyboardAndMenuListeners() {
         if (!e.target.closest('.action-menu-wrap')) {
             closeAllActionDropdowns();
         }
+        if (!e.target.closest('.saas-dropdown-wrap')) {
+            closeHeaderPopovers();
+        }
     });
 
     document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
+
+        if (document.querySelector('.saas-dropdown-menu.open')) {
+            closeHeaderPopovers();
+            return;
+        }
 
         if (document.querySelector('.action-dropdown.open')) {
             closeAllActionDropdowns();
@@ -283,7 +322,6 @@ async function initAuth() {
     renderAuthHeader();
     applyRolePermissions();
     openLoginModal();
-    loadLiveDb();
 }
 
 function renderAuthHeader() {
@@ -294,61 +332,87 @@ function renderAuthHeader() {
         const initials = (currentUser.meno[0] || 'A') + (currentUser.priezvisko[0] || 'D');
         const isSuper = currentUser.ures_tag === 'SUPERADMIN';
         container.innerHTML = `
-            <div class="user-pill">
-                <div class="user-avatar">${escapeHtml(initials)}</div>
-                <div class="user-details">
-                    <span class="user-name">${escapeHtml(currentUser.meno)} ${escapeHtml(currentUser.priezvisko)}</span>
-                    <span class="user-role-badge ${isSuper ? 'super' : ''}">${escapeHtml(currentUser.ures_tag)}</span>
+            <button type="button" class="user-avatar-btn" onclick="toggleUserProfileMenu(event)" title="${escapeHtml(currentUser.meno)} ${escapeHtml(currentUser.priezvisko)} (${escapeHtml(currentUser.ures_tag)})" aria-label="Používateľský profil">
+                <span class="user-avatar">${escapeHtml(initials)}</span>
+                <span class="user-short-name">${escapeHtml(currentUser.meno)}</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m6 9 6 6 6-6"/>
+                </svg>
+            </button>
+            <div class="saas-dropdown-menu" id="userProfileDropdown" onclick="event.stopPropagation()">
+                <div class="saas-dropdown-header">
+                    <span class="saas-dropdown-name">${escapeHtml(currentUser.meno)} ${escapeHtml(currentUser.priezvisko)}</span>
+                    <span class="saas-dropdown-meta">@${escapeHtml(currentUser.username)}${currentUser.mail ? ' · ' + escapeHtml(currentUser.mail) : ''}</span>
+                    <div style="margin-top: 4px;">
+                        <span class="badge-role-tag ${isSuper ? 'accent' : ''}">${escapeHtml(currentUser.ures_tag)}</span>
+                    </div>
                 </div>
-                <button type="button" class="btn-logout" onclick="doLogout()" title="Odhlásiť sa" aria-label="Odhlásiť sa">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <button type="button" class="saas-dropdown-item danger" onclick="closeHeaderPopovers(); doLogout()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
                         <polyline points="16 17 21 12 16 7"/>
                         <line x1="21" y1="12" x2="9" y2="12"/>
                     </svg>
+                    <span>Odhlásiť sa</span>
                 </button>
             </div>
         `;
     } else {
         container.innerHTML = `
-            <button type="button" class="btn-primary" style="width: 100%;" onclick="openLoginModal()">
+            <button type="button" class="btn-primary" style="padding: 7px 14px; font-size: 0.82rem;" onclick="openLoginModal()">
                 Prihlásiť sa
             </button>
         `;
     }
 }
 
+function setSuperadminElementVisible(id, visible, displayVal = 'inline-flex') {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.hidden = !visible;
+    el.style.display = visible ? displayVal : 'none';
+}
+
 function applyRolePermissions() {
-    const isSuper = currentUser && currentUser.ures_tag === 'SUPERADMIN';
-    const isHr = currentUser && currentUser.ures_tag !== 'SUPERADMIN';
+    const isLoggedIn = Boolean(currentUser);
+    const isSuper = Boolean(currentUser && currentUser.ures_tag === 'SUPERADMIN');
+    const isHr = Boolean(currentUser && currentUser.ures_tag !== 'SUPERADMIN');
 
-    const userCard = document.getElementById('userAdminCard');
-    if (userCard) userCard.style.display = isSuper ? 'block' : 'none';
+    const shell = document.getElementById('adminWorkspaceShell');
+    if (shell) shell.style.display = isLoggedIn ? 'block' : 'none';
 
-    const dbCard = document.getElementById('dbExplorerCard');
-    if (dbCard) dbCard.style.display = isSuper ? 'block' : 'none';
+    const topNav = document.getElementById('adminTopNav');
+    if (topNav) topNav.style.display = isLoggedIn ? 'inline-flex' : 'none';
 
-    const navUsers = document.getElementById('navItemUsers');
-    if (navUsers) navUsers.style.display = isSuper ? 'flex' : 'none';
+    const liveInd = document.getElementById('liveIndicator');
+    if (liveInd) liveInd.style.display = isLoggedIn ? 'inline-flex' : 'none';
 
-    const navDb = document.getElementById('navItemDatabase');
-    if (navDb) navDb.style.display = isSuper ? 'flex' : 'none';
+    const rolePill = document.getElementById('headerRoleContextPill');
+    if (rolePill) {
+        rolePill.textContent = !isLoggedIn ? 'Prihlásenie' : (isSuper ? 'Superadmin' : 'HR');
+    }
 
-    const adminTools = document.getElementById('sidebarAdminTools');
-    if (adminTools) adminTools.style.display = isSuper ? 'block' : 'none';
+    setSuperadminElementVisible('userAdminCard', isSuper, 'block');
+    setSuperadminElementVisible('dbExplorerCard', isSuper, 'block');
+    setSuperadminElementVisible('navItemUsers', isSuper, 'inline-flex');
+    setSuperadminElementVisible('navItemDatabase', isSuper, 'inline-flex');
+    setSuperadminElementVisible('sidebarAdminTools', isSuper, 'inline-flex');
+    setSuperadminElementVisible('mobileNavUsers', isSuper, 'flex');
+    setSuperadminElementVisible('mobileNavDatabase', isSuper, 'flex');
+    setSuperadminElementVisible('mobileAdminTools', isSuper, 'block');
 
-    if (!isSuper && (activeAdminSection === 'users' || activeAdminSection === 'database')) {
-        switchAdminSection('calendar');
+    if (!isSuper) {
+        closeHeaderPopovers();
+        if (activeAdminSection === 'users' || activeAdminSection === 'database') {
+            switchAdminSection('calendar');
+        }
     }
 
     const pageTitle = document.getElementById('pageHeaderTitle');
-    const pageDesc = document.getElementById('pageHeaderDesc');
     if (isHr) {
-        if (pageTitle) pageTitle.textContent = 'HR Portál · Moje pohovory a kalendár';
-        if (pageDesc) pageDesc.textContent = 'Prehľad naplánovaných pohovorov, termínov a odosielania pozvánok.';
+        if (pageTitle) pageTitle.textContent = 'Moje pohovory a kalendár';
     } else {
-        if (pageTitle) pageTitle.textContent = 'Správa pohovorov a administrácia';
-        if (pageDesc) pageDesc.textContent = 'Plánovanie pohovorov, kalendár termínov a správa systému.';
+        if (pageTitle) pageTitle.textContent = 'Správa pohovorov a systém';
     }
 
     const selectHr = document.getElementById('intHrSelect');
@@ -369,7 +433,7 @@ function applyRolePermissions() {
 
     const calTitle = document.getElementById('calendarCardTitle');
     if (calTitle) {
-        calTitle.textContent = isHr ? 'Môj interaktívny kalendár pohovorov' : 'Interaktívny kalendár pohovorov';
+        calTitle.textContent = isHr ? 'Môj kalendár' : 'Kalendár pohovorov';
     }
 }
 
@@ -426,6 +490,7 @@ async function doLogout() {
     authToken = '';
     localStorage.removeItem('bp_token');
     currentUser = null;
+    lastSnapshot = null;
     renderAuthHeader();
     applyRolePermissions();
     openLoginModal();
@@ -440,36 +505,53 @@ function setupRealtimeSync() {
         try {
             eventSource = new EventSource('/api/db/stream');
             eventSource.onopen = () => {
-                updateLiveStatus(true, 'Synchronizácia pripojená');
+                updateLiveStatus(true, 'Live');
             };
             eventSource.onmessage = () => {
-                loadLiveDb();
+                if (currentUser && authToken) loadLiveDb();
             };
             eventSource.onerror = () => {
-                updateLiveStatus(false, 'Priebežná obnova (polling)');
+                updateLiveStatus(false, 'Polling');
             };
         } catch (e) {
             console.warn('SSE nie je podporované:', e);
         }
     }
 
-    setInterval(loadLiveDb, 3000);
+    setInterval(() => {
+        if (currentUser && authToken) loadLiveDb();
+    }, 3000);
 }
 
 function updateLiveStatus(active, text) {
     const dot = document.getElementById('liveDot');
     const txt = document.getElementById('liveText');
+    const ind = document.getElementById('liveIndicator');
     if (dot) dot.classList.toggle('offline', !active);
     if (txt) txt.textContent = text;
+    if (ind) ind.title = active ? 'Real-time Server-Sent Events pripojenie aktívne' : 'Záložná priebežná obnova dát (polling)';
 }
 
 function forceSync() {
+    if (!currentUser || !authToken) return;
     loadLiveDb();
 }
 
 async function loadLiveDb() {
+    if (!authToken || !currentUser) return;
     try {
-        const res = await fetch('/api/db/live');
+        const res = await fetch('/api/db/live', {
+            headers: { 'Authorization': `Bearer ${authToken}` }
+        });
+        if (res.status === 401) {
+            authToken = '';
+            localStorage.removeItem('bp_token');
+            currentUser = null;
+            renderAuthHeader();
+            applyRolePermissions();
+            openLoginModal();
+            return;
+        }
         if (!res.ok) return;
         const data = await res.json();
         lastSnapshot = data;
@@ -900,6 +982,10 @@ async function createInterview() {
 }
 
 async function createNewUser() {
+    if (!currentUser || currentUser.ures_tag !== 'SUPERADMIN') {
+        alert('Prístup povolený iba pre SUPERADMINA.');
+        return;
+    }
     const role = document.getElementById('usrRole').value;
     const username = document.getElementById('usrUsername').value.trim();
     const password = document.getElementById('usrPassword').value;
@@ -979,6 +1065,10 @@ async function deleteInterview(id) {
 }
 
 async function deleteUser(userId, username, role) {
+    if (!currentUser || currentUser.ures_tag !== 'SUPERADMIN') {
+        alert('Prístup povolený iba pre SUPERADMINA.');
+        return;
+    }
     const isSuper = role === 'SUPERADMIN';
     const warningMsg = isSuper
         ? `POZOR: Používateľ "${username}" (ID: #${userId}) má rolu SUPERADMIN.\n\nNaozaj chcete tohto Superadmina natrvalo odstrániť z databázy?\n(Existujúce pohovory budú prevedené pod vašu správu.)`
@@ -1083,6 +1173,10 @@ async function copyAnyLink(link) {
 }
 
 function exportDbJson() {
+    if (!currentUser || currentUser.ures_tag !== 'SUPERADMIN') {
+        alert('Export databázy je povolený iba pre rolu SUPERADMIN.');
+        return;
+    }
     if (!lastSnapshot) {
         alert('Dáta databázy sa ešte nenačítali.');
         return;

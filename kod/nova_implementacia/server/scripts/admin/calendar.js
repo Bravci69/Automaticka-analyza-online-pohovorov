@@ -257,23 +257,29 @@ function renderDayAgenda(dateStr, allInterviews) {
                         <span class="schedule-email">(${escapeHtml(item.mail_respondenta)})</span>
                     </div>
                     <div class="schedule-meta-row">
-                        <span>HR: <strong>${escapeHtml(item.meno_hr)}</strong></span>
+                        <span class="schedule-inline-pair" title="Priradený personalista">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                                <circle cx="9" cy="7" r="4"/>
+                                <polyline points="16 11 18 13 22 9"/>
+                            </svg>
+                            <strong>${escapeHtml(item.meno_hr)}</strong>
+                        </span>
                         <span class="schedule-inline-pair" onclick="event.stopPropagation()">
-                            <span>Hodnotenie:</span>
-                            <select class="select-enum-inline ${badgeClass}" onchange="changeEvaluation(${item.id}, this.value)">
+                            <select class="select-enum-inline ${badgeClass}" aria-label="Vyhodnotenie pohovoru" onchange="changeEvaluation(${item.id}, this.value)">
                                 ${enumOptions}
                             </select>
                         </span>
                     </div>
                     ${item.dalsie_maily ? `
-                    <div class="schedule-colleagues">
+                    <div class="schedule-colleagues" title="Pozvaní kolegovia">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
                             <circle cx="9" cy="7" r="4"/>
                             <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
                             <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
                         </svg>
-                        <span>Pozvaní kolegovia: <strong>${escapeHtml(item.dalsie_maily)}</strong></span>
+                        <span><strong>${escapeHtml(item.dalsie_maily)}</strong></span>
                     </div>` : ''}
                 </div>
 
@@ -322,21 +328,28 @@ function renderUpcomingInterviews(allInterviews) {
                         <span class="schedule-email">(${escapeHtml(item.mail_respondenta)})</span>
                     </div>
                     <div class="schedule-meta-row">
-                        <span>HR: <strong>${escapeHtml(item.meno_hr)}</strong></span>
+                        <span class="schedule-inline-pair" title="Priradený personalista">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                                <circle cx="9" cy="7" r="4"/>
+                                <polyline points="16 11 18 13 22 9"/>
+                            </svg>
+                            <strong>${escapeHtml(item.meno_hr)}</strong>
+                        </span>
                         <span class="status-badge-enum ${badgeClass}">${escapeHtml(item.vyhodnotenie)}</span>
                         ${item.reminder_sent
-                            ? `<span class="reminder-chip sent">Pripomienka odoslaná</span>`
-                            : `<span class="reminder-chip">Pripomienka 1 deň vopred</span>`}
+                            ? `<span class="reminder-chip sent" title="Pripomienka odoslaná">Pripomienka OK</span>`
+                            : `<span class="reminder-chip" title="Automatická pripomienka 1 deň vopred">1d vopred</span>`}
                     </div>
                     ${item.dalsie_maily ? `
-                    <div class="schedule-colleagues">
+                    <div class="schedule-colleagues" title="Pozvaní kolegovia">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
                             <circle cx="9" cy="7" r="4"/>
                             <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
                             <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
                         </svg>
-                        <span>Pozvaní kolegovia: <strong>${escapeHtml(item.dalsie_maily)}</strong></span>
+                        <span><strong>${escapeHtml(item.dalsie_maily)}</strong></span>
                     </div>` : ''}
                 </div>
 

@@ -2,66 +2,52 @@
    Vstupný portál (index.html) - Čistý 60 : 30 : 10 minimalizmus
    ============================================================================= */
 
-.nav-inner {
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: 14px 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-}
-
-.nav-actions {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
 .portal-main {
     flex: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 40px 20px 56px;
+    padding: 36px 20px 52px;
 }
 
 .portal-shell {
     width: 100%;
-    max-width: 472px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+    max-width: 460px;
 }
 
 .portal-card {
-    padding: 32px;
+    padding: 30px;
 }
 
 .portal-heading {
-    margin-bottom: 24px;
+    margin-bottom: 22px;
 }
 
 .portal-heading h1 {
-    font-size: 1.5rem;
+    font-size: 1.48rem;
     font-weight: 700;
     letter-spacing: -0.025em;
     color: var(--text-main);
-    margin-bottom: 6px;
+    margin-bottom: 4px;
 }
 
 .portal-heading p {
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     color: var(--text-muted);
-    line-height: 1.5;
+    line-height: 1.45;
+}
+
+.field-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
 }
 
 .field-label {
-    display: block;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-weight: 600;
     color: var(--text-muted);
-    margin-bottom: 8px;
 }
 
 .join-input-row {
@@ -82,8 +68,8 @@
 
 .join-error-msg {
     min-height: 18px;
-    margin-top: 7px;
-    font-size: 0.79rem;
+    margin-top: 6px;
+    font-size: 0.78rem;
     color: var(--status-danger);
     font-weight: 500;
 }
@@ -92,9 +78,9 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    margin: 18px 0;
+    margin: 16px 0;
     color: var(--text-dim);
-    font-size: 0.78rem;
+    font-size: 0.76rem;
 }
 
 .join-divider::before,
@@ -111,45 +97,51 @@
 }
 
 .portal-card-footer {
-    margin-top: 22px;
-    padding-top: 18px;
+    margin-top: 20px;
+    padding-top: 16px;
     border-top: 1px solid var(--border-subtle);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    font-size: 0.82rem;
-    color: var(--text-muted);
     flex-wrap: wrap;
 }
 
-.portal-card-footer a {
+.portal-compliance-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.portal-compliance-chip:hover {
+    border-color: var(--primary-border);
     color: var(--primary-ink);
+}
+
+.portal-hr-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--primary-ink);
+    font-size: 0.82rem;
     font-weight: 600;
     text-decoration: none;
 }
 
-.portal-card-footer a:hover {
+.portal-hr-link:hover {
     text-decoration: underline;
 }
 
-.portal-privacy-note {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 0 6px;
-    font-size: 0.8rem;
-    color: var(--text-dim);
-    line-height: 1.45;
-}
-
-.portal-privacy-note svg {
-    flex-shrink: 0;
-    margin-top: 2px;
-    color: var(--text-muted);
-}
-
-@media (max-width: 520px) {
+@media (max-width: 540px) {
     .portal-card {
         padding: 24px 20px;
     }
@@ -158,7 +150,7 @@
         flex-direction: column;
     }
 
-    .theme-toggle-btn [data-theme-label] {
+    .saas-nav-track {
         display: none;
     }
 }

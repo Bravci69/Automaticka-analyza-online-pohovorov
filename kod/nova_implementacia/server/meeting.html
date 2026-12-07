@@ -27,108 +27,125 @@
     <!-- 1. LOBBY / PRE-CALL PRÍPRAVA                                  -->
     <!-- ============================================================= -->
     <div class="lobby-view" id="lobbyView">
-        <div class="lobby-card">
-            <!-- Ľavá strana: Živý náhľad kamery -->
-            <div class="preview-pane">
-                <video id="previewVideo" class="preview-video" autoplay playsinline muted></video>
-                <div class="preview-placeholder" id="previewPlaceholder">
-                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/>
-                        <rect x="2" y="6" width="14" height="12" rx="2"/>
-                    </svg>
-                    <span>Pripájam kameru...</span>
+        <header class="app-header">
+            <div class="saas-header-inner">
+                <a href="/" class="brand-group">
+                    <div class="brand-logo">
+                        <img src="/assets/logo.svg" alt="Analýza Pohovorov logo" class="brand-logo-img" width="28" height="28">
+                    </div>
+                    <div class="brand-text">
+                        <span class="brand-title">Analýza Pohovorov</span>
+                        <span class="brand-context-pill">Lobby</span>
+                    </div>
+                </a>
+
+                <div class="saas-header-right">
+                    <button type="button" class="saas-icon-btn" onclick="openLegalModal('aiact')" title="Ochrana údajov (GDPR) a EU AI Act" aria-label="Právne informácie">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+                        </svg>
+                    </button>
+                    <button type="button" class="theme-toggle-btn" data-theme-toggle onclick="toggleTheme()" title="Prepnúť svetlý / tmavý režim">
+                        <span data-theme-icon></span>
+                    </button>
                 </div>
-                <div class="preview-controls">
-                    <button type="button" class="ctrl-btn" id="btnToggleCam" onclick="toggleLocalCam()" title="Zapnúť / Vypnúť kameru" aria-label="Zapnúť alebo vypnúť kameru">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            </div>
+        </header>
+
+        <main class="lobby-main">
+            <div class="lobby-card">
+                <!-- Ľavá strana: Živý náhľad kamery -->
+                <div class="preview-pane">
+                    <video id="previewVideo" class="preview-video" autoplay playsinline muted></video>
+                    <div class="preview-placeholder" id="previewPlaceholder">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                             <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/>
                             <rect x="2" y="6" width="14" height="12" rx="2"/>
                         </svg>
-                    </button>
-                    <button type="button" class="ctrl-btn" id="btnToggleMic" onclick="toggleLocalMic()" title="Stlmiť / Zapnúť mikrofón" aria-label="Stlmiť alebo zapnúť mikrofón">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
-                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-                            <line x1="12" x2="12" y1="19" y2="22"/>
-                        </svg>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Pravá strana: Formulár na pripojenie -->
-            <div class="form-pane">
-                <div>
-                    <div class="lobby-brand-header">
-                        <a href="/" class="brand-group" title="Analýza Pohovorov · FIIT STU">
-                            <div class="brand-logo">
-                                <img src="/assets/logo.svg" alt="Analýza Pohovorov logo" width="36" height="36" class="brand-logo-img">
-                            </div>
-                            <div class="brand-text">
-                                <span class="brand-title">Analýza Pohovorov</span>
-                                <span class="brand-meta">FIIT STU · Online pohovor</span>
-                            </div>
-                        </a>
-
-                        <button type="button" class="theme-toggle-btn theme-toggle-compact" data-theme-toggle onclick="toggleTheme()" title="Prepnúť režim zobrazenia">
-                            <span data-theme-icon></span>
+                        <span>Pripájam kameru...</span>
+                    </div>
+                    <div class="preview-controls">
+                        <button type="button" class="ctrl-btn" id="btnToggleCam" onclick="toggleLocalCam()" title="Zapnúť / Vypnúť kameru" aria-label="Zapnúť alebo vypnúť kameru">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/>
+                                <rect x="2" y="6" width="14" height="12" rx="2"/>
+                            </svg>
+                        </button>
+                        <button type="button" class="ctrl-btn" id="btnToggleMic" onclick="toggleLocalMic()" title="Stlmiť / Zapnúť mikrofón" aria-label="Stlmiť alebo zapnúť mikrofón">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                                <line x1="12" x2="12" y1="19" y2="22"/>
+                            </svg>
                         </button>
                     </div>
-
-                    <div class="room-tag" id="roomChip">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-                        </svg>
-                        <span id="roomNameLabel">načítavam...</span>
-                    </div>
-
-                    <h1 class="form-title">Pripravte sa na pohovor</h1>
-                    <p class="form-desc">
-                        Pred vstupom si overte obraz z kamery a skontrolujte svoje meno a e-mail pre videohovor.
-                    </p>
-
-                    <div class="input-group">
-                        <label class="input-label" for="candidateName">Vaše celé meno</label>
-                        <input
-                            type="text"
-                            id="candidateName"
-                            class="input-text"
-                            placeholder="napr. Bc. Ján Novák"
-                            autocomplete="name"
-                        />
-                    </div>
-
-                    <div class="input-group">
-                        <label class="input-label" for="candidateEmail">Váš e-mail (voliteľné)</label>
-                        <input
-                            type="email"
-                            id="candidateEmail"
-                            class="input-text"
-                            placeholder="napr. jan.novak@example.com"
-                            autocomplete="email"
-                        />
-                    </div>
                 </div>
 
-                <div>
-                    <button type="button" class="btn-primary btn-join-call" onclick="enterRoom()">
-                        <span>Vstúpiť do pohovoru</span>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M5 12h14"/>
-                            <path d="m12 5 7 7-7 7"/>
-                        </svg>
-                    </button>
+                <!-- Pravá strana: Formulár na pripojenie -->
+                <div class="form-pane">
+                    <div>
+                        <button type="button" class="room-tag" id="roomChip" title="Kliknutím skopírujete odkaz na miestnosť">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                            </svg>
+                            <span id="roomNameLabel">načítavam...</span>
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.75;">
+                                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                            </svg>
+                        </button>
 
-                    <div class="privacy-hint">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
-                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                        </svg>
-                        <span>V miestnosti beží automatická detekcia očného kontaktu, viditeľnosti očí a pozície tváre.</span>
+                        <h1 class="form-title">Príprava na pohovor</h1>
+
+                        <div class="input-group">
+                            <label class="input-label" for="candidateName">Meno</label>
+                            <input
+                                type="text"
+                                id="candidateName"
+                                class="input-text"
+                                placeholder="Bc. Ján Novák"
+                                autocomplete="name"
+                            />
+                        </div>
+
+                        <div class="input-group">
+                            <label class="input-label" for="candidateEmail">E-mail (voliteľné)</label>
+                            <input
+                                type="email"
+                                id="candidateEmail"
+                                class="input-text"
+                                placeholder="jan.novak@example.com"
+                                autocomplete="email"
+                            />
+                        </div>
+                    </div>
+
+                    <div>
+                        <button type="button" class="btn-primary btn-join-call" onclick="enterRoom()">
+                            <span>Vstúpiť do pohovoru</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M5 12h14"/>
+                                <path d="m12 5 7 7-7 7"/>
+                            </svg>
+                        </button>
+
+                        <div class="lobby-compliance-row">
+                            <button type="button" class="lobby-compliance-chip" onclick="openLegalModal('aiact')" title="Informácie podľa GDPR a EU AI Act">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                                </svg>
+                                <span>Lokálna detekcia · GDPR · EU AI Act</span>
+                            </button>
+                            <kbd class="kbd-hint" title="Vstúpiť klávesom Enter">Enter</kbd>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
+        </main>
+
+        <footer id="appLegalFooter" class="app-footer"></footer>
     </div>
 
     <!-- ============================================================= -->
@@ -137,29 +154,28 @@
     <div class="call-view" id="callView">
         <header class="call-header">
             <div class="header-left">
-                <a href="/" class="call-brand" title="Analýza Pohovorov">
-                    <img src="/assets/logo.svg" alt="Analýza Pohovorov logo" width="26" height="26" class="call-brand-logo">
-                    <span>Analýza Pohovorov</span>
+                <a href="/" class="brand-group" title="Analýza Pohovorov">
+                    <div class="brand-logo">
+                        <img src="/assets/logo.svg" alt="Analýza Pohovorov logo" width="24" height="24" class="brand-logo-img">
+                    </div>
+                    <span class="brand-title">Analýza Pohovorov</span>
                 </a>
-                <div class="session-id-chip" id="callSessionLabel">ID: ---</div>
+                <button type="button" class="session-id-chip" id="callSessionLabel" title="Kliknutím skopírujete odkaz">---</button>
             </div>
 
             <div class="header-center">
-                <!-- Stav sledovania pohľadu, očí a pozície tváre -->
                 <div class="gaze-hud-pill active" id="hudPill">
                     <div class="hud-dot" id="hudDot"></div>
-                    <span id="hudStatusText">Kamera a očný kontakt: v poriadku</span>
+                    <span id="hudStatusText">Očný kontakt OK</span>
                 </div>
 
-                <!-- Stav nahrávania pohovoru -->
                 <div class="rec-status-pill waiting" id="recordingStatusPill" title="Stav nahrávania pohovoru">
                     <span class="rec-pill-dot" id="recPillDot"></span>
-                    <span id="recPillText">Nahrávanie: čaká sa</span>
+                    <span id="recPillText">Čaká sa</span>
                 </div>
             </div>
 
             <div class="header-right">
-                <!-- Ovládanie nahrávania (len pre HR / Superadmina) -->
                 <div class="rec-controls-group" id="hrRecordingControls" style="display: none;">
                     <button type="button" class="btn-rec-action start" id="btnRecStart" onclick="controlRecording('start')" title="Spustiť nahrávanie pohovoru">
                         <span class="rec-btn-dot"></span>
@@ -180,21 +196,19 @@
                     </button>
                 </div>
 
-                <!-- Tlačidlo na prepnutie diagnostického PiP okna -->
-                <button type="button" class="btn-header-tool" id="btnTogglePip" onclick="toggleDiagnosticPip()" title="Diagnostika očného kontaktu">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <button type="button" class="saas-icon-btn" id="btnTogglePip" onclick="toggleDiagnosticPip()" title="Diagnostika očného kontaktu" aria-label="Diagnostika">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
                         <circle cx="12" cy="12" r="3"/>
                     </svg>
-                    <span>Diagnostika</span>
                 </button>
 
-                <button type="button" class="btn-header-tool theme-toggle-compact" data-theme-toggle onclick="toggleTheme()" title="Prepnúť režim zobrazenia">
+                <button type="button" class="theme-toggle-btn" data-theme-toggle onclick="toggleTheme()" title="Prepnúť svetlý / tmavý režim">
                     <span data-theme-icon></span>
                 </button>
 
-                <button type="button" class="btn-leave-call" onclick="leaveSession()">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <button type="button" class="btn-leave-call" onclick="leaveSession()" title="Opustiť miestnosť">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M18.36 6.64a9 9 0 1 1-12.73 0"/>
                         <line x1="12" x2="12" y1="2" y2="12"/>
                     </svg>
@@ -208,7 +222,7 @@
 
             <div class="stage-loader" id="stageLoader">
                 <div class="spin-ring"></div>
-                <span class="stage-loader-text">Pripájam do zabezpečenej miestnosti...</span>
+                <span class="stage-loader-text">Pripájam miestnosť...</span>
             </div>
 
             <!-- Prekrytie s grafickým upozornením -->
@@ -222,20 +236,20 @@
                     </div>
                     <div class="alert-message">
                         <span class="alert-message-main" id="alertTitleText">Udržujte očný kontakt s kamerou</span>
-                        <span class="alert-message-sub" id="alertReasonText">Váš pohľad bol odvrátený mimo monitor</span>
+                        <span class="alert-message-sub" id="alertReasonText">Pohľad bol odvrátený mimo monitor</span>
                     </div>
                     <span class="away-timer-badge" id="awayTimerBadge">0s</span>
                 </div>
 
-                <div class="demo-bar">
-                    Detekcia aktívna (očný kontakt · oči · celá tvár) · Test: <kbd>W</kbd> / <kbd>E</kbd>
+                <div class="demo-bar" title="Manuálne testovanie výstrahy pohľadu">
+                    <span>Test:</span> <kbd>W</kbd> <kbd>E</kbd>
                 </div>
             </div>
 
             <!-- Diagnostický plávajúci PiP panel s vizualizáciou bodov tváre a dúhoviek -->
             <div class="diagnostic-pip" id="diagnosticPip">
                 <div class="pip-header">
-                    <span>Sledovanie očného kontaktu</span>
+                    <span>Sledovanie pohľadu</span>
                     <button type="button" class="pip-close-btn" onclick="toggleDiagnosticPip(false)" title="Zavrieť">&times;</button>
                 </div>
                 <div class="pip-canvas-wrap">
@@ -251,19 +265,15 @@
                         <span class="metric-val ok" id="metricFaceFrame">V poriadku</span>
                     </div>
                     <div class="metric-row">
-                        <span>Oči viditeľné:</span>
+                        <span>Oči:</span>
                         <span class="metric-val ok" id="metricEyesVisible">Viditeľné</span>
                     </div>
                     <div class="metric-row">
-                        <span>Otočenie hlavy (Yaw):</span>
-                        <span class="metric-val" id="metricYaw">0°</span>
+                        <span>Yaw / Pitch:</span>
+                        <span class="metric-val"><span id="metricYaw">0°</span> / <span id="metricPitch">0°</span></span>
                     </div>
                     <div class="metric-row">
-                        <span>Náklon hlavy (Pitch):</span>
-                        <span class="metric-val" id="metricPitch">0°</span>
-                    </div>
-                    <div class="metric-row">
-                        <span>Pozícia dúhoviek:</span>
+                        <span>Dúhovky:</span>
                         <span class="metric-val" id="metricIris">0.50</span>
                     </div>
                 </div>
@@ -273,6 +283,7 @@
 
     <script src="https://meet.jit.si/external_api.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+    <script src="/scripts/legal.js"></script>
     <script src="/scripts/meeting/eye_tracking.js"></script>
     <script src="/scripts/meeting/recording.js"></script>
     <script src="/scripts/meeting/meeting_core.js"></script>
