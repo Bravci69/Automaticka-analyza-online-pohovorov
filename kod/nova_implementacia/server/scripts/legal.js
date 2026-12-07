@@ -8,6 +8,7 @@
         status: 'Študentský nekomerčný projekt (bakalárska práca)',
         university: 'Slovenská technická univerzita v Bratislave',
         faculty: 'Fakulta informatiky a informačných technológií (FIIT STU)',
+        facultyAddress: 'Ilkovičova 2, 842 16 Bratislava 4 (Karlova Ves)',
         institute: 'Ústav informatiky, informačných systémov a softvérového inžinierstva',
         studyProgram: 'Informatika',
         supervisor: 'Ing. Miroslav Bahleda, PhD.',
@@ -73,6 +74,7 @@
                             <dt>Charakter prevádzky</dt><dd>${esc(PROJECT_INFO.status)} — nekomerčné študentské dielo bez podnikateľskej činnosti</dd>
                             <dt>Univerzita</dt><dd>${esc(PROJECT_INFO.university)}</dd>
                             <dt>Fakulta</dt><dd>${esc(PROJECT_INFO.faculty)}</dd>
+                            <dt>Sídlo fakulty</dt><dd>${esc(PROJECT_INFO.facultyAddress)}</dd>
                             <dt>Školiace pracovisko</dt><dd>${esc(PROJECT_INFO.institute)}</dd>
                             <dt>Študijný program</dt><dd>${esc(PROJECT_INFO.studyProgram)}</dd>
                             <dt>Vedúci práce</dt><dd>${esc(PROJECT_INFO.supervisor)}</dd>
@@ -165,6 +167,13 @@
                             <span class="footer-badge">BP · 2026</span>
                         </div>
                         <p class="footer-tagline">Študentský projekt · Jakub Chmura · FIIT STU</p>
+                        <a href="/o-nas#sidlo" class="footer-location-link" title="Zobraziť sídlo fakulty na mape">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+                                <circle cx="12" cy="10" r="3"/>
+                            </svg>
+                            <span>Ilkovičova 2, 842 16 Bratislava</span>
+                        </a>
                     </div>
 
                     <div class="footer-link-groups">
@@ -172,6 +181,7 @@
                             <h2 class="footer-heading">Aplikácia</h2>
                             <ul class="footer-nav-list">
                                 <li><a href="/" onclick="var el=document.getElementById('meetingCodeInput'); if(el){event.preventDefault(); el.focus();}">Vstup</a></li>
+                                <li><a href="/o-nas">O nás</a></li>
                                 <li><button type="button" class="footer-link-btn" onclick="if(typeof createNewMeeting==='function'){createNewMeeting();}">Skúšobná miestnosť</button></li>
                                 <li><a href="/admin">HR Konzola</a></li>
                                 <li>
@@ -199,7 +209,7 @@
                 </div>
 
                 <div class="footer-bottom-bar">
-                    <span>© ${esc(PROJECT_INFO.year)} ${esc(PROJECT_INFO.author)} · Nekomerčné študentské dielo</span>
+                    <span>© ${esc(PROJECT_INFO.year)} ${esc(PROJECT_INFO.author)} · FIIT STU v Bratislave (${esc(PROJECT_INFO.facultyAddress)})</span>
                     <div class="footer-bottom-notes">
                         <span>Lokálne WebRTC</span>
                         <span class="footer-sep" aria-hidden="true">·</span>

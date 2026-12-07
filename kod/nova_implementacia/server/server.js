@@ -965,6 +965,11 @@ async function handleRequest(req, res) {
       return serveFile(res, path.join(__dirname, 'interview_detail.html'));
     }
 
+    // Podstránka O nás: /o-nas
+    if (pathname === '/o-nas' || pathname === '/o-nas/') {
+      return serveFile(res, path.join(__dirname, 'o_nas.html'));
+    }
+
     // Admin panel: /admin
     if (pathname === '/admin' || pathname === '/admin/') {
       return serveFile(res, path.join(__dirname, 'admin.html'));

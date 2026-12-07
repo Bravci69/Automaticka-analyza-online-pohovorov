@@ -1,0 +1,214 @@
+/* =============================================================================
+   Podstránka O nás a sídlo fakulty (o_nas.html) - Paleta 60 : 30 : 10
+   ============================================================================= */
+
+.about-container {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 32px 24px 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.about-hero-card {
+    padding: 30px;
+}
+
+.about-badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.about-hero-card h1 {
+    font-size: 1.65rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--text-main);
+    margin-bottom: 10px;
+}
+
+.about-lead {
+    font-size: 0.94rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    max-width: 78ch;
+    margin-bottom: 22px;
+}
+
+.about-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.about-meta-item {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.about-meta-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-dim);
+}
+
+.about-meta-val {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text-main);
+    line-height: 1.35;
+}
+
+.about-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.about-actions a {
+    text-decoration: none;
+}
+
+.about-features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.about-feature-card {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.about-feature-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-border);
+    color: var(--primary-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.about-feature-card h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.about-feature-card p {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+.about-location-card {
+    padding: 28px;
+}
+
+.about-location-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 24px;
+    align-items: stretch;
+}
+
+.about-location-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.about-faculty-name {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.about-faculty-sub {
+    font-size: 0.88rem;
+    color: var(--primary-ink);
+    font-weight: 600;
+    margin-top: 2px;
+    margin-bottom: 16px;
+}
+
+.about-address-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.about-address-list div {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
+    font-size: 0.84rem;
+}
+
+.about-address-list dt {
+    color: var(--text-dim);
+    font-weight: 600;
+}
+
+.about-address-list dd {
+    color: var(--text-main);
+    font-weight: 500;
+}
+
+.about-address-list code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--primary-ink);
+}
+
+.about-map-wrap {
+    min-height: 270px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    overflow: hidden;
+    background: var(--bg-canvas);
+}
+
+.about-map-wrap iframe {
+    width: 100%;
+    height: 100%;
+    min-height: 270px;
+    border: none;
+    display: block;
+}
+
+@media (max-width: 860px) {
+    .about-features-grid,
+    .about-location-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .about-container {
+        padding: 20px 16px 40px;
+    }
+
+    .saas-nav-track {
+        display: none;
+    }
+}

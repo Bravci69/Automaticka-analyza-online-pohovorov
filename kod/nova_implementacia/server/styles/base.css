@@ -662,6 +662,26 @@ textarea {
     color: var(--text-dim);
 }
 
+.footer-location-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.footer-location-link svg {
+    color: var(--primary-ink);
+    flex-shrink: 0;
+}
+
+.footer-location-link:hover {
+    color: var(--primary-ink);
+}
+
 .footer-link-groups {
     display: flex;
     flex-wrap: wrap;
