@@ -158,64 +158,90 @@
         if (!footer) return;
 
         footer.innerHTML = `
-            <div class="footer-inner-clean">
-                <div class="footer-top">
-                    <div class="footer-brand-col">
-                        <div class="footer-brand-row">
-                            <img src="/assets/logo.svg" alt="Analýza Pohovorov logo" width="22" height="22" class="footer-logo-img">
-                            <span class="footer-brand-name">Analýza Pohovorov</span>
-                            <span class="footer-badge">BP · 2026</span>
-                        </div>
-                        <p class="footer-tagline">Študentský projekt · Jakub Chmura · FIIT STU</p>
-                        <a href="/o-nas#sidlo" class="footer-location-link" title="Zobraziť sídlo fakulty na mape">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
-                                <circle cx="12" cy="10" r="3"/>
-                            </svg>
-                            <span>Ilkovičova 2, 842 16 Bratislava</span>
-                        </a>
-                    </div>
+            <div class="footer-shell-inner">
+                <div class="footer-col">
+                    <h2 class="footer-heading">Adresa</h2>
+                    <a href="/o-nas#sidlo" class="footer-brand-pin" title="Zobraziť sídlo fakulty na mape">
+                        <span>On Call</span>
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+                        </svg>
+                    </a>
+                    <div class="footer-address-line">Ilkovičova 2</div>
+                    <div class="footer-address-line">842 16 Bratislava</div>
 
-                    <div class="footer-link-groups">
-                        <div class="footer-col">
-                            <h2 class="footer-heading">Aplikácia</h2>
-                            <ul class="footer-nav-list">
-                                <li><a href="/" onclick="var el=document.getElementById('meetingCodeInput'); if(el){event.preventDefault(); el.focus();}">Vstup</a></li>
-                                <li><a href="/o-nas">O nás</a></li>
-                                <li><button type="button" class="footer-link-btn" onclick="if(typeof createNewMeeting==='function'){createNewMeeting();}">Skúšobná miestnosť</button></li>
-                                <li><a href="/admin">HR Konzola</a></li>
-                                <li>
-                                    <a href="${esc(PROJECT_INFO.repoUrl)}" target="_blank" rel="noopener" class="footer-inline-ext">
-                                        <span>GitHub</span>
-                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <path d="M7 17 17 7"/>
-                                            <path d="M7 7h10v10"/>
-                                        </svg>
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-
-                        <div class="footer-col">
-                            <h2 class="footer-heading">Právne (SR / EÚ)</h2>
-                            <ul class="footer-nav-list">
-                                <li><button type="button" class="footer-link-btn" onclick="openLegalModal('operator')">O projekte</button></li>
-                                <li><button type="button" class="footer-link-btn" onclick="openLegalModal('gdpr')">GDPR</button></li>
-                                <li><button type="button" class="footer-link-btn" onclick="openLegalModal('aiact')">EU AI Act</button></li>
-                                <li><button type="button" class="footer-link-btn" onclick="openLegalModal('cookies')">Cookies</button></li>
-                            </ul>
-                        </div>
-                    </div>
+                    <h2 class="footer-subheading">Autor projektu</h2>
+                    <div class="footer-address-line">Študent: ${esc(PROJECT_INFO.author)}</div>
+                    <div class="footer-address-line">FIIT STU v Bratislave</div>
                 </div>
 
-                <div class="footer-bottom-bar">
-                    <span>© ${esc(PROJECT_INFO.year)} ${esc(PROJECT_INFO.author)} · FIIT STU v Bratislave (${esc(PROJECT_INFO.facultyAddress)})</span>
-                    <div class="footer-bottom-notes">
-                        <span>Lokálne WebRTC</span>
-                        <span class="footer-sep" aria-hidden="true">·</span>
-                        <span>Bez reklamných cookies</span>
-                    </div>
+                <div class="footer-col">
+                    <h2 class="footer-heading">Informácie</h2>
+                    <ul class="footer-nav-list">
+                        <li><button type="button" class="footer-link-btn" onclick="openLegalModal('cookies')">Pravidlá Cookies</button></li>
+                        <li><button type="button" class="footer-link-btn" onclick="openLegalModal('gdpr')">GDPR</button></li>
+                        <li><button type="button" class="footer-link-btn" onclick="openLegalModal('aiact')">EU AI Act</button></li>
+                        <li><a href="/o-nas">O nás</a></li>
+                        <li><a href="/o-nas#sidlo">Mapa sídla</a></li>
+                    </ul>
                 </div>
+
+                <div class="footer-col">
+                    <h2 class="footer-heading">Odkazy</h2>
+                    <ul class="footer-nav-list">
+                        <li>
+                            <a href="${esc(PROJECT_INFO.repoUrl)}" target="_blank" rel="noopener">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/>
+                                </svg>
+                                <span>GitHub</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.fiit.stuba.sk" target="_blank" rel="noopener">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                                    <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                                </svg>
+                                <span>FIIT STU</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/" onclick="var el=document.getElementById('meetingCodeInput'); if(el){event.preventDefault(); el.focus();}">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/>
+                                    <rect x="2" y="6" width="14" height="12" rx="2"/>
+                                </svg>
+                                <span>Vstup</span>
+                            </a>
+                        </li>
+                        <li>
+                            <button type="button" class="footer-link-btn" onclick="if(typeof createNewMeeting==='function'){createNewMeeting();}">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <path d="M12 8v8"/>
+                                    <path d="M8 12h8"/>
+                                </svg>
+                                <span>Skúšobná miestnosť</span>
+                            </button>
+                        </li>
+                        <li>
+                            <a href="/admin">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+                                    <line x1="16" y1="2" x2="16" y2="6"/>
+                                    <line x1="8" y1="2" x2="8" y2="6"/>
+                                    <line x1="3" y1="10" x2="21" y2="10"/>
+                                </svg>
+                                <span>HR Konzola</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom-copy">
+                © ${esc(PROJECT_INFO.year)} ${esc(PROJECT_INFO.author)}
             </div>
         `;
     }

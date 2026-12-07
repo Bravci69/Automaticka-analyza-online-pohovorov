@@ -139,8 +139,6 @@ function renderInterviewDetail(data) {
     document.title = `${interview.meno_respondenta} · ${interview.titul_pozicia || 'Pohovor'} | Detail`;
 
     document.getElementById('detailIdBadge').textContent = `ID #${interview.id}`;
-    const crumbEl = document.getElementById('detailBreadcrumbPill');
-    if (crumbEl) crumbEl.textContent = `#${interview.id}`;
     document.getElementById('detailRoomBadge').textContent = interview.room_id;
     document.getElementById('detailJobTitle').textContent = interview.titul_pozicia || 'Online pohovor';
     document.getElementById('detailCandidateName').textContent = interview.meno_respondenta;

@@ -86,7 +86,7 @@ async function initLobby() {
 
     document.getElementById('roomNameLabel').textContent = activeRoom;
     document.getElementById('callSessionLabel').textContent = activeRoom;
-    document.title = `${activeRoom} · Analýza Pohovorov`;
+    document.title = `${activeRoom} · On Call`;
 
     // Umožnenie rýchleho skopírovania čistého odkazu na meeting
     const cleanShareUrl = `${window.location.origin}${window.location.pathname}`;

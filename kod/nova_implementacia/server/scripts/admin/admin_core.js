@@ -387,11 +387,6 @@ function applyRolePermissions() {
     const liveInd = document.getElementById('liveIndicator');
     if (liveInd) liveInd.style.display = isLoggedIn ? 'inline-flex' : 'none';
 
-    const rolePill = document.getElementById('headerRoleContextPill');
-    if (rolePill) {
-        rolePill.textContent = !isLoggedIn ? 'Prihlásenie' : (isSuper ? 'Superadmin' : 'HR');
-    }
-
     setSuperadminElementVisible('userAdminCard', isSuper, 'block');
     setSuperadminElementVisible('dbExplorerCard', isSuper, 'block');
     setSuperadminElementVisible('navItemUsers', isSuper, 'inline-flex');

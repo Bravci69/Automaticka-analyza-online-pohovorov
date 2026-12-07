@@ -1014,7 +1014,7 @@ function serveFile(res, filePath) {
     if (err) {
       res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(`
-        <!DOCTYPE html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>404 · Analýza Pohovorov</title><link rel="icon" type="image/svg+xml" href="/assets/logo.svg"><link rel="icon" href="/favicon.ico" sizes="any"><script src="/scripts/theme.js"></script><link rel="stylesheet" href="/styles/base.css"></head><body style="align-items:center;justify-content:center;padding:24px;text-align:center;">
+        <!DOCTYPE html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>404 · On Call</title><link rel="icon" type="image/svg+xml" href="/assets/logo.svg"><link rel="icon" href="/favicon.ico" sizes="any"><script src="/scripts/theme.js"></script><link rel="stylesheet" href="/styles/base.css"></head><body style="align-items:center;justify-content:center;padding:24px;text-align:center;">
         <div class="card" style="max-width:440px;width:100%;padding:36px 28px;">
           <img src="/assets/logo.svg" alt="Logo" width="52" height="52" class="login-brand-logo">
           <h1 style="font-size:1.35rem;font-weight:800;margin-bottom:8px;">404 · Stránka nenájdená</h1>
