@@ -605,90 +605,77 @@ textarea {
     }
 }
 
-/* Obsiahla legislatívna pätička (hlavná stránka) a právny dialóg */
+/* Čistá prehľadná pätička hlavnej stránky a právny dialóg */
 .app-footer {
     margin-top: auto;
     border-top: 1px solid var(--border-subtle);
     background: var(--bg-surface);
-    padding: 36px 24px 24px;
+    padding: 26px 24px 20px;
     font-size: 0.8rem;
     color: var(--text-muted);
 }
 
-.footer-inner-rich {
-    max-width: 1180px;
+.footer-inner-clean {
+    max-width: 1120px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 28px;
+    gap: 20px;
 }
 
-.footer-grid {
-    display: grid;
-    grid-template-columns: 1.45fr 0.85fr 1.15fr;
-    gap: 28px 36px;
-    align-items: start;
+.footer-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 24px 48px;
 }
 
-.footer-col {
+.footer-brand-col {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 8px;
 }
 
 .footer-brand-row {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
     gap: 9px;
 }
 
 .footer-logo-img {
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
     border-radius: 6px;
     display: block;
 }
 
 .footer-brand-name {
-    font-size: 0.94rem;
+    font-size: 0.92rem;
     font-weight: 700;
     color: var(--text-main);
     letter-spacing: -0.015em;
 }
 
-.footer-desc {
-    font-size: 0.81rem;
-    color: var(--text-muted);
-    line-height: 1.55;
-    max-width: 460px;
+.footer-tagline {
+    font-size: 0.79rem;
+    color: var(--text-dim);
 }
 
-.footer-desc strong {
-    color: var(--text-main);
-    font-weight: 600;
-}
-
-.footer-tech-tags {
+.footer-link-groups {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 28px 56px;
 }
 
-.footer-chip {
-    display: inline-flex;
-    align-items: center;
-    padding: 4px 9px;
-    border-radius: 6px;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: var(--text-muted);
+.footer-col {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
 }
 
 .footer-heading {
-    font-size: 0.73rem;
+    font-size: 0.7rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -699,7 +686,7 @@ textarea {
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
 }
 
 .footer-nav-list a,
@@ -713,8 +700,14 @@ textarea {
     text-decoration: none;
     cursor: pointer;
     text-align: left;
-    line-height: 1.4;
+    line-height: 1.35;
     transition: color 0.15s ease;
+}
+
+.footer-inline-ext {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
 }
 
 .footer-nav-list a:hover,
@@ -730,7 +723,7 @@ textarea {
     background: var(--primary-soft);
     border: 1px solid var(--primary-border);
     color: var(--primary-ink);
-    font-size: 0.7rem;
+    font-size: 0.69rem;
     font-weight: 700;
 }
 
@@ -739,13 +732,13 @@ textarea {
 }
 
 .footer-bottom-bar {
-    padding-top: 18px;
+    padding-top: 14px;
     border-top: 1px solid var(--border-subtle);
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 10px 18px;
+    gap: 8px 18px;
     font-size: 0.75rem;
     color: var(--text-dim);
 }
@@ -757,24 +750,13 @@ textarea {
     gap: 7px;
 }
 
-@media (max-width: 900px) {
-    .footer-grid {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .footer-col-brand {
-        grid-column: 1 / -1;
-    }
-}
-
-@media (max-width: 600px) {
-    .footer-grid {
-        grid-template-columns: 1fr;
-        gap: 22px;
-    }
-
+@media (max-width: 640px) {
     .app-footer {
-        padding: 28px 18px 20px;
+        padding: 22px 18px 18px;
+    }
+
+    .footer-link-groups {
+        gap: 24px 36px;
     }
 }
 

@@ -156,80 +156,52 @@
         if (!footer) return;
 
         footer.innerHTML = `
-            <div class="footer-inner-rich">
-                <div class="footer-grid">
-                    <div class="footer-col footer-col-brand">
+            <div class="footer-inner-clean">
+                <div class="footer-top">
+                    <div class="footer-brand-col">
                         <div class="footer-brand-row">
-                            <img src="/assets/logo.svg" alt="Analýza Pohovorov logo" width="24" height="24" class="footer-logo-img">
-                            <span class="footer-brand-name">Analýza Online Pohovorov</span>
-                            <span class="footer-badge">Bakalárska práca · ${esc(PROJECT_INFO.year)}</span>
+                            <img src="/assets/logo.svg" alt="Analýza Pohovorov logo" width="22" height="22" class="footer-logo-img">
+                            <span class="footer-brand-name">Analýza Pohovorov</span>
+                            <span class="footer-badge">BP · 2026</span>
                         </div>
-                        <p class="footer-desc">
-                            Študentský nekomerčný projekt vypracovaný autorom <strong>${esc(PROJECT_INFO.author)}</strong> na <strong>${esc(PROJECT_INFO.faculty)}</strong> (${esc(PROJECT_INFO.university)}) pod vedením ${esc(PROJECT_INFO.supervisor)}.
-                        </p>
-                        <div class="footer-tech-tags">
-                            <span class="footer-chip">${esc(PROJECT_INFO.institute)}</span>
-                            <span class="footer-chip">Študijný program: ${esc(PROJECT_INFO.studyProgram)}</span>
-                        </div>
+                        <p class="footer-tagline">Študentský projekt · Jakub Chmura · FIIT STU</p>
                     </div>
 
-                    <div class="footer-col">
-                        <h2 class="footer-heading">Moduly systému</h2>
-                        <ul class="footer-nav-list">
-                            <li>
-                                <a href="/" onclick="var el=document.getElementById('meetingCodeInput'); if(el){event.preventDefault(); el.focus();}">
-                                    Vstup do pohovoru
-                                </a>
-                            </li>
-                            <li>
-                                <button type="button" class="footer-link-btn" onclick="if(typeof createNewMeeting==='function'){createNewMeeting();}">
-                                    Nová skúšobná miestnosť
-                                </button>
-                            </li>
-                            <li>
-                                <a href="/admin">HR a administrátorská konzola</a>
-                            </li>
-                            <li>
-                                <a href="${esc(PROJECT_INFO.repoUrl)}" target="_blank" rel="noopener">
-                                    Zdrojový kód na GitHube
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
+                    <div class="footer-link-groups">
+                        <div class="footer-col">
+                            <h2 class="footer-heading">Aplikácia</h2>
+                            <ul class="footer-nav-list">
+                                <li><a href="/" onclick="var el=document.getElementById('meetingCodeInput'); if(el){event.preventDefault(); el.focus();}">Vstup</a></li>
+                                <li><button type="button" class="footer-link-btn" onclick="if(typeof createNewMeeting==='function'){createNewMeeting();}">Skúšobná miestnosť</button></li>
+                                <li><a href="/admin">HR Konzola</a></li>
+                                <li>
+                                    <a href="${esc(PROJECT_INFO.repoUrl)}" target="_blank" rel="noopener" class="footer-inline-ext">
+                                        <span>GitHub</span>
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M7 17 17 7"/>
+                                            <path d="M7 7h10v10"/>
+                                        </svg>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
 
-                    <div class="footer-col">
-                        <h2 class="footer-heading">Slovenská a EÚ legislatíva</h2>
-                        <ul class="footer-nav-list">
-                            <li>
-                                <button type="button" class="footer-link-btn" onclick="openLegalModal('operator')">
-                                    Autor a nekomerčný charakter projektu
-                                </button>
-                            </li>
-                            <li>
-                                <button type="button" class="footer-link-btn" onclick="openLegalModal('gdpr')">
-                                    Ochrana osobných údajov (GDPR · zák. 18/2018 Z.z.)
-                                </button>
-                            </li>
-                            <li>
-                                <button type="button" class="footer-link-btn" onclick="openLegalModal('aiact')">
-                                    Pravidlá umelej inteligencie (EU AI Act 2024/1689)
-                                </button>
-                            </li>
-                            <li>
-                                <button type="button" class="footer-link-btn" onclick="openLegalModal('cookies')">
-                                    Cookies a lokálne úložisko (zák. 452/2021 Z.z.)
-                                </button>
-                            </li>
-                        </ul>
+                        <div class="footer-col">
+                            <h2 class="footer-heading">Právne (SR / EÚ)</h2>
+                            <ul class="footer-nav-list">
+                                <li><button type="button" class="footer-link-btn" onclick="openLegalModal('operator')">O projekte</button></li>
+                                <li><button type="button" class="footer-link-btn" onclick="openLegalModal('gdpr')">GDPR</button></li>
+                                <li><button type="button" class="footer-link-btn" onclick="openLegalModal('aiact')">EU AI Act</button></li>
+                                <li><button type="button" class="footer-link-btn" onclick="openLegalModal('cookies')">Cookies</button></li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
 
                 <div class="footer-bottom-bar">
-                    <span>© ${esc(PROJECT_INFO.year)} ${esc(PROJECT_INFO.author)} · Študentská práca na FIIT STU v Bratislave</span>
+                    <span>© ${esc(PROJECT_INFO.year)} ${esc(PROJECT_INFO.author)} · Nekomerčné študentské dielo</span>
                     <div class="footer-bottom-notes">
-                        <span>Nekomerčný projekt</span>
-                        <span class="footer-sep" aria-hidden="true">·</span>
-                        <span>Lokálne FaceMesh spracovanie</span>
+                        <span>Lokálne WebRTC</span>
                         <span class="footer-sep" aria-hidden="true">·</span>
                         <span>Bez reklamných cookies</span>
                     </div>
