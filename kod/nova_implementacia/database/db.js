@@ -273,14 +273,24 @@ function notifyDbChange(action, details = {}) {
 // OPERÁCIE S POUŽÍVATEĽMI (users)
 // =============================================================================
 
+function isStaffRole(role) {
+  return role === 'SUPERADMIN' || role === 'HR_ADMIN';
+}
+
 function authenticateUser(username, password) {
-  const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username);
+  const cleanIdentifier = String(username || '').trim();
+  if (!cleanIdentifier || !password) return null;
+  const user = db.prepare(`
+    SELECT * FROM users
+    WHERE username = ? OR LOWER(TRIM(mail)) = LOWER(?)
+    LIMIT 1
+  `).get(cleanIdentifier, cleanIdentifier);
   if (!user) return null;
 
   const valid = verifyPassword(password, user.password_hash, user.password_salt);
   if (!valid) return null;
 
-  logAudit('PRIHLASENIE', user.username, `Úspešné prihlásenie používateľa do HR konzoly`);
+  logAudit('PRIHLASENIE', user.username, `Úspešné prihlásenie používateľa (${user.ures_tag})`);
 
   return {
     id: user.id,
@@ -294,11 +304,31 @@ function authenticateUser(username, password) {
 }
 
 function createUser({ username, meno, priezvisko, mail, password, ures_tag }, author = 'admin') {
-  if (!username || !meno || !priezvisko || !mail || !password || !ures_tag) {
+  const cleanUsername = String(username || '').trim();
+  const cleanMeno = String(meno || '').trim();
+  const cleanPriezvisko = String(priezvisko || '').trim();
+  const cleanMail = String(mail || '').trim();
+  const cleanRole = String(ures_tag || '').trim().toUpperCase();
+
+  if (!cleanUsername || !cleanMeno || !cleanPriezvisko || !cleanMail || !password || !cleanRole) {
     throw new Error('Všetky polia sú povinné!');
   }
 
-  const existing = db.prepare('SELECT id FROM users WHERE username = ? OR mail = ?').get(username, mail);
+  if (!['SUPERADMIN', 'HR_ADMIN', 'USER'].includes(cleanRole)) {
+    throw new Error('Neplatná rola používateľa. Povolené sú: SUPERADMIN, HR_ADMIN, USER.');
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanMail)) {
+    throw new Error('Zadajte platnú e-mailovú adresu.');
+  }
+
+  if (String(password).length < 6) {
+    throw new Error('Heslo musí mať aspoň 6 znakov.');
+  }
+
+  const existing = db.prepare(`
+    SELECT id FROM users WHERE LOWER(username) = LOWER(?) OR LOWER(TRIM(mail)) = LOWER(?)
+  `).get(cleanUsername, cleanMail.toLowerCase());
   if (existing) {
     throw new Error('Používateľ s týmto menom alebo emailom už existuje!');
   }
@@ -309,33 +339,53 @@ function createUser({ username, meno, priezvisko, mail, password, ures_tag }, au
   const res = db.prepare(`
     INSERT INTO users (username, meno, priezvisko, mail, password_hash, password_salt, ures_tag)
     VALUES (?, ?, ?, ?, ?, ?, ?)
-  `).run(username, meno, priezvisko, mail, hash, salt, ures_tag);
+  `).run(cleanUsername, cleanMeno, cleanPriezvisko, cleanMail, hash, salt, cleanRole);
 
   const userId = Number(res.lastInsertRowid);
 
-  // Vytvorenie záznamu v hr_admin pre každého nového používateľa (HR aj Superadmin)
-  db.prepare(`
-    INSERT INTO hr_admin (user_id, pocet_interviews, datum_interview)
-    VALUES (?, 0, NULL)
-  `).run(userId);
+  // Záznam v hr_admin vytvárame iba pre HR personalistov a Superadminov
+  if (isStaffRole(cleanRole)) {
+    db.prepare(`
+      INSERT INTO hr_admin (user_id, pocet_interviews, datum_interview)
+      VALUES (?, 0, NULL)
+    `).run(userId);
+  }
 
   logAudit(
     'VYTVORENIE_POUZIVATELA',
-    author,
-    `Vytvorený používateľ "${username}" (${meno} ${priezvisko}, rola: ${ures_tag})`
+    author || cleanUsername,
+    `Vytvorený používateľ "${cleanUsername}" (${cleanMeno} ${cleanPriezvisko}, rola: ${cleanRole})`
   );
 
-  notifyDbChange('USER_CREATED', { userId, username, ures_tag });
+  notifyDbChange('USER_CREATED', { userId, username: cleanUsername, ures_tag: cleanRole });
 
   return {
     id: userId,
-    username,
-    meno,
-    priezvisko,
-    mail,
-    ures_tag,
+    username: cleanUsername,
+    meno: cleanMeno,
+    priezvisko: cleanPriezvisko,
+    mail: cleanMail,
+    ures_tag: cleanRole,
     created_at: new Date().toISOString(),
   };
+}
+
+function registerRegularUser({ username, meno, priezvisko, mail, password }) {
+  const cleanUsername = String(username || '').trim();
+  if (!/^[a-zA-Z0-9._-]{3,32}$/.test(cleanUsername)) {
+    throw new Error('Používateľské meno musí mať 3 až 32 znakov (písmená, čísla, bodka, pomlčka alebo podčiarkovník).');
+  }
+  return createUser(
+    {
+      username: cleanUsername,
+      meno,
+      priezvisko,
+      mail,
+      password,
+      ures_tag: 'USER',
+    },
+    cleanUsername
+  );
 }
 
 function getAllUsers() {
@@ -596,14 +646,14 @@ function resolveMeetingParticipant(roomId, { authUser = null, inviteeEmail = '',
   };
 
   // 1. HR alebo Superadmin klikol na "Vstúpiť" z administrácie (?autojoin=1)
-  if (autoJoin && authUser) {
+  if (autoJoin && isStaffAuth) {
     const fullName = formatUserName(authUser);
     const email = String(authUser.mail || '').trim();
     return {
       matched: !!fullName,
       source: 'staff_autojoin',
       autoJoin: true,
-      canControlRecording: isStaffAuth,
+      canControlRecording: true,
       name: fullName,
       email,
       role: authUser.ures_tag || 'HR_ADMIN',
@@ -656,16 +706,16 @@ function resolveMeetingParticipant(roomId, { authUser = null, inviteeEmail = '',
     };
   }
 
-  // 3. Prihlásený HR / Superadmin otvoril všeobecný link (bez autojoin a bez ?invitee=)
+  // 3. Prihlásený používateľ otvoril všeobecný link (bez autojoin a bez ?invitee=)
   if (authUser) {
     return {
       matched: true,
-      source: 'staff_logged_in',
+      source: isStaffAuth ? 'staff_logged_in' : 'user_logged_in',
       autoJoin: false,
       canControlRecording: isStaffAuth,
       name: formatUserName(authUser),
       email: String(authUser.mail || '').trim(),
-      role: authUser.ures_tag || 'HR_ADMIN',
+      role: authUser.ures_tag || 'USER',
     };
   }
 
@@ -1132,6 +1182,49 @@ function getInterviewAuditLogs(interview, limit = 30) {
   );
 }
 
+function getCandidateInterviewOverview(email) {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    throw new Error('Zadajte platnú e-mailovú adresu.');
+  }
+
+  const rows = db.prepare(`
+    SELECT datum, titul_pozicia, vyhodnotenie, mail_respondenta, dalsie_maily, poznamky
+    FROM interview
+    WHERE vyhodnotenie NOT IN ('zruseny', 'postupil', 'nepostupil')
+    ORDER BY datum ASC, id ASC
+  `).all();
+
+  const cutoffMs = Date.now() - 3 * 3600 * 1000;
+  const upcoming = [];
+
+  for (const row of rows) {
+    if (row.poznamky === 'Vytvorené priamym vstupom cez link') continue;
+    const candMail = String(row.mail_respondenta || '').trim().toLowerCase();
+    const isCandidate = candMail === cleanEmail;
+    const isColleague = !isCandidate && row.dalsie_maily
+      ? parseEmailList(row.dalsie_maily).includes(cleanEmail)
+      : false;
+    if (!isCandidate && !isColleague) continue;
+
+    const parsedDate = new Date(String(row.datum || '').trim().replace(' ', 'T'));
+    if (!isNaN(parsedDate.getTime()) && parsedDate.getTime() < cutoffMs) {
+      continue;
+    }
+
+    upcoming.push({
+      datum: row.datum,
+      titul_pozicia: row.titul_pozicia || 'Pohovor',
+    });
+  }
+
+  return {
+    hasInterview: upcoming.length > 0,
+    count: upcoming.length,
+    interviews: upcoming,
+  };
+}
+
 function updateInterviewNotes(id, poznamky, author = 'admin') {
   const existing = getInterviewById(id);
   if (!existing) throw new Error('Pohovor s daným ID neexistuje!');
@@ -1150,7 +1243,9 @@ module.exports = {
   generateSalt,
   verifyPassword,
   authenticateUser,
+  isStaffRole,
   createUser,
+  registerRegularUser,
   getAllUsers,
   getUserByEmail,
   deleteUser,
@@ -1159,6 +1254,7 @@ module.exports = {
   getInterviewById,
   getInterviewByRoomId,
   getInterviewsByHr,
+  getCandidateInterviewOverview,
   parseEmailList,
   buildPersonalizedMeetingLink,
   resolveMeetingParticipant,

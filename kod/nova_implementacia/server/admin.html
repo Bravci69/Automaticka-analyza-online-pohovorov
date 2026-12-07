@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HR Konzola · On Call</title>
+    <title>Pohovory · On Call</title>
     <meta name="theme-color" content="#F6F6F9">
     <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
@@ -40,6 +40,40 @@
                     </div>
                 </a>
             </div>
+
+            <nav class="saas-nav-track" id="publicPohovoryNav" aria-label="Hlavná navigácia">
+                <a href="/" class="saas-nav-link">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <polyline points="9 22 9 12 15 12 15 22"/>
+                    </svg>
+                    <span>Domov</span>
+                </a>
+                <a href="/join-interview" class="saas-nav-link">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/>
+                        <rect x="2" y="6" width="14" height="12" rx="2"/>
+                    </svg>
+                    <span>Pripojiť sa</span>
+                </a>
+                <a href="/o-nas" class="saas-nav-link">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 16v-4"/>
+                        <path d="M12 8h.01"/>
+                    </svg>
+                    <span>O nás</span>
+                </a>
+                <a href="/pohovory" class="saas-nav-link active">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+                        <line x1="16" y1="2" x2="16" y2="6"/>
+                        <line x1="8" y1="2" x2="8" y2="6"/>
+                        <line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                    <span>Pohovory</span>
+                </a>
+            </nav>
 
             <nav class="saas-nav-track" id="adminTopNav" aria-label="Hlavná navigácia" style="display: none;">
                 <button type="button" class="saas-nav-link active" id="navItemCalendar" onclick="switchAdminSection('calendar')">
@@ -138,27 +172,121 @@
 
     <div class="mobile-drawer-backdrop" id="sidebarBackdrop" onclick="toggleMobileSidebar(false)"></div>
     <nav class="mobile-admin-drawer" id="adminSidebar" aria-label="Mobilná navigácia">
-        <button type="button" class="mobile-drawer-link active" id="mobileNavCalendar" onclick="switchAdminSection('calendar')">
-            <span>Kalendár</span>
-        </button>
-        <button type="button" class="mobile-drawer-link" id="mobileNavCreate" onclick="switchAdminSection('create')">
-            <span>Naplánovať pohovor</span>
-        </button>
-        <button type="button" class="mobile-drawer-link" id="mobileNavUsers" onclick="switchAdminSection('users')" style="display: none;" hidden>
-            <span>Používatelia a roly</span>
-        </button>
-        <button type="button" class="mobile-drawer-link" id="mobileNavDatabase" onclick="switchAdminSection('database')" style="display: none;" hidden>
-            <span>Databáza a audit</span>
-        </button>
-        <div id="mobileAdminTools" style="display: none;" hidden>
-            <div class="mobile-drawer-group-label">Správa systému</div>
-            <button type="button" class="mobile-drawer-link" onclick="toggleMobileSidebar(false); openEmailConfigModal()">Nastavenia SMTP</button>
-            <button type="button" class="mobile-drawer-link" onclick="toggleMobileSidebar(false); forceSync()">Obnoviť dáta</button>
-            <button type="button" class="mobile-drawer-link" onclick="toggleMobileSidebar(false); exportDbJson()">Export JSON</button>
+        <div id="mobilePublicNav">
+            <a href="/" class="mobile-drawer-link">Domov</a>
+            <a href="/join-interview" class="mobile-drawer-link">Pripojiť sa</a>
+            <a href="/o-nas" class="mobile-drawer-link">O nás</a>
+            <a href="/pohovory" class="mobile-drawer-link active">Pohovory</a>
+        </div>
+        <div id="mobileStaffNav" style="display: none;" hidden>
+            <button type="button" class="mobile-drawer-link active" id="mobileNavCalendar" onclick="switchAdminSection('calendar')">
+                <span>Kalendár</span>
+            </button>
+            <button type="button" class="mobile-drawer-link" id="mobileNavCreate" onclick="switchAdminSection('create')">
+                <span>Naplánovať pohovor</span>
+            </button>
+            <button type="button" class="mobile-drawer-link" id="mobileNavUsers" onclick="switchAdminSection('users')" style="display: none;" hidden>
+                <span>Používatelia a roly</span>
+            </button>
+            <button type="button" class="mobile-drawer-link" id="mobileNavDatabase" onclick="switchAdminSection('database')" style="display: none;" hidden>
+                <span>Databáza a audit</span>
+            </button>
+            <div id="mobileAdminTools" style="display: none;" hidden>
+                <div class="mobile-drawer-group-label">Správa systému</div>
+                <button type="button" class="mobile-drawer-link" onclick="toggleMobileSidebar(false); openEmailConfigModal()">Nastavenia SMTP</button>
+                <button type="button" class="mobile-drawer-link" onclick="toggleMobileSidebar(false); forceSync()">Obnoviť dáta</button>
+                <button type="button" class="mobile-drawer-link" onclick="toggleMobileSidebar(false); exportDbJson()">Export JSON</button>
+            </div>
         </div>
     </nav>
 
-    <!-- Hlavná pracovná plocha (zobrazí sa až po prihlásení) -->
+    <!-- Pohľad pre bežného používateľa / uchádzača bez HR alebo Superadmin profilu -->
+    <main class="candidate-portal-shell" id="candidatePortalView">
+        <div class="candidate-portal-header">
+            <h1>Pohovory</h1>
+            <p id="candidatePortalLead">Overte si, či máte naplánovaný online pohovor, alebo sa prihláste svojím účtom.</p>
+        </div>
+
+        <!-- Neprihlásený návštevník: rýchle overenie e-mailom + karta pre prihlásenie/registráciu -->
+        <div class="candidate-grid" id="guestLookupLayout">
+            <section class="card candidate-card">
+                <div class="candidate-card-head">
+                    <div class="candidate-icon-badge">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+                            <line x1="16" y1="2" x2="16" y2="6"/>
+                            <line x1="8" y1="2" x2="8" y2="6"/>
+                            <line x1="3" y1="10" x2="21" y2="10"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2>Overiť naplánovaný pohovor</h2>
+                        <p>Zadajte e-mailovú adresu, na ktorú vám mala prísť pozvánka.</p>
+                    </div>
+                </div>
+
+                <form id="guestLookupForm" class="candidate-lookup-form" onsubmit="event.preventDefault(); checkInterviewByEmail();">
+                    <label class="field-label" for="lookupEmailInput">E-mailová adresa</label>
+                    <div class="lookup-input-row">
+                        <input type="email" id="lookupEmailInput" class="input-text" placeholder="vas.email@example.com" autocomplete="email" required />
+                        <button type="submit" class="btn-primary" id="btnCheckEmailStatus">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"/>
+                                <path d="m21 21-4.3-4.3"/>
+                            </svg>
+                            <span>Overiť</span>
+                        </button>
+                    </div>
+                </form>
+
+                <div id="guestLookupResult" class="candidate-result-area" style="display: none;"></div>
+            </section>
+
+            <aside class="card candidate-side-card">
+                <h2>Účet a správa pohovorov</h2>
+                <p>Ak máte v systéme bežný používateľský účet (USER), HR profil alebo účet správcu systému, prihláste sa.</p>
+
+                <div class="candidate-side-actions">
+                    <button type="button" class="btn-primary" onclick="openLoginModal('login')">
+                        Prihlásiť sa
+                    </button>
+                    <button type="button" class="btn-secondary" onclick="openLoginModal('register')">
+                        Vytvoriť účet (USER)
+                    </button>
+                </div>
+
+                <div class="candidate-side-note">
+                    Uchádzač vidí iba informáciu, či má naplánovaný termín pohovoru, dátum, čas a pozíciu. Interné hodnotenie a poznámky sú viditeľné iba pre HR a Superadmina.
+                </div>
+            </aside>
+        </div>
+
+        <!-- Prihlásený bežný používateľ (USER bez HR / Superadmin práv) -->
+        <section class="card candidate-card" id="userAccountView" style="display: none;">
+            <div class="candidate-user-top">
+                <div>
+                    <div class="candidate-user-badges">
+                        <span class="badge-role-tag" id="userRoleChip">USER</span>
+                    </div>
+                    <h2 id="userGreetingTitle">Moje pohovory</h2>
+                    <p id="userGreetingEmail" class="candidate-user-sub"></p>
+                </div>
+                <button type="button" class="btn-secondary" onclick="loadMyCandidateInterviews()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                        <path d="M3 3v5h5"/>
+                        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                        <path d="M16 21h5v-5"/>
+                    </svg>
+                    <span>Obnoviť</span>
+                </button>
+            </div>
+
+            <div id="userInterviewsResult" class="candidate-result-area"></div>
+        </section>
+    </main>
+
+    <!-- Hlavná pracovná plocha pre HR a Superadmina -->
     <main class="admin-workspace" id="adminWorkspaceShell" style="display: none;">
         <!-- Hlavička pracovnej plochy -->
         <div class="workspace-header">
@@ -477,6 +605,7 @@
                                 <label class="field-label" for="usrRole">Rola používateľa</label>
                                 <select id="usrRole" class="select-input" required>
                                     <option value="HR_ADMIN" selected>HR_ADMIN (Personalista)</option>
+                                    <option value="USER">USER (Bežný používateľ / uchádzač)</option>
                                     <option value="SUPERADMIN">SUPERADMIN (Administrátor)</option>
                                 </select>
                             </div>
@@ -744,19 +873,33 @@
         </div>
     </div>
 
-    <!-- Prihlasovací Modal -->
-    <div class="modal-overlay" id="loginModal">
+    <!-- Prihlasovací a registračný Modal -->
+    <div class="modal-overlay" id="loginModal" onclick="if(event.target === this) closeLoginModal()">
         <div class="modal-dialog">
+            <div class="auth-modal-top">
+                <button type="button" class="saas-icon-btn" onclick="closeLoginModal()" title="Zavrieť (Esc)" aria-label="Zavrieť">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+
             <div class="modal-header centered">
-                <img src="/assets/logo.svg" alt="Analýza Pohovorov logo" class="login-brand-logo" width="52" height="52">
-                <h3>Prihlásenie do HR Konzoly</h3>
-                <p>Zadajte prihlasovacie údaje pre prístup k správe pohovorov.</p>
+                <img src="/assets/logo.svg" alt="On Call logo" class="login-brand-logo" width="52" height="52">
+                <h3 id="authModalTitle">Prihlásenie do účtu</h3>
+                <p id="authModalSubtitle">Prihláste sa svojím používateľským menom alebo e-mailom.</p>
+            </div>
+
+            <div class="auth-tabs" role="tablist">
+                <button type="button" class="auth-tab-btn active" id="authTabLogin" onclick="switchAuthTab('login')">Prihlásenie</button>
+                <button type="button" class="auth-tab-btn" id="authTabRegister" onclick="switchAuthTab('register')">Registrácia (USER)</button>
             </div>
 
             <form id="loginForm" onsubmit="event.preventDefault(); doLogin();">
                 <div class="field-group" style="margin-bottom: 14px;">
-                    <label class="field-label" for="loginUser">Používateľské meno</label>
-                    <input type="text" id="loginUser" class="input-text" placeholder="Zadajte používateľské meno" required autocomplete="username" />
+                    <label class="field-label" for="loginUser">Používateľské meno alebo e-mail</label>
+                    <input type="text" id="loginUser" class="input-text" placeholder="Zadajte meno alebo e-mail" required autocomplete="username" />
                 </div>
 
                 <div class="field-group" style="margin-bottom: 18px;">
@@ -767,6 +910,38 @@
                 <div id="loginError" class="modal-inline-error" style="display: none;"></div>
 
                 <button type="submit" class="btn-primary" style="width: 100%;">Prihlásiť sa</button>
+            </form>
+
+            <form id="registerForm" style="display: none;" onsubmit="event.preventDefault(); doRegister();">
+                <div class="auth-reg-grid">
+                    <div class="field-group">
+                        <label class="field-label" for="regMeno">Meno</label>
+                        <input type="text" id="regMeno" class="input-text" placeholder="Ján" required autocomplete="given-name" />
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" for="regPriezvisko">Priezvisko</label>
+                        <input type="text" id="regPriezvisko" class="input-text" placeholder="Novák" required autocomplete="family-name" />
+                    </div>
+                </div>
+
+                <div class="field-group" style="margin-bottom: 12px;">
+                    <label class="field-label" for="regUsername">Používateľské meno</label>
+                    <input type="text" id="regUsername" class="input-text" placeholder="napr. jan.novak" required autocomplete="username" />
+                </div>
+
+                <div class="field-group" style="margin-bottom: 12px;">
+                    <label class="field-label" for="regMail">E-mail</label>
+                    <input type="email" id="regMail" class="input-text" placeholder="jan.novak@example.com" required autocomplete="email" />
+                </div>
+
+                <div class="field-group" style="margin-bottom: 14px;">
+                    <label class="field-label" for="regPass">Heslo (min. 6 znakov)</label>
+                    <input type="password" id="regPass" class="input-text" placeholder="Zadajte heslo" minlength="6" required autocomplete="new-password" />
+                </div>
+
+                <div id="registerError" class="modal-inline-error" style="display: none;"></div>
+
+                <button type="submit" class="btn-primary" style="width: 100%;">Vytvoriť bežný účet (USER)</button>
             </form>
         </div>
     </div>

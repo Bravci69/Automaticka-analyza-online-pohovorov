@@ -735,8 +735,66 @@ async function runTests() {
   // Upratanie tímového testovacieho pohovoru
   dbModule.deleteInterview(teamInterview.id, 'admin');
 
-  // 17. Upratanie testovacích dát
-  console.log('\n1️⃣7️⃣ Čistenie testovacích záznamov...');
+  // 17. Test roly USER a súkromného prehľadu pohovorov pre uchádzača
+  console.log('\n1️⃣7️⃣ Test roly USER a overenia pohovoru uchádzača...');
+  const regularUser = dbModule.registerRegularUser({
+    username: 'test_user_marek',
+    meno: 'Marek',
+    priezvisko: 'Uchádzač',
+    mail: 'marek.kandidat@example.com',
+    password: 'hesloUser123',
+  });
+  if (regularUser.ures_tag !== 'USER') {
+    throw new Error(`❌ registerRegularUser mal vytvoriť rolu USER, získal: ${regularUser.ures_tag}`);
+  }
+  const regularAuthByMail = dbModule.authenticateUser('MAREK.KANDIDAT@example.com', 'hesloUser123');
+  if (!regularAuthByMail || regularAuthByMail.id !== regularUser.id) {
+    throw new Error('❌ authenticateUser zlyhal pri prihlásení bežného používateľa e-mailom!');
+  }
+  if (dbModule.getAllHrAdmins().some(h => h.user_id === regularUser.id)) {
+    throw new Error('❌ Používateľ s rolou USER sa nesmie nachádzať v tabuľke hr_admin!');
+  }
+
+  const emptyOverview = dbModule.getCandidateInterviewOverview('marek.kandidat@example.com');
+  if (emptyOverview.hasInterview || emptyOverview.count !== 0 || emptyOverview.interviews.length !== 0) {
+    throw new Error('❌ Uchádzač bez pohovoru mal dostať hasInterview=false!');
+  }
+
+  const userCandidateInterview = dbModule.createInterview({
+    datum: fmtTestDate(8, '10:30'),
+    hr_id: testAdminUser.id,
+    meno_respondenta: 'Marek Uchádzač',
+    mail_respondenta: 'marek.kandidat@example.com',
+    link_meeting: 'https://host2.fxcomputers.net:13192/meeting/bp-user-test',
+    room_id: 'bp-user-test',
+    titul_pozicia: 'Backend Node.js Developer',
+    vyhodnotenie: 'neprebehlo',
+    poznamky: 'Prísne interná HR poznámka, nesmie sa zobraziť uchádzačovi',
+  }, 'admin');
+
+  const activeOverview = dbModule.getCandidateInterviewOverview('marek.kandidat@example.com');
+  if (!activeOverview.hasInterview || activeOverview.count !== 1 || activeOverview.interviews[0].titul_pozicia !== 'Backend Node.js Developer') {
+    throw new Error(`❌ getCandidateInterviewOverview nevrátil naplánovaný pohovor: ${JSON.stringify(activeOverview)}`);
+  }
+  const leakedFields = ['poznamky', 'vyhodnotenie', 'room_id', 'link_meeting', 'meno_hr', 'id'].filter(
+    k => Object.prototype.hasOwnProperty.call(activeOverview.interviews[0], k)
+  );
+  if (leakedFields.length > 0) {
+    throw new Error(`❌ getCandidateInterviewOverview prezrádza interné polia: ${leakedFields.join(', ')}`);
+  }
+
+  dbModule.cancelInterview(userCandidateInterview.id, 'admin', 'Test zrušenia');
+  const afterCancelOverview = dbModule.getCandidateInterviewOverview('marek.kandidat@example.com');
+  if (afterCancelOverview.hasInterview) {
+    throw new Error('❌ Zrušený pohovor sa nemá zobrazovať ako naplánovaný termín!');
+  }
+
+  dbModule.deleteInterview(userCandidateInterview.id, 'admin');
+  dbModule.deleteUser(regularUser.id, 'admin');
+  console.log('   ✅ Rola USER, vylúčenie z hr_admin aj súkromné overenie pohovoru prešli na 100%.');
+
+  // 18. Upratanie testovacích dát
+  console.log('\n1️⃣8️⃣ Čistenie testovacích záznamov...');
   dbModule.deleteInterview(newInterview.id, 'admin');
   console.log('   ✅ Testovacie záznamy boli vyčistené.');
 

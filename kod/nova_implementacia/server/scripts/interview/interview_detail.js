@@ -81,7 +81,7 @@ async function initInterviewDetail() {
             localStorage.removeItem('bp_token');
             showDetailGuard(
                 'Prihlasovacia relácia vypršala',
-                'Prihláste sa prosím znova v HR konzole.'
+                'Prihláste sa prosím znova v sekcii Pohovory.'
             );
             return;
         }

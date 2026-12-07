@@ -156,12 +156,29 @@ function getAuthUser(req) {
   return dbModule.getSessionUser(token);
 }
 
+function isStaffUser(caller) {
+  return !!(caller && (caller.ures_tag === 'SUPERADMIN' || caller.ures_tag === 'HR_ADMIN'));
+}
+
 function canManageInterview(caller, interview) {
-  if (!caller) return false;
+  if (!caller || !isStaffUser(caller)) return false;
   // Superadmin môže spravovať všetky pohovory
   if (caller.ures_tag === 'SUPERADMIN') return true;
   // HR konzultant môže spravovať svoje vlastné pohovory
   if (interview && (caller.id === interview.hr_id || caller.username === interview.hr_username)) return true;
+  return false;
+}
+
+const publicLookupBuckets = new Map();
+function isRateLimited(bucketKey, maxHits, windowMs) {
+  const now = Date.now();
+  const timestamps = (publicLookupBuckets.get(bucketKey) || []).filter(ts => now - ts < windowMs);
+  if (timestamps.length >= maxHits) {
+    publicLookupBuckets.set(bucketKey, timestamps);
+    return true;
+  }
+  timestamps.push(now);
+  publicLookupBuckets.set(bucketKey, timestamps);
   return false;
 }
 
@@ -253,6 +270,64 @@ async function handleRequest(req, res) {
       });
     }
 
+    // POST /api/auth/register - Verejná registrácia bežného účtu (výhradne rola USER)
+    if (pathname === '/api/auth/register' && req.method === 'POST') {
+      const clientIp = req.socket?.remoteAddress || 'unknown';
+      if (isRateLimited(`reg:${clientIp}`, 15, 10 * 60 * 1000)) {
+        return sendJson(res, 429, { error: 'Príliš veľa pokusov o registráciu. Skúste to neskôr.' });
+      }
+      const body = await parseJsonBody(req);
+      try {
+        const newUser = dbModule.registerRegularUser(body);
+        const token = crypto.randomBytes(32).toString('hex');
+        const expiresAt = dbModule.createSession(newUser.id, token, 30);
+        return sendJson(res, 201, {
+          ok: true,
+          token,
+          user: newUser,
+          expiresAt,
+        });
+      } catch (err) {
+        return sendJson(res, 400, { error: err.message });
+      }
+    }
+
+    // POST /api/interviews/check-status - Rýchle overenie pre uchádzača bez HR/Superadmin účtu (len dátum a pozícia)
+    if (pathname === '/api/interviews/check-status' && req.method === 'POST') {
+      const clientIp = req.socket?.remoteAddress || 'unknown';
+      if (isRateLimited(`chk:${clientIp}`, 25, 60 * 1000)) {
+        return sendJson(res, 429, { error: 'Príliš veľa dopytov za minútu. Skúste to o chvíľu znova.' });
+      }
+      const body = await parseJsonBody(req);
+      try {
+        const result = dbModule.getCandidateInterviewOverview(body.email);
+        return sendJson(res, 200, {
+          ok: true,
+          ...result,
+        });
+      } catch (err) {
+        return sendJson(res, 400, { error: err.message });
+      }
+    }
+
+    // GET /api/my-interviews - Prehľad vlastných naplánovaných pohovorov pre prihláseného bežného používateľa (USER)
+    if (pathname === '/api/my-interviews' && req.method === 'GET') {
+      const caller = getAuthUser(req);
+      if (!caller) {
+        return sendJson(res, 401, { error: 'Pre zobrazenie pohovorov sa musíte prihlásiť.' });
+      }
+      try {
+        const result = dbModule.getCandidateInterviewOverview(caller.mail);
+        return sendJson(res, 200, {
+          ok: true,
+          email: caller.mail,
+          ...result,
+        });
+      } catch (err) {
+        return sendJson(res, 400, { error: err.message });
+      }
+    }
+
     // GET /api/auth/me
     if (pathname === '/api/auth/me' && req.method === 'GET') {
       const user = getAuthUser(req);
@@ -273,11 +348,14 @@ async function handleRequest(req, res) {
     }
 
     // ---- LIVE DATABASE INSPECTOR API ----
-    // GET /api/db/live - Vráti stav podľa roly (plný snapshot iba pre SUPERADMINA)
+    // GET /api/db/live - Vráti stav podľa roly (iba HR_ADMIN alebo SUPERADMIN; plný snapshot iba pre SUPERADMINA)
     if (pathname === '/api/db/live' && req.method === 'GET') {
       const caller = getAuthUser(req);
       if (!caller) {
-        return sendJson(res, 401, { error: 'Pre prístup k databáze konzoly sa musíte prihlásiť.' });
+        return sendJson(res, 401, { error: 'Pre prístup k prehľadu pohovorov sa musíte prihlásiť.' });
+      }
+      if (!isStaffUser(caller)) {
+        return sendJson(res, 403, { error: 'Prístup do HR správy pohovorov je vyhradený iba pre roly HR_ADMIN a SUPERADMIN.' });
       }
       if (caller.ures_tag === 'SUPERADMIN') {
         const snapshot = dbModule.getLiveDatabaseSnapshot();
@@ -377,6 +455,9 @@ async function handleRequest(req, res) {
       if (!caller) {
         return sendJson(res, 401, { error: 'Pre zobrazenie zoznamu HR administrátorov sa musíte prihlásiť.' });
       }
+      if (!isStaffUser(caller)) {
+        return sendJson(res, 403, { error: 'Prístup je vyhradený iba pre HR alebo Superadmina.' });
+      }
       const hrList = dbModule.getAllHrAdmins();
       return sendJson(res, 200, hrList);
     }
@@ -423,12 +504,20 @@ async function handleRequest(req, res) {
     // GET /api/interviews alebo /api/meetings
     if ((pathname === '/api/interviews' || pathname === '/api/meetings') && req.method === 'GET') {
       const caller = getAuthUser(req);
+      if (!caller) {
+        return sendJson(res, 401, { error: 'Pre zobrazenie zoznamu pohovorov sa musíte prihlásiť.' });
+      }
+      if (!isStaffUser(caller)) {
+        return sendJson(res, 403, { error: 'Bežný používateľ nemá prístup k internému zoznamu pohovorov. Použite /api/my-interviews.' });
+      }
       const mine = url.searchParams.get('mine');
       const hrIdParam = url.searchParams.get('hr_id');
 
       let list;
-      if (mine === '1' || mine === 'true') {
-        list = caller ? dbModule.getInterviewsByHr(caller.id) : [];
+      if (caller.ures_tag !== 'SUPERADMIN') {
+        list = dbModule.getInterviewsByHr(caller.id);
+      } else if (mine === '1' || mine === 'true') {
+        list = dbModule.getInterviewsByHr(caller.id);
       } else if (hrIdParam) {
         list = dbModule.getInterviewsByHr(parseInt(hrIdParam));
       } else {
@@ -447,7 +536,13 @@ async function handleRequest(req, res) {
 
     // POST /api/interviews alebo /api/meetings - Vytvoriť pohovor
     if ((pathname === '/api/interviews' || pathname === '/api/meetings') && req.method === 'POST') {
-      const caller = getAuthUser(req) || { username: 'admin', ures_tag: 'SUPERADMIN', id: 1 };
+      const caller = getAuthUser(req);
+      if (!caller) {
+        return sendJson(res, 401, { error: 'Pre vytvorenie pohovoru sa musíte prihlásiť ako HR alebo Superadmin.' });
+      }
+      if (!isStaffUser(caller)) {
+        return sendJson(res, 403, { error: 'Iba HR personalista alebo Superadmin môže plánovať nové pohovory.' });
+      }
       const body = await parseJsonBody(req);
 
       const roomId = body.roomId || body.room_id || generateRoomId();
@@ -548,10 +643,20 @@ async function handleRequest(req, res) {
 
     // GET /api/interviews/:id/invitation - Získanie detailu vygenerovanej pozvánky
     if (pathname.match(/^\/api\/interviews\/\d+\/invitation$/) && req.method === 'GET') {
+      const caller = getAuthUser(req);
+      if (!caller) {
+        return sendJson(res, 401, { error: 'Pre zobrazenie pozvánky sa musíte prihlásiť.' });
+      }
+      if (!isStaffUser(caller)) {
+        return sendJson(res, 403, { error: 'Prístup je povolený iba pre HR alebo Superadmina.' });
+      }
       const id = parseInt(pathname.split('/api/interviews/')[1].split('/')[0]);
       const interview = dbModule.getInterviewById(id);
       if (!interview) {
         return sendJson(res, 404, { error: 'Pohovor s daným ID neexistuje.' });
+      }
+      if (!canManageInterview(caller, interview)) {
+        return sendJson(res, 403, { error: 'Nemáte oprávnenie zobraziť pozvánku tohto pohovoru.' });
       }
       const invitation = dbModule.generateInterviewInvitation(interview);
       return sendJson(res, 200, { ok: true, interview, invitation });
@@ -575,11 +680,20 @@ async function handleRequest(req, res) {
 
     // POST /api/interviews/:id/resend-invitation - Opätovné odoslanie pozvánky uchádzačovi
     if (pathname.match(/^\/api\/interviews\/\d+\/resend-invitation$/) && req.method === 'POST') {
-      const caller = getAuthUser(req) || { username: 'admin' };
+      const caller = getAuthUser(req);
+      if (!caller) {
+        return sendJson(res, 401, { error: 'Pre odoslanie pozvánky sa musíte prihlásiť.' });
+      }
+      if (!isStaffUser(caller)) {
+        return sendJson(res, 403, { error: 'Prístup je povolený iba pre HR alebo Superadmina.' });
+      }
       const id = parseInt(pathname.split('/api/interviews/')[1].split('/')[0]);
       const interview = dbModule.getInterviewById(id);
       if (!interview) {
         return sendJson(res, 404, { error: 'Pohovor neexistuje.' });
+      }
+      if (!canManageInterview(caller, interview)) {
+        return sendJson(res, 403, { error: 'Nemáte oprávnenie odoslať pozvánku k tomuto pohovoru.' });
       }
       const invitation = dbModule.generateInterviewInvitation(interview);
 
@@ -597,11 +711,20 @@ async function handleRequest(req, res) {
 
     // POST /api/interviews/:id/send-reminder - Manuálne odoslanie pripomienky na pohovor
     if (pathname.match(/^\/api\/interviews\/\d+\/send-reminder$/) && req.method === 'POST') {
-      const caller = getAuthUser(req) || { username: 'admin' };
+      const caller = getAuthUser(req);
+      if (!caller) {
+        return sendJson(res, 401, { error: 'Pre odoslanie pripomienky sa musíte prihlásiť.' });
+      }
+      if (!isStaffUser(caller)) {
+        return sendJson(res, 403, { error: 'Prístup je povolený iba pre HR alebo Superadmina.' });
+      }
       const id = parseInt(pathname.split('/api/interviews/')[1].split('/')[0]);
       const interview = dbModule.getInterviewById(id);
       if (!interview) {
         return sendJson(res, 404, { error: 'Pohovor neexistuje.' });
+      }
+      if (!canManageInterview(caller, interview)) {
+        return sendJson(res, 403, { error: 'Nemáte oprávnenie odoslať pripomienku k tomuto pohovoru.' });
       }
 
       const sendResult = await mailer.sendInterviewReminder(interview);
@@ -622,7 +745,13 @@ async function handleRequest(req, res) {
 
     // POST /api/interviews/:id/invite-colleague - Odoslanie pozvánky na pohovor ďalšiemu zamestnancovi / teamleaderovi
     if (pathname.match(/^\/api\/interviews\/\d+\/invite-colleague$/) && req.method === 'POST') {
-      const caller = getAuthUser(req) || { username: 'admin', ures_tag: 'SUPERADMIN', id: 1 };
+      const caller = getAuthUser(req);
+      if (!caller) {
+        return sendJson(res, 401, { error: 'Pre pozvanie kolegu sa musíte prihlásiť.' });
+      }
+      if (!isStaffUser(caller)) {
+        return sendJson(res, 403, { error: 'Prístup je povolený iba pre HR alebo Superadmina.' });
+      }
       const id = parseInt(pathname.split('/api/interviews/')[1].split('/')[0], 10);
       const interview = dbModule.getInterviewById(id);
       if (!interview) {
@@ -712,7 +841,13 @@ async function handleRequest(req, res) {
 
     // POST /api/interviews/:id/reschedule - Presun pohovoru na iný dátum alebo čas
     if (pathname.match(/^\/api\/interviews\/\d+\/reschedule$/) && req.method === 'POST') {
-      const caller = getAuthUser(req) || { username: 'admin', ures_tag: 'SUPERADMIN', id: 1 };
+      const caller = getAuthUser(req);
+      if (!caller) {
+        return sendJson(res, 401, { error: 'Pre presun termínu sa musíte prihlásiť.' });
+      }
+      if (!isStaffUser(caller)) {
+        return sendJson(res, 403, { error: 'Prístup je povolený iba pre HR alebo Superadmina.' });
+      }
       const id = parseInt(pathname.split('/api/interviews/')[1].split('/')[0], 10);
       const interview = dbModule.getInterviewById(id);
       if (!interview) {
@@ -763,7 +898,13 @@ async function handleRequest(req, res) {
 
     // POST /api/interviews/:id/cancel - Zrušenie pohovoru
     if (pathname.match(/^\/api\/interviews\/\d+\/cancel$/) && req.method === 'POST') {
-      const caller = getAuthUser(req) || { username: 'admin', ures_tag: 'SUPERADMIN', id: 1 };
+      const caller = getAuthUser(req);
+      if (!caller) {
+        return sendJson(res, 401, { error: 'Pre zrušenie pohovoru sa musíte prihlásiť.' });
+      }
+      if (!isStaffUser(caller)) {
+        return sendJson(res, 403, { error: 'Prístup je povolený iba pre HR alebo Superadmina.' });
+      }
       const id = parseInt(pathname.split('/api/interviews/')[1].split('/')[0], 10);
       const interview = dbModule.getInterviewById(id);
       if (!interview) {
@@ -871,7 +1012,13 @@ async function handleRequest(req, res) {
 
     // PATCH /api/interviews/:id/vyhodnotenie - Zmena statusu vyhodnotenia
     if (pathname.match(/^\/api\/interviews\/\d+\/vyhodnotenie$/) && req.method === 'PATCH') {
-      const caller = getAuthUser(req) || { username: 'admin', ures_tag: 'SUPERADMIN', id: 1 };
+      const caller = getAuthUser(req);
+      if (!caller) {
+        return sendJson(res, 401, { error: 'Pre úpravu vyhodnotenia sa musíte prihlásiť.' });
+      }
+      if (!isStaffUser(caller)) {
+        return sendJson(res, 403, { error: 'Prístup je povolený iba pre HR alebo Superadmina.' });
+      }
       const id = parseInt(pathname.split('/api/interviews/')[1].split('/')[0], 10);
       const interview = dbModule.getInterviewById(id);
       if (interview && !canManageInterview(caller, interview)) {
@@ -911,7 +1058,13 @@ async function handleRequest(req, res) {
       (pathname.startsWith('/api/interviews/') || pathname.startsWith('/api/meetings/')) &&
       req.method === 'DELETE'
     ) {
-      const caller = getAuthUser(req) || { username: 'admin', ures_tag: 'SUPERADMIN', id: 1 };
+      const caller = getAuthUser(req);
+      if (!caller) {
+        return sendJson(res, 401, { error: 'Pre zmazanie pohovoru sa musíte prihlásiť.' });
+      }
+      if (!isStaffUser(caller)) {
+        return sendJson(res, 403, { error: 'Prístup je povolený iba pre HR alebo Superadmina.' });
+      }
       const rawId = pathname.replace(/^\/api\/(interviews|meetings)\//, '');
       const numId = parseInt(rawId);
       const targetId = isNaN(numId) ? rawId : numId;
@@ -980,8 +1133,13 @@ async function handleRequest(req, res) {
       return serveFile(res, path.join(__dirname, 'o_nas.html'));
     }
 
-    // Admin panel: /admin
-    if (pathname === '/admin' || pathname === '/admin/') {
+    // Sekcia Pohovory: /pohovory (aj spätná kompatibilita /admin)
+    if (
+      pathname === '/pohovory'
+      || pathname === '/pohovory/'
+      || pathname === '/admin'
+      || pathname === '/admin/'
+    ) {
       return serveFile(res, path.join(__dirname, 'admin.html'));
     }
 
@@ -1112,7 +1270,7 @@ server.listen(PORT, '0.0.0.0', () => {
 ║                                                          ║
 ║  Stránky:                                                ║
 ║    /           - Hlavná stránka                          ║
-║    /admin      - HR Konzola s prihlásením & Live DB       ║
+║    /pohovory   - Pohovory (overenie uchádzača & HR správa) ║
 ║    /meeting/:id - Meeting stránka s Jitsi + eye-tracking ║
 ║                                                          ║
 ║  Databáza:                                               ║

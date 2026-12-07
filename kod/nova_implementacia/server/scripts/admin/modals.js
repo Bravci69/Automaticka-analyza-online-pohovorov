@@ -429,6 +429,7 @@ function populateColleagueSelect() {
     const users = (lastSnapshot && lastSnapshot.tables && lastSnapshot.tables.users) ? lastSnapshot.tables.users : [];
     const curVal = select.value;
     const validUsers = users.filter(u => {
+        if (u.ures_tag !== 'HR_ADMIN' && u.ures_tag !== 'SUPERADMIN') return false;
         if (!u.mail) return false;
         if (!((u.meno && u.meno.trim()) || (u.priezvisko && u.priezvisko.trim()))) return false;
         if (currentUser) {

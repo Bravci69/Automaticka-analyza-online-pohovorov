@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS users (
     mail TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
     password_salt TEXT NOT NULL,
-    ures_tag TEXT NOT NULL, -- napr. 'SUPERADMIN', 'HR_ADMIN'
+    ures_tag TEXT NOT NULL, -- napr. 'SUPERADMIN', 'HR_ADMIN', 'USER'
     created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
 );
 

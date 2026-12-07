@@ -109,7 +109,7 @@
                         <ul class="legal-list">
                             <li><strong>Žiadne sledovacie ani reklamné cookies:</strong> Aplikácia nevyužíva marketingové, profilovacie ani analytické cookies tretích strán.</li>
                             <li><strong>Nevyhnutné technické úložisko (localStorage):</strong> Ukladajú sa výlučne dva kľúče potrebné pre chod aplikácie:
-                                <code>bp_token</code> (overenie prihlásenia v HR konzole) a
+                                <code>bp_token</code> (overenie prihlásenia v sekcii Pohovory) a
                                 <code>bp_theme</code> (zapamätanie svetlého alebo tmavého režimu).
                             </li>
                             <li><strong>Zákonná výnimka:</strong> Keďže ide výhradne o technické uloženie údajov nevyhnutné na poskytnutie funkcie požadovanej používateľom, podľa § 109 ods. 8 zák. č. 452/2021 Z.z. sa nevyžaduje marketingová cookie lišta.</li>
@@ -236,14 +236,14 @@
                             </button>
                         </li>
                         <li>
-                            <a href="/admin">
+                            <a href="/pohovory">
                                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
                                     <line x1="16" y1="2" x2="16" y2="6"/>
                                     <line x1="8" y1="2" x2="8" y2="6"/>
                                     <line x1="3" y1="10" x2="21" y2="10"/>
                                 </svg>
-                                <span>HR Konzola</span>
+                                <span>Pohovory</span>
                             </a>
                         </li>
                     </ul>

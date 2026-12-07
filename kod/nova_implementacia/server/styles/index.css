@@ -209,6 +209,14 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.feature-card:hover {
+    background-color: var(--surface-hover-purple);
+    border-color: var(--border-hover-purple);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px -12px var(--primary-border);
 }
 
 .feature-icon-box {
@@ -221,12 +229,24 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.feature-card:hover .feature-icon-box {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--on-primary);
 }
 
 .feature-card h3 {
     font-size: 1.02rem;
     font-weight: 700;
     color: var(--text-main);
+    transition: color 0.2s ease;
+}
+
+.feature-card:hover h3 {
+    color: var(--primary-ink);
 }
 
 .feature-card p {
@@ -246,6 +266,14 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.step-card:hover {
+    background-color: var(--surface-hover-purple);
+    border-color: var(--border-hover-purple);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px -12px var(--primary-border);
 }
 
 .step-num {
@@ -253,12 +281,29 @@
     font-size: 0.78rem;
     font-weight: 700;
     color: var(--primary-ink);
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    padding: 2px 0;
+    border-radius: 6px;
+    transition: background-color 0.2s ease, color 0.2s ease, padding 0.2s ease;
+}
+
+.step-card:hover .step-num {
+    background: var(--primary);
+    color: var(--on-primary);
+    padding: 2px 8px;
 }
 
 .step-card h3 {
     font-size: 0.96rem;
     font-weight: 700;
     color: var(--text-main);
+    transition: color 0.2s ease;
+}
+
+.step-card:hover h3 {
+    color: var(--primary-ink);
 }
 
 .step-card p {
