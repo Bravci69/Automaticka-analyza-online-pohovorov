@@ -74,6 +74,7 @@ const MIME_TYPES = {
   '.gif': 'image/gif',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.woff': 'font/woff',
   '.woff2': 'font/woff2',
   '.ttf': 'font/ttf',
@@ -936,9 +937,10 @@ function serveFile(res, filePath) {
     if (err) {
       res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(`
-        <!DOCTYPE html><html><body style="font-family:sans-serif;text-align:center;padding:50px;">
+        <!DOCTYPE html><html lang="sk"><head><meta charset="utf-8"><title>404 · Analýza Pohovorov</title><link rel="icon" type="image/svg+xml" href="/assets/logo.svg"><link rel="icon" href="/favicon.ico" sizes="any"></head><body style="font-family:'Plus Jakarta Sans',sans-serif;background:#08060c;color:#f8fafc;text-align:center;padding:64px 20px;">
+        <img src="/assets/logo.svg" alt="Logo" width="56" height="56" style="border-radius:14px;margin-bottom:16px;">
         <h2>404 - Stránka nenájdená</h2>
-        <p><a href="/">Späť na hlavnú stránku</a></p>
+        <p style="margin-top:12px;"><a href="/" style="color:#a78bfa;">Späť na hlavnú stránku</a></p>
         </body></html>
       `);
     }

@@ -71,15 +71,16 @@
         }
 
         .brand-logo {
-            width: 36px;
-            height: 36px;
-            border-radius: var(--radius-sm);
-            background: #7c3aed;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: transparent;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: white;
-            box-shadow: 0 4px 14px var(--primary-glow);
+            overflow: hidden;
+            flex-shrink: 0;
+            box-shadow: 0 4px 16px var(--primary-glow);
         }
 
         .brand-text {

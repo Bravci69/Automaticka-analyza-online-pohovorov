@@ -150,6 +150,41 @@
             justify-content: space-between;
         }
 
+        .lobby-brand-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: inherit;
+            margin-bottom: 16px;
+        }
+
+        .lobby-brand-logo {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            display: block;
+            flex-shrink: 0;
+            box-shadow: 0 4px 14px var(--primary-glow);
+        }
+
+        .lobby-brand-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+
+        .lobby-brand-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .lobby-brand-sub {
+            font-size: 0.72rem;
+            color: var(--text-dim);
+        }
+
         .room-tag {
             display: inline-flex;
             align-items: center;
@@ -286,6 +321,15 @@
             display: flex;
             align-items: center;
             gap: 8px;
+        }
+
+        .call-brand-logo {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            display: block;
+            flex-shrink: 0;
+            box-shadow: 0 2px 10px var(--primary-glow);
         }
 
         .session-id-chip {

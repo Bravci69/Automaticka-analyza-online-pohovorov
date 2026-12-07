@@ -7,6 +7,7 @@ function createWindow(): void {
     height: 850,
     minWidth: 950,
     minHeight: 600,
+    icon: path.join(__dirname, '../assets/icon.png'),
     title: 'Emulátor Pracovného Prostredia (TypeScript)',
     webPreferences: {
       webviewTag: true,

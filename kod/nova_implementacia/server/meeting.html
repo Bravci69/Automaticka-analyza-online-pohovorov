@@ -5,6 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pohovorová miestnosť · Analýza Pohovorov | FIIT STU</title>
+    <meta name="theme-color" content="#7c3aed">
+    <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+    <link rel="manifest" href="/assets/site.webmanifest">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -51,6 +57,14 @@
             <!-- Pravá strana: Formulár na pripojenie -->
             <div class="form-pane">
                 <div>
+                    <a href="/" class="lobby-brand-row" title="Analýza Pohovorov · FIIT STU">
+                        <img src="/assets/logo.svg" alt="Analýza Pohovorov logo" width="32" height="32" class="lobby-brand-logo">
+                        <div class="lobby-brand-text">
+                            <span class="lobby-brand-title">Analýza Pohovorov</span>
+                            <span class="lobby-brand-sub">FIIT STU · Online pohovor</span>
+                        </div>
+                    </a>
+
                     <div class="room-tag" id="roomChip">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
@@ -114,13 +128,10 @@
     <div class="call-view" id="callView">
         <header class="call-header">
             <div class="header-left">
-                <div class="call-brand">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--primary);">
-                        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
-                        <circle cx="12" cy="12" r="3"/>
-                    </svg>
+                <a href="/" class="call-brand" style="text-decoration: none;">
+                    <img src="/assets/logo.svg" alt="Analýza Pohovorov logo" width="24" height="24" class="call-brand-logo">
                     <span>Analýza Pohovorov</span>
-                </div>
+                </a>
                 <div class="session-id-chip" id="callSessionLabel">ID: ---</div>
             </div>
 
