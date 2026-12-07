@@ -1,27 +1,22 @@
 // =============================================================================
-// Centrálny právny rámec (SK legislatíva, GDPR, EU AI Act, Cookies) & Footer
-// Bakalárska práca - FIIT STU Bratislava | Jakub Chmura
-// Pozn.: Údaje prevádzkovateľa sú pripravené na jednom mieste v objekte LEGAL_CONFIG.
+// Právny rámec a obsiahla pätička hlavnej stránky (Študentský projekt FIIT STU)
+// Bakalárska práca - Automatická analýza online pohovorov | Jakub Chmura
 // =============================================================================
 (function () {
-    const LEGAL_CONFIG = {
-        operatorName: '[DOPLNIŤ: Obchodné meno / Meno a priezvisko]',
-        legalForm: '[DOPLNIŤ: Právna forma, napr. s. r. o. / SZČO / akademický projekt]',
-        address: '[DOPLNIŤ: Sídlo / Ulica a číslo, PSČ, Mesto, Slovenská republika]',
-        ico: '[DOPLNIŤ: IČO]',
-        dic: '[DOPLNIŤ: DIČ / IČ DPH]',
-        registry: '[DOPLNIŤ: Zápis v Obchodnom alebo Živnostenskom registri]',
-        email: '[DOPLNIŤ: kontaktný e-mail pre GDPR a podporu]',
-        phone: '[DOPLNIŤ: kontaktné telefónne číslo]',
-        dpo: '[DOPLNIŤ: Zodpovedná osoba (DPO) alebo kontakt pre ochranu údajov]',
-        retentionPeriod: '[DOPLNIŤ: doba uchovávania údajov, napr. 6 mesiacov od ukončenia výberového konania]',
+    const PROJECT_INFO = {
+        author: 'Jakub Chmura',
+        status: 'Študentský nekomerčný projekt (bakalárska práca)',
+        university: 'Slovenská technická univerzita v Bratislave',
+        faculty: 'Fakulta informatiky a informačných technológií (FIIT STU)',
+        institute: 'Ústav informatiky, informačných systémov a softvérového inžinierstva',
+        studyProgram: 'Informatika',
+        supervisor: 'Ing. Miroslav Bahleda, PhD.',
+        year: '2026',
         privacyAuthority: 'Úrad na ochranu osobných údajov SR, Hraničná 12, 820 07 Bratislava 27 (dataprotection.gov.sk)',
-        tradeAuthority: 'Slovenská obchodná inšpekcia (SOI), Bajkalská 21/A, P. O. BOX 5, 820 07 Bratislava (soi.sk)',
-        repoUrl: 'https://github.com/Bravci69/Automaticka-analyza-online-pohovorov',
-        appVersion: 'v2.0'
+        repoUrl: 'https://github.com/Bravci69/Automaticka-analyza-online-pohovorov'
     };
 
-    window.LEGAL_CONFIG = LEGAL_CONFIG;
+    window.PROJECT_INFO = PROJECT_INFO;
 
     function esc(str) {
         const d = document.createElement('div');
@@ -49,8 +44,8 @@
                             </svg>
                         </span>
                         <div>
-                            <h3 id="legalModalTitle">Právne informácie a ochrana údajov</h3>
-                            <p class="legal-modal-sub">Súlad so slovenskou legislatívou a nariadeniami EÚ (GDPR · EU AI Act)</p>
+                            <h3 id="legalModalTitle">Informácie o projekte a ochrane údajov</h3>
+                            <p class="legal-modal-sub">Študentská bakalárska práca · Súlad so slovenskou legislatívou a právom EÚ</p>
                         </div>
                     </div>
                     <button type="button" class="saas-icon-btn" onclick="closeLegalModal()" title="Zavrieť (Esc)" aria-label="Zavrieť">
@@ -62,7 +57,7 @@
                 </div>
 
                 <div class="legal-tabs" role="tablist">
-                    <button type="button" class="legal-tab-btn active" data-legal-tab="operator" onclick="switchLegalTab('operator')">Prevádzkovateľ</button>
+                    <button type="button" class="legal-tab-btn active" data-legal-tab="operator" onclick="switchLegalTab('operator')">Autor projektu</button>
                     <button type="button" class="legal-tab-btn" data-legal-tab="gdpr" onclick="switchLegalTab('gdpr')">Ochrana údajov (GDPR)</button>
                     <button type="button" class="legal-tab-btn" data-legal-tab="aiact" onclick="switchLegalTab('aiact')">EU AI Act</button>
                     <button type="button" class="legal-tab-btn" data-legal-tab="cookies" onclick="switchLegalTab('cookies')">Cookies a úložisko</button>
@@ -71,54 +66,51 @@
                 <div class="legal-modal-body">
                     <div class="legal-pane active" id="legalPane-operator">
                         <div class="legal-notice-banner">
-                            Údaje prevádzkovateľa podľa § 4 zákona č. 22/2004 Z.z. o elektronickom obchode a § 3a Obchodného zákonníka SR.
+                            Tento webový systém vytvoril študent ${esc(PROJECT_INFO.author)} výlučne ako nekomerčný akademický prototyp v rámci bakalárskej práce na FIIT STU v Bratislave.
                         </div>
                         <dl class="legal-kv-grid">
-                            <dt>Prevádzkovateľ</dt><dd>${esc(LEGAL_CONFIG.operatorName)}</dd>
-                            <dt>Právna forma</dt><dd>${esc(LEGAL_CONFIG.legalForm)}</dd>
-                            <dt>Sídlo / adresa</dt><dd>${esc(LEGAL_CONFIG.address)}</dd>
-                            <dt>IČO</dt><dd>${esc(LEGAL_CONFIG.ico)}</dd>
-                            <dt>DIČ / IČ DPH</dt><dd>${esc(LEGAL_CONFIG.dic)}</dd>
-                            <dt>Register / evidencia</dt><dd>${esc(LEGAL_CONFIG.registry)}</dd>
-                            <dt>Kontaktný e-mail</dt><dd>${esc(LEGAL_CONFIG.email)}</dd>
-                            <dt>Telefón</dt><dd>${esc(LEGAL_CONFIG.phone)}</dd>
-                            <dt>Dozorný orgán (SOI)</dt><dd>${esc(LEGAL_CONFIG.tradeAuthority)}</dd>
-                            <dt>Dozor údajov (ÚOOÚ)</dt><dd>${esc(LEGAL_CONFIG.privacyAuthority)}</dd>
+                            <dt>Autor (študent)</dt><dd>${esc(PROJECT_INFO.author)}</dd>
+                            <dt>Charakter prevádzky</dt><dd>${esc(PROJECT_INFO.status)} — nekomerčné študentské dielo bez podnikateľskej činnosti</dd>
+                            <dt>Univerzita</dt><dd>${esc(PROJECT_INFO.university)}</dd>
+                            <dt>Fakulta</dt><dd>${esc(PROJECT_INFO.faculty)}</dd>
+                            <dt>Školiace pracovisko</dt><dd>${esc(PROJECT_INFO.institute)}</dd>
+                            <dt>Študijný program</dt><dd>${esc(PROJECT_INFO.studyProgram)}</dd>
+                            <dt>Vedúci práce</dt><dd>${esc(PROJECT_INFO.supervisor)}</dd>
+                            <dt>Dozorný orgán (GDPR)</dt><dd>${esc(PROJECT_INFO.privacyAuthority)}</dd>
+                            <dt>Zdrojový kód</dt><dd><a href="${esc(PROJECT_INFO.repoUrl)}" target="_blank" rel="noopener">GitHub · Automaticka-analyza-online-pohovorov</a></dd>
                         </dl>
                     </div>
 
                     <div class="legal-pane" id="legalPane-gdpr">
-                        <h4>Informačná povinnosť podľa čl. 13 GDPR a zákona č. 18/2018 Z.z.</h4>
+                        <h4>Ochrana osobných údajov (Nariadenie (EÚ) 2016/679 GDPR a zák. č. 18/2018 Z.z.)</h4>
                         <ul class="legal-list">
-                            <li><strong>Prevádzkovateľ a DPO:</strong> ${esc(LEGAL_CONFIG.operatorName)} (${esc(LEGAL_CONFIG.address)}). Kontakt na zodpovednú osobu / uplatnenie práv: ${esc(LEGAL_CONFIG.dpo)} (${esc(LEGAL_CONFIG.email)}).</li>
-                            <li><strong>Účel a právny základ:</strong> Realizácia online výberového pohovoru, dokumentácia priebehu a podpora vyhodnotenia personalistom (čl. 6 ods. 1 písm. b) predzmluvné vzťahy a písm. f) oprávnený záujem; pri dobrovoľnom videozázname alebo spracúvaní osobitnej kategórie údajov príslušný súhlas / zákonná výnimka podľa čl. 9 GDPR).</li>
-                            <li><strong>Rozsah spracúvaných údajov:</strong> Identifikačné údaje (meno, e-mail), audio-video záznam pohovoru, poznámky hodnotiteľa a auditné záznamy udalostí. Videozáznam tváre, hlas, mimika a správanie sú osobnými údajmi (čl. 4 ods. 1 GDPR).</li>
-                            <li><strong>Doba uchovávania:</strong> ${esc(LEGAL_CONFIG.retentionPeriod)}.</li>
-                            <li><strong>Automatizované rozhodovanie (čl. 22 GDPR):</strong> Uchádzač nie je predmetom rozhodnutia založeného výlučne na automatizovanom spracúvaní; konečné rozhodnutie prijíma vždy ľudský hodnotiteľ.</li>
-                            <li><strong>Práva dotknutej osoby:</strong> Právo požadovať prístup k údajom, opravu, vymazanie, obmedzenie spracúvania, prenosnosť údajov, namietať spracúvanie a podať sťažnosť dozornému orgánu (${esc(LEGAL_CONFIG.privacyAuthority)}).</li>
+                            <li><strong>Zodpovednosť a účel:</strong> Aplikáciu prevádzkuje študent ${esc(PROJECT_INFO.author)} výlučne na demonštračné, testovacie a výskumné účely bakalárskej práce bez komerčného využitia.</li>
+                            <li><strong>Rozsah spracúvaných údajov:</strong> Meno a e-mail zadaný pred pohovorom, video a audio záznam skúšobného pohovoru, poznámky hodnotiteľa a technické záznamy udalostí. Videozáznam tváre, hlas, mimika a správanie človeka sa považujú za osobné údaje podľa čl. 4 ods. 1 GDPR.</li>
+                            <li><strong>Doba uchovávania:</strong> Údaje a testovacie záznamy sa uchovávajú len počas overovania funkcionality bakalárskeho projektu až do ich odstránenia správcom systému.</li>
+                            <li><strong>Zákaz automatizovaného rozhodovania (čl. 22 GDPR):</strong> Účastník nepodlieha plne automatizovanému rozhodnutiu ani profilovaniu; systém neposkytuje automatické vyradenie uchádzača.</li>
+                            <li><strong>Práva dotknutej osoby:</strong> Právo na prístup, opravu, vymazanie, obmedzenie spracúvania, námietku a právo podať sťažnosť na dozorný orgán (${esc(PROJECT_INFO.privacyAuthority)}).</li>
                         </ul>
                     </div>
 
                     <div class="legal-pane" id="legalPane-aiact">
-                        <h4>Transparentnosť a súlad s Nariadením (EÚ) 2024/1689 (EU AI Act)</h4>
+                        <h4>Súlad s Aktom o umelej inteligencii — Nariadenie (EÚ) 2024/1689 (EU AI Act)</h4>
                         <ul class="legal-list">
-                            <li><strong>Transparentnosť používateľa (čl. 50 AI Act):</strong> Účastník je pred vstupom do videokonferencie informovaný o technických nástrojoch podpory pohovoru a kontrole rámovania tváre a pozornosti.</li>
-                            <li><strong>Klasifikácia vysokorizikových systémov (čl. 6 ods. 2, Príloha III bod 4 písm. a)):</strong> Nástroje AI využívané pri nábore a hodnotení uchádzačov podliehajú prísnym požiadavkám na riadenie rizík, auditovateľnosť a dokumentáciu udalostí.</li>
-                            <li><strong>Vylúčenie zakázaného odvodzovania emócií (čl. 5 ods. 1 písm. f)):</strong> Produkčný systém v pracovnoprávnom/náborovom toku nevykonáva odvodzovanie ani kategorizáciu emócií osôb na pracovisku či pri pohovoroch.</li>
-                            <li><strong>Ľudský dohľad (čl. 14 AI Act):</strong> Výstupy technickej analýzy slúžia iba ako pomocná informácia pre personalistu. Systém nevytvára záväzné verdikty a nikoho automaticky nevyraďuje.</li>
-                            <li><strong>Minimalizácia biometrie:</strong> Vyhodnocovanie orientačných bodov tváre a smeru pohľadu (FaceMesh) prebieha výhradne lokálne v operačnej pamäti prehliadača bez ukladania trvalých biometrických šablón na server.</li>
+                            <li><strong>Vedecký a študentský výskum (čl. 2 ods. 6 a 8 AI Act):</strong> Riešenie bolo vytvorené v rámci vysokoškolského výskumu a vývoja bakalárskej práce na FIIT STU pred uvedením na trh.</li>
+                            <li><strong>Vylúčenie odvodzovania emócií (čl. 5 ods. 1 písm. f)):</strong> Webová videokonferencia neodvodzuje ani nekategorizuje emócie účastníkov na pracovisku či pri pohovoroch.</li>
+                            <li><strong>Transparentnosť a ľudský dohľad (čl. 14 a čl. 50 AI Act, Príloha III):</strong> Používateľ je vopred informovaný o prítomnosti technickej detekcie rámovania tváre a očného kontaktu; všetky hodnotenia vykonáva výhradne človek.</li>
+                            <li><strong>Lokálna minimalizácia biometrie:</strong> Analýza orientačných bodov tváre a pohľadu (FaceMesh) prebieha výhradne lokálne v pamäti prehliadača bez trvalého ukladania biometrických šablón na server.</li>
                         </ul>
                     </div>
 
                     <div class="legal-pane" id="legalPane-cookies">
-                        <h4>Cookies a lokálne úložisko podľa § 109 ods. 8 zákona č. 452/2021 Z.z.</h4>
+                        <h4>Cookies a úložisko prehliadača (§ 109 ods. 8 zákona č. 452/2021 Z.z.)</h4>
                         <ul class="legal-list">
-                            <li><strong>Žiadne marketingové ani sledovacie cookies:</strong> Aplikácia nepoužíva reklamné, profilovacie ani analytické cookies tretích strán.</li>
-                            <li><strong>Nevyhnutné technické úložisko (localStorage):</strong> Na zabezpečenie požadovanej funkcionality prehliadač ukladá iba:
-                                <code>bp_token</code> (overovacia prihlasovacia relácia pre HR a Superadmina) a
-                                <code>bp_theme</code> (voľba svetlého alebo tmavého režimu zobrazenia).
+                            <li><strong>Žiadne sledovacie ani reklamné cookies:</strong> Aplikácia nevyužíva marketingové, profilovacie ani analytické cookies tretích strán.</li>
+                            <li><strong>Nevyhnutné technické úložisko (localStorage):</strong> Ukladajú sa výlučne dva kľúče potrebné pre chod aplikácie:
+                                <code>bp_token</code> (overenie prihlásenia v HR konzole) a
+                                <code>bp_theme</code> (zapamätanie svetlého alebo tmavého režimu).
                             </li>
-                            <li><strong>Právny režim (§ 109 ods. 8 zák. 452/2021 Z.z.):</strong> Keďže ide výlučne o technické uloženie nevyhnutné na poskytnutie služby výslovne požadovanej používateľom, nevyžaduje sa osobitný súhlas s reklamnými cookies.</li>
+                            <li><strong>Zákonná výnimka:</strong> Keďže ide výhradne o technické uloženie údajov nevyhnutné na poskytnutie funkcie požadovanej používateľom, podľa § 109 ods. 8 zák. č. 452/2021 Z.z. sa nevyžaduje marketingová cookie lišta.</li>
                         </ul>
                     </div>
                 </div>
@@ -162,29 +154,86 @@
     function renderFooter() {
         const footer = document.getElementById('appLegalFooter');
         if (!footer) return;
+
         footer.innerHTML = `
-            <div class="footer-inner">
-                <div class="footer-legal-meta">
-                    <span class="footer-copy">© 2026 ${esc(LEGAL_CONFIG.operatorName)}</span>
-                    <span class="footer-sep" aria-hidden="true">·</span>
-                    <span>${esc(LEGAL_CONFIG.address)}</span>
-                    <span class="footer-sep" aria-hidden="true">·</span>
-                    <span>IČO: ${esc(LEGAL_CONFIG.ico)}</span>
-                    <span class="footer-badge" title="Súlad so zákonom č. 22/2004 Z.z., č. 18/2018 Z.z., GDPR, EU AI Act a zák. č. 452/2021 Z.z.">SK / EÚ</span>
+            <div class="footer-inner-rich">
+                <div class="footer-grid">
+                    <div class="footer-col footer-col-brand">
+                        <div class="footer-brand-row">
+                            <img src="/assets/logo.svg" alt="Analýza Pohovorov logo" width="24" height="24" class="footer-logo-img">
+                            <span class="footer-brand-name">Analýza Online Pohovorov</span>
+                            <span class="footer-badge">Bakalárska práca · ${esc(PROJECT_INFO.year)}</span>
+                        </div>
+                        <p class="footer-desc">
+                            Študentský nekomerčný projekt vypracovaný autorom <strong>${esc(PROJECT_INFO.author)}</strong> na <strong>${esc(PROJECT_INFO.faculty)}</strong> (${esc(PROJECT_INFO.university)}) pod vedením ${esc(PROJECT_INFO.supervisor)}.
+                        </p>
+                        <div class="footer-tech-tags">
+                            <span class="footer-chip">${esc(PROJECT_INFO.institute)}</span>
+                            <span class="footer-chip">Študijný program: ${esc(PROJECT_INFO.studyProgram)}</span>
+                        </div>
+                    </div>
+
+                    <div class="footer-col">
+                        <h2 class="footer-heading">Moduly systému</h2>
+                        <ul class="footer-nav-list">
+                            <li>
+                                <a href="/" onclick="var el=document.getElementById('meetingCodeInput'); if(el){event.preventDefault(); el.focus();}">
+                                    Vstup do pohovoru
+                                </a>
+                            </li>
+                            <li>
+                                <button type="button" class="footer-link-btn" onclick="if(typeof createNewMeeting==='function'){createNewMeeting();}">
+                                    Nová skúšobná miestnosť
+                                </button>
+                            </li>
+                            <li>
+                                <a href="/admin">HR a administrátorská konzola</a>
+                            </li>
+                            <li>
+                                <a href="${esc(PROJECT_INFO.repoUrl)}" target="_blank" rel="noopener">
+                                    Zdrojový kód na GitHube
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="footer-col">
+                        <h2 class="footer-heading">Slovenská a EÚ legislatíva</h2>
+                        <ul class="footer-nav-list">
+                            <li>
+                                <button type="button" class="footer-link-btn" onclick="openLegalModal('operator')">
+                                    Autor a nekomerčný charakter projektu
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" class="footer-link-btn" onclick="openLegalModal('gdpr')">
+                                    Ochrana osobných údajov (GDPR · zák. 18/2018 Z.z.)
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" class="footer-link-btn" onclick="openLegalModal('aiact')">
+                                    Pravidlá umelej inteligencie (EU AI Act 2024/1689)
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" class="footer-link-btn" onclick="openLegalModal('cookies')">
+                                    Cookies a lokálne úložisko (zák. 452/2021 Z.z.)
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
                 </div>
-                <nav class="footer-links" aria-label="Právne informácie">
-                    <button type="button" class="footer-link-btn" onclick="openLegalModal('operator')">Prevádzkovateľ</button>
-                    <button type="button" class="footer-link-btn" onclick="openLegalModal('gdpr')">GDPR</button>
-                    <button type="button" class="footer-link-btn" onclick="openLegalModal('aiact')">EU AI Act</button>
-                    <button type="button" class="footer-link-btn" onclick="openLegalModal('cookies')">Cookies</button>
-                    <a href="${esc(LEGAL_CONFIG.repoUrl)}" target="_blank" rel="noopener" class="footer-ext-link" title="Zdrojový kód na GitHube">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="16 18 22 12 16 6"/>
-                            <polyline points="8 6 2 12 8 18"/>
-                        </svg>
-                        <span>GitHub</span>
-                    </a>
-                </nav>
+
+                <div class="footer-bottom-bar">
+                    <span>© ${esc(PROJECT_INFO.year)} ${esc(PROJECT_INFO.author)} · Študentská práca na FIIT STU v Bratislave</span>
+                    <div class="footer-bottom-notes">
+                        <span>Nekomerčný projekt</span>
+                        <span class="footer-sep" aria-hidden="true">·</span>
+                        <span>Lokálne FaceMesh spracovanie</span>
+                        <span class="footer-sep" aria-hidden="true">·</span>
+                        <span>Bez reklamných cookies</span>
+                    </div>
+                </div>
             </div>
         `;
     }

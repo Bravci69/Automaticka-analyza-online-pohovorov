@@ -236,13 +236,6 @@ body.page-meeting {
     font-size: 0.74rem;
     font-weight: 600;
     color: var(--text-muted);
-    cursor: pointer;
-    transition: border-color 0.15s ease, color 0.15s ease;
-}
-
-.lobby-compliance-chip:hover {
-    border-color: var(--primary-border);
-    color: var(--primary-ink);
 }
 
 /* ========================================================================== */

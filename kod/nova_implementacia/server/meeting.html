@@ -40,11 +40,6 @@
                 </a>
 
                 <div class="saas-header-right">
-                    <button type="button" class="saas-icon-btn" onclick="openLegalModal('aiact')" title="Ochrana údajov (GDPR) a EU AI Act" aria-label="Právne informácie">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
-                        </svg>
-                    </button>
                     <button type="button" class="theme-toggle-btn" data-theme-toggle onclick="toggleTheme()" title="Prepnúť svetlý / tmavý režim">
                         <span data-theme-icon></span>
                     </button>
@@ -131,21 +126,19 @@
                         </button>
 
                         <div class="lobby-compliance-row">
-                            <button type="button" class="lobby-compliance-chip" onclick="openLegalModal('aiact')" title="Informácie podľa GDPR a EU AI Act">
+                            <span class="lobby-compliance-chip">
                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                     <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
                                     <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                                 </svg>
-                                <span>Lokálna detekcia · GDPR · EU AI Act</span>
-                            </button>
+                                <span>Lokálna detekcia pohľadu v prehliadači</span>
+                            </span>
                             <kbd class="kbd-hint" title="Vstúpiť klávesom Enter">Enter</kbd>
                         </div>
                     </div>
                 </div>
             </div>
         </main>
-
-        <footer id="appLegalFooter" class="app-footer"></footer>
     </div>
 
     <!-- ============================================================= -->
@@ -283,7 +276,6 @@
 
     <script src="https://meet.jit.si/external_api.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
-    <script src="/scripts/legal.js"></script>
     <script src="/scripts/meeting/eye_tracking.js"></script>
     <script src="/scripts/meeting/recording.js"></script>
     <script src="/scripts/meeting/meeting_core.js"></script>
