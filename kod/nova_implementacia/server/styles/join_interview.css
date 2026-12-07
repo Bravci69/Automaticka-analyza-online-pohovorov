@@ -1,0 +1,149 @@
+/* =============================================================================
+   Vstup do miestnosti (join_interview.html) - Čistý 60 : 30 : 10 minimalizmus
+   ============================================================================= */
+
+.portal-main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 36px 20px 52px;
+}
+
+.portal-shell {
+    width: 100%;
+    max-width: 460px;
+}
+
+.portal-card {
+    padding: 30px;
+}
+
+.portal-heading {
+    margin-bottom: 22px;
+}
+
+.portal-heading h1 {
+    font-size: 1.48rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--text-main);
+    margin-bottom: 4px;
+}
+
+.portal-heading p {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+}
+
+.field-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.field-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.join-input-row {
+    display: flex;
+    gap: 10px;
+}
+
+.join-input {
+    flex: 1;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9rem;
+}
+
+.join-input.is-invalid {
+    border-color: var(--status-danger);
+    box-shadow: 0 0 0 3px var(--status-danger-bg);
+}
+
+.join-error-msg {
+    min-height: 18px;
+    margin-top: 6px;
+    font-size: 0.78rem;
+    color: var(--status-danger);
+    font-weight: 500;
+}
+
+.join-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0;
+    color: var(--text-dim);
+    font-size: 0.76rem;
+}
+
+.join-divider::before,
+.join-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border-subtle);
+}
+
+.btn-full {
+    width: 100%;
+    padding: 10px 16px;
+}
+
+.portal-card-footer {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.portal-compliance-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+    font-size: 0.74rem;
+    font-weight: 600;
+}
+
+.portal-hr-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--primary-ink);
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.portal-hr-link:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 720px) {
+    .portal-card {
+        padding: 24px 20px;
+    }
+
+    .join-input-row {
+        flex-direction: column;
+    }
+
+    .saas-nav-track {
+        display: none;
+    }
+}

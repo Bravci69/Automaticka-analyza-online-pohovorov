@@ -1,3 +1,8 @@
+// =============================================================================
+// Vstup do pohovoru (/join-interview) - Validácia kódu miestnosti a presmerovanie
+// Bakalárska práca - FIIT STU Bratislava | Jakub Chmura
+// =============================================================================
+
 const input = document.getElementById('meetingCodeInput');
 const errorEl = document.getElementById('joinErrorMsg');
 

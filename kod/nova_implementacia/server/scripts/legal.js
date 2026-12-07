@@ -153,6 +153,16 @@
         if (overlay) overlay.classList.remove('active');
     };
 
+    window.startDemoRoom = function () {
+        if (typeof window.createNewMeeting === 'function') {
+            window.createNewMeeting();
+            return;
+        }
+        const chars = 'abcdefghijklmnopqrstuvwxyz';
+        const gen = (len) => Array.from({ length: len }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+        window.location.href = '/meeting/' + encodeURIComponent(`bp-${gen(4)}-${gen(4)}-${gen(4)}`);
+    };
+
     function renderFooter() {
         const footer = document.getElementById('appLegalFooter');
         if (!footer) return;
@@ -207,16 +217,16 @@
                             </a>
                         </li>
                         <li>
-                            <a href="/" onclick="var el=document.getElementById('meetingCodeInput'); if(el){event.preventDefault(); el.focus();}">
+                            <a href="/join-interview">
                                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/>
                                     <rect x="2" y="6" width="14" height="12" rx="2"/>
                                 </svg>
-                                <span>Vstup</span>
+                                <span>Pripojiť sa</span>
                             </a>
                         </li>
                         <li>
-                            <button type="button" class="footer-link-btn" onclick="if(typeof createNewMeeting==='function'){createNewMeeting();}">
+                            <button type="button" class="footer-link-btn" onclick="startDemoRoom()">
                                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <circle cx="12" cy="12" r="10"/>
                                     <path d="M12 8v8"/>

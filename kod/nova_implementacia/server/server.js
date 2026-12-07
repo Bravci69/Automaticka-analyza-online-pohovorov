@@ -965,6 +965,16 @@ async function handleRequest(req, res) {
       return serveFile(res, path.join(__dirname, 'interview_detail.html'));
     }
 
+    // Podstránka vstupu do pohovoru: /join-interview (aj aliasy /join, /join_interview.html)
+    if (
+      pathname === '/join-interview'
+      || pathname === '/join-interview/'
+      || pathname === '/join'
+      || pathname === '/join_interview.html'
+    ) {
+      return serveFile(res, path.join(__dirname, 'join_interview.html'));
+    }
+
     // Podstránka O nás: /o-nas
     if (pathname === '/o-nas' || pathname === '/o-nas/') {
       return serveFile(res, path.join(__dirname, 'o_nas.html'));
@@ -975,8 +985,13 @@ async function handleRequest(req, res) {
       return serveFile(res, path.join(__dirname, 'admin.html'));
     }
 
-    // Hlavná stránka (landing)
+    // Hlavná reprezentatívna stránka (ak príde starý query ?code=..., presmeruje na /join-interview)
     if (pathname === '/' || pathname === '/index.html') {
+      const legacyCode = url.searchParams.get('code') || url.searchParams.get('meeting');
+      if (legacyCode) {
+        res.writeHead(302, { Location: `/join-interview?code=${encodeURIComponent(legacyCode)}` });
+        return res.end();
+      }
       return serveFile(res, path.join(__dirname, 'index.html'));
     }
 

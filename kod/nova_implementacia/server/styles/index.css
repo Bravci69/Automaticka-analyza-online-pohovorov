@@ -1,153 +1,331 @@
 /* =============================================================================
-   Vstupný portál (index.html) - Čistý 60 : 30 : 10 minimalizmus
+   Reprezentatívna hlavná stránka On Call (index.html) - Paleta 60 : 30 : 10
    ============================================================================= */
 
-.portal-main {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 36px 20px 52px;
-}
-
-.portal-shell {
+.landing-main {
     width: 100%;
-    max-width: 460px;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 40px 24px 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 56px;
+    flex: 1;
 }
 
-.portal-card {
-    padding: 30px;
+/* HERO */
+.landing-hero {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    align-items: center;
+    gap: 36px 44px;
+    padding-top: 8px;
 }
 
-.portal-heading {
-    margin-bottom: 22px;
+.hero-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
 }
 
-.portal-heading h1 {
-    font-size: 1.48rem;
+.hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-border);
+    color: var(--primary-ink);
+    font-size: 0.74rem;
     font-weight: 700;
-    letter-spacing: -0.025em;
+    letter-spacing: 0.02em;
+}
+
+.hero-copy h1 {
+    font-size: 2.25rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
     color: var(--text-main);
-    margin-bottom: 4px;
 }
 
-.portal-heading p {
-    font-size: 0.88rem;
+.hero-lead {
+    font-size: 0.98rem;
     color: var(--text-muted);
-    line-height: 1.45;
+    line-height: 1.6;
+    max-width: 54ch;
 }
 
-.field-label-row {
+.hero-cta-row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    margin-bottom: 8px;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 4px;
 }
 
-.field-label {
-    font-size: 0.8rem;
+.hero-cta-btn {
+    padding: 11px 20px;
+    font-size: 0.9rem;
+    text-decoration: none;
+}
+
+.hero-trust-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    margin-top: 6px;
+}
+
+.hero-trust-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.79rem;
     font-weight: 600;
     color: var(--text-muted);
 }
 
-.join-input-row {
+.hero-trust-item svg {
+    color: var(--primary-ink);
+    flex-shrink: 0;
+}
+
+/* HERO PREVIEW CARD */
+.hero-preview-card {
+    padding: 20px;
+    box-shadow: var(--shadow-elevated);
     display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.preview-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.preview-card-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.preview-live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--status-success-bg);
+    border: 1px solid var(--status-success-border);
+    color: var(--status-success);
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.preview-live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--status-success);
+}
+
+.preview-module-list {
+    display: flex;
+    flex-direction: column;
     gap: 10px;
 }
 
-.join-input {
-    flex: 1;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.9rem;
-}
-
-.join-input.is-invalid {
-    border-color: var(--status-danger);
-    box-shadow: 0 0 0 3px var(--status-danger-bg);
-}
-
-.join-error-msg {
-    min-height: 18px;
-    margin-top: 6px;
-    font-size: 0.78rem;
-    color: var(--status-danger);
-    font-weight: 500;
-}
-
-.join-divider {
+.preview-module-row {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin: 16px 0;
-    color: var(--text-dim);
-    font-size: 0.76rem;
+    padding: 12px;
+    border-radius: var(--radius-md);
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
 }
 
-.join-divider::before,
-.join-divider::after {
-    content: '';
+.preview-module-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-sm);
+    background: var(--primary-soft);
+    color: var(--primary-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.preview-module-body {
     flex: 1;
-    height: 1px;
-    background: var(--border-subtle);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
 }
 
-.btn-full {
-    width: 100%;
-    padding: 10px 16px;
+.preview-module-body strong {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--text-main);
 }
 
-.portal-card-footer {
-    margin-top: 20px;
-    padding-top: 16px;
+.preview-module-body span {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    line-height: 1.35;
+}
+
+.preview-card-footer {
+    padding-top: 12px;
     border-top: 1px solid var(--border-subtle);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-
-.portal-compliance-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
+    gap: 10px;
+    font-size: 0.79rem;
     color: var(--text-muted);
-    font-size: 0.74rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: border-color 0.15s ease, color 0.15s ease;
 }
 
-.portal-compliance-chip:hover {
-    border-color: var(--primary-border);
-    color: var(--primary-ink);
-}
-
-.portal-hr-link {
+.preview-join-link {
     display: inline-flex;
     align-items: center;
     gap: 5px;
+    font-weight: 700;
     color: var(--primary-ink);
-    font-size: 0.82rem;
-    font-weight: 600;
     text-decoration: none;
 }
 
-.portal-hr-link:hover {
+.preview-join-link:hover {
     text-decoration: underline;
 }
 
-@media (max-width: 540px) {
-    .portal-card {
-        padding: 24px 20px;
+/* SEKCIE FUNKCIÍ A KROKOV */
+.landing-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.section-intro h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text-main);
+    margin-bottom: 4px;
+}
+
+.section-intro p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.features-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.feature-card {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.feature-icon-box {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-sm);
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-border);
+    color: var(--primary-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.feature-card h3 {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.feature-card p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+}
+
+.steps-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.step-card {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.step-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--primary-ink);
+}
+
+.step-card h3 {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.step-card p {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+@media (max-width: 960px) {
+    .landing-hero {
+        grid-template-columns: 1fr;
     }
 
-    .join-input-row {
-        flex-direction: column;
+    .features-grid-3 {
+        grid-template-columns: 1fr;
+    }
+
+    .steps-grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 720px) {
+    .landing-main {
+        padding: 28px 16px 48px;
+        gap: 40px;
+    }
+
+    .hero-copy h1 {
+        font-size: 1.75rem;
+    }
+
+    .steps-grid-4 {
+        grid-template-columns: 1fr;
     }
 
     .saas-nav-track {
